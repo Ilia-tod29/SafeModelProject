@@ -1,99 +1,138 @@
-// Fills deck/data.json from the pipeline's artifacts. Nothing is invented: a value that cannot be
-// read from the artifacts stays "TBD". Team, demo and progress labels are never touched
-// (progress *statuses* are inferred, see below, and can be corrected by hand afterwards).
+// Fills deck/data.json from the pipeline's artifacts. Every number is read or summed from the
+// artifact files; nothing is typed in. Only `team` and `demo` are kept from the existing data.json.
 //
 //   node submission/tools/fill-data.mjs [ARTIFACTS_DIR]      default: <repo>/artifacts
-//   node submission/tools/fill-data.mjs artifacts/_fixtures  (mock data: the deck then shows "SIMULATED DATA")
 //
-// Mapping (also in deck/README.md):
-//   provenance                   <- report.provenance
-//   headline_sentence            <- report.headline.sentence
-//   realistic.*                  <- run R = report.headline.run_id if its threat_model is "transfer",
-//                                   else the first run_id of report.scores[test=transfer]
-//        .vanish_rate_pct        <- round(100 * R.metrics.vanish_rate)
-//        .clean_count / .vanished<- R.metrics.clean_count / R.metrics.vanished
-//        .strength_db            <- R.metrics.linf_db
-//   full_access.vanish_rate_pct  <- white_box run on the same chip as R (else first of scores[test=white_box]),
-//                                   round(100 * metrics.vanish_rate)
-//   counts.scenes                <- manifest.scenes.length
-//   counts.models                <- distinct model_id + surrogate_model_id over all runs
-//   counts.tests                 <- number of runs whose kind is not "clean"
-//   grades.<test>                <- report.scores[test].grade
-//   hook.image / .detections     <- R's clean.webp copied to deck/assets/hook.webp; R.detections_clean,
-//                                   "retained" if a retained detection_after lies within match_radius_px
+// What is computed (also in deck/README.md):
+//   headline run H        report.headline.run_id            (its test T = H.name, its model = detector A)
+//   detector B            the other model in manifest.models that has a run of test T on H's chip
+//   chip.a / chip.b       H and B's run on the same chip: metrics.clean_count, metrics.vanished;
+//                         boxes from detections_clean, "kept" if a retained detection_after lies within match_radius_px
+//   overall.a / overall.b sums of metrics.clean_count / vanished / new_false over all runs of test T per model
+//   sweep                 H.sweep and B's sweep (strength -> vanish_rate), safe limit from report.operating_limits[test=T]
+//   other[]               the same sums for the other graded-style stress tests (gain, resolution)
+//   counts                manifest scenes / models / runs; chips and areas are distinct chip_id and scene aoi
+//   tests.*               "run" when runs of that kind exist; "not run" otherwise; checksum from defense/checksum.json
+//   images                H's clean.webp and after.webp copied to deck/assets/chip-clean.webp, chip-after.webp
 import { readFileSync, writeFileSync, existsSync, copyFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const deck = join(here, "..", "deck");
-const art = resolve(process.argv[2] || join(here, "..", "..", "artifacts"));
-const read = (p) => JSON.parse(readFileSync(join(art, p), "utf8"));
-const tryRead = (p) => { try { return read(p); } catch { return null; } };
+const repo = join(here, "..", "..");
+const art = resolve(process.argv[2] || join(repo, "artifacts"));
+const tryRead = (p) => { try { return JSON.parse(readFileSync(join(art, p), "utf8")); } catch { return null; } };
+const die = (m) => { console.error(m + " data.json left unchanged."); process.exit(1); };
 
-const report = tryRead("report/report.json");
-if (!report) { console.error("No report at " + join(art, "report/report.json") + ". data.json left unchanged."); process.exit(1); }
-const manifest = tryRead("manifest.json") || { scenes: [], runs: [] };
-const run = (id) => (id ? tryRead("runs/" + id + "/run.json") : null);
-const score = (t) => (report.scores || []).find((s) => s.test === t);
-const pct = (m) => (m && typeof m.vanish_rate === "number" ? Math.round(m.vanish_rate * 100) : "TBD");
-const val = (v) => (v == null ? "TBD" : v);
+const report = tryRead("report/report.json") || die("No report/report.json in " + art + ".");
+const manifest = tryRead("manifest.json") || die("No manifest.json in " + art + ".");
+const runs = (manifest.runs || []).map((id) => tryRead("runs/" + id + "/run.json")).filter(Boolean);
+const H = runs.find((r) => r.run_id === (report.headline && report.headline.run_id)) || die("Headline run not found.");
+const T = H.name;
+const card = (id) => (manifest.models || []).find((m) => m.model_id === id) || {};
+const B = runs.find((r) => r.name === T && r.chip_id === H.chip_id && r.model_id !== H.model_id) || null;
+const scene = tryRead("scenes/" + H.scene_id + "/scene.json") || {};
+const pct = (lost, clean) => (clean ? Math.round((100 * lost) / clean) : 0);
+const repoName = (m) => { const mm = /github\.com\/[^/]+\/([^/#?]+)/.exec(m.source_url || ""); return mm ? mm[1] : m.model_id; };
 
-const data = JSON.parse(readFileSync(join(deck, "data.json"), "utf8"));
-data.provenance = report.provenance || "TBD";
-data.headline_sentence = val(report.headline && report.headline.sentence);
-
-let R = run(report.headline && report.headline.run_id);
-if (!R || R.threat_model !== "transfer") R = run(score("transfer") && score("transfer").run_ids[0]) || null;
-data.realistic = R && R.metrics
-  ? { run_id: R.run_id, vanish_rate_pct: pct(R.metrics), clean_count: val(R.metrics.clean_count), vanished: val(R.metrics.vanished), strength_db: val(R.metrics.linf_db) }
-  : { run_id: "TBD", vanish_rate_pct: "TBD", clean_count: "TBD", vanished: "TBD", strength_db: "TBD" };
-
-const wbIds = (score("white_box") && score("white_box").run_ids) || [];
-const WB = run(wbIds.find((id) => R && run(id) && run(id).chip_id === R.chip_id) || wbIds[0]);
-data.full_access = { vanish_rate_pct: WB ? pct(WB.metrics) : "TBD" };
-
-const runs = (manifest.runs || []).map(run).filter(Boolean);
-const models = new Set(); runs.forEach((r) => { models.add(r.model_id); if (r.surrogate_model_id) models.add(r.surrogate_model_id); });
-data.counts = {
-  scenes: (manifest.scenes || []).length || "TBD",
-  models: models.size || "TBD",
-  tests: runs.filter((r) => r.kind !== "clean").length || "TBD",
+const sumOf = (modelId, test) => {
+  const rs = runs.filter((r) => r.model_id === modelId && r.name === test && r.metrics);
+  const s = { clean: 0, lost: 0, new_false: 0, chips: rs.length };
+  rs.forEach((r) => { s.clean += r.metrics.clean_count; s.lost += r.metrics.vanished; s.new_false += r.metrics.new_false; });
+  s.pct = pct(s.lost, s.clean);
+  return s;
 };
-for (const t of Object.keys(data.grades)) data.grades[t] = val(score(t) && score(t).grade);
+const boxes = (r) => {
+  const rad = (r.metrics && r.metrics.match_radius_px) || 8, kept = (r.detections_after || []).filter((d) => d.status === "retained");
+  return (r.detections_clean || []).map((d) => ({ x: +(d.x / 800).toFixed(4), y: +(d.y / 800).toFixed(4), status: kept.some((k) => Math.hypot(k.x - d.x, k.y - d.y) <= rad) ? "kept" : "lost" }));
+};
+const side = (r, letter) => r && {
+  letter, model_id: r.model_id, repo: repoName(card(r.model_id)), publisher: card(r.model_id).publisher || "", licence: card(r.model_id).license || "",
+  clean: r.metrics.clean_count, lost: r.metrics.vanished, kept: r.metrics.retained, boxes: boxes(r),
+};
 
-// opening slide: the real chip of the headline run, boxes from its clean detections
-const H = R || WB;
-if (H && existsSync(join(art, "runs", H.run_id, "clean.webp"))) {
-  copyFileSync(join(art, "runs", H.run_id, "clean.webp"), join(deck, "assets", "hook.webp"));
-  const size = 800, rad = (H.metrics && H.metrics.match_radius_px) || 8;
-  const kept = (H.detections_after || []).filter((d) => d.status === "retained");
-  data.hook.image = "assets/hook.webp";
-  data.hook.caption = "Contains modified Copernicus Sentinel data 2026" + (report.provenance === "mock" ? " · SIMULATED" : "");
-  data.hook.detections = (H.detections_clean || []).map((d) => ({
-    x: +(d.x / size).toFixed(4), y: +(d.y / size).toFixed(4),
-    status: kept.some((k) => Math.hypot(k.x - d.x, k.y - d.y) <= rad) ? "retained" : "vanished",
-  }));
+const prev = JSON.parse(readFileSync(join(deck, "data.json"), "utf8"));
+const score = (report.scores || []).find((s) => s.test === T);
+const limit = (report.operating_limits || []).find((l) => l.test === T);
+const has = (pred) => runs.some(pred);
+const cks = tryRead("defense/checksum.json") || {};
+const date = scene.acquired_at ? new Date(scene.acquired_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
+
+const data = {
+  _readme: [
+    "Generated by submission/tools/fill-data.mjs from artifacts/ (report.json, manifest.json, runs). Do not type numbers here: re-run the script.",
+    "Hand-edited and preserved by the script: `team` (names, roles, photos) and `demo` (clip).",
+    "After a hand edit run: node submission/tools/sync-data.mjs",
+  ],
+  provenance: report.provenance,
+  generated_from: { report_generated_at: report.generated_at, headline_run: H.run_id },
+  headline_sentence: report.headline.sentence,
+  test: { name: T, title: H.title, looks: H.params && H.params.looks, sweep_unit: (H.params && H.params.sweep_strength_unit) || "" },
+  chip: {
+    chip_id: H.chip_id, area: scene.aoi_label || scene.aoi || "", date, platform: scene.platform || "",
+    image_clean: "assets/chip-clean.webp", image_after: "assets/chip-after.webp",
+    a: side(H, "A"), b: side(B, "B"),
+  },
+  overall: { a: { ...sumOf(H.model_id, T), grade: score && score.run_ids.includes(H.run_id) ? score.grade : null }, b: B ? sumOf(B.model_id, T) : null },
+  sweep: { a: H.sweep || [], b: (B && B.sweep) || [], safe_up_to: limit ? limit.safe_up_to : null, unit: limit ? limit.unit : "" },
+  other: ["gain", "resolution"].filter((t) => has((r) => r.name === t)).map((t) => ({
+    test: t, title: (runs.find((r) => r.name === t) || {}).title || t, a: sumOf(H.model_id, t), b: B ? sumOf(B.model_id, t) : null,
+  })),
+  counts: {
+    scenes: (manifest.scenes || []).length, models: (manifest.models || []).length, runs: runs.length,
+    stress_runs: runs.filter((r) => r.kind === "stress").length,
+    chips: new Set(runs.map((r) => r.chip_id)).size,
+    areas: new Set((manifest.scenes || []).map((s) => (tryRead("scenes/" + s + "/scene.json") || {}).aoi || s.split("-")[0])).size,
+  },
+  tests: {
+    speckle: has((r) => r.name === "speckle") ? "run" : "not run",
+    gain: has((r) => r.name === "gain") ? "run" : "not run",
+    resolution: has((r) => r.name === "resolution") ? "run" : "not run",
+    other_date: has((r) => r.name === "other-date") ? "run" : "not run",
+    white_box: has((r) => r.threat_model === "white_box") ? "run" : "not run",
+    transfer: has((r) => r.threat_model === "transfer") ? "run" : "not run",
+    checksum: cks.verified === true ? "verified" : cks.tamper_detected === true ? "built" : "not run",
+  },
+};
+
+// labels shown in the report card on slide 3: a grade where the report gives one, otherwise the status
+const st = (k) => (data.tests[k] === "run" ? "RUN" : data.tests[k] === "not run" ? "NOT RUN" : data.tests[k].toUpperCase());
+data.card = {
+  speckle: data.overall.a.grade || st("speckle"),
+  gain_resolution: data.tests.gain === "run" && data.tests.resolution === "run" ? "RUN" : "NOT RUN",
+  transfer: st("transfer"), white_box: st("white_box"),
+  checksum: data.tests.checksum === "verified" ? "VERIFIED" : data.tests.checksum === "built" ? "NOT VERIFIED" : "NOT RUN",
+};
+data.checksum_note = data.tests.checksum === "verified" ? "VERIFIED AGAINST THE CATALOGUE"
+  : data.tests.checksum === "built" ? "MECHANISM BUILT · CATALOGUE COMPARISON IS THE NEXT STEP" : "NOT RUN";
+
+// one-line caption for the result slide, composed from the sums above
+const o = data.other.map((x) => `${x.test} (A lost ${x.a.lost} of ${x.a.clean}` + (x.b ? `, B ${x.b.lost} of ${x.b.clean})` : ")")).join(", ");
+data.result_caption = `Same ${data.counts.chips} Sentinel-1 chips, same test, no attacker.` + (o ? ` Also run: ${o}.` : "");
+
+const crafted = data.tests.white_box === "run" && data.tests.transfer === "run";
+data.progress = [
+  { label: `${data.counts.scenes} Sentinel-1 scenes, ${data.counts.areas} Black Sea areas`, status: data.counts.scenes ? "done" : "next" },
+  { label: `${data.counts.models} published detectors running`, status: has((r) => r.kind === "clean") ? "done" : "next" },
+  { label: "Natural stress: speckle, gain, resolution, date", status: data.counts.stress_runs ? "done" : "next" },
+  { label: "Generated report with operating limits", status: "done" },
+  { label: "Product site: story, dashboard, report", status: existsSync(join(repo, "web", "src", "app", "dashboard", "page.tsx")) ? "done" : "next" },
+  { label: "Checksum defence", status: data.tests.checksum === "verified" ? "done" : data.tests.checksum === "built" ? "built, not yet verified" : "next" },
+  { label: "Crafted noise: no access, full access", status: crafted ? "done" : "next" },
+];
+data.demo = prev.demo;
+data.team = prev.team;
+
+for (const k of ["clean", "after"]) {
+  const src = join(art, "runs", H.run_id, k + ".webp");
+  if (existsSync(src)) copyFileSync(src, join(deck, "assets", "chip-" + k + ".webp")); else console.warn("WARNING: missing " + src);
 }
-
-// progress statuses, inferred conservatively; "mock" is shown on the slide as a tag
-const real = report.provenance === "real";
-const st = (ok) => (ok ? (real ? "done" : "mock") : "TBD");
-const kinds = (pred) => runs.some(pred);
-const set = (i, s) => { if (data.progress[i]) data.progress[i].status = s; };
-set(0, st((manifest.scenes || []).length > 0));
-set(1, st(kinds((r) => r.kind === "clean")));
-set(2, st(kinds((r) => r.threat_model === "white_box") && kinds((r) => r.threat_model === "transfer")));
-set(3, st(kinds((r) => r.kind === "stress")));
-set(4, st(!!(report.defense && report.defense.checksum && report.defense.checksum.verified)));
-set(5, st(true));
-// item 6 (product site) cannot be inferred from artifacts: set it by hand.
-
 writeFileSync(join(deck, "data.json"), JSON.stringify(data, null, 2) + "\n");
-console.log("data.json filled from " + art + " (provenance: " + data.provenance + ").");
-if (R && R.survives_product_format !== true) console.warn("WARNING: the realistic run does not have survives_product_format=true. Slide 7 says the noise must survive the product format: check before pitching.");
-const said = /(\d+(?:\.\d+)?)\s*%/.exec(String(data.headline_sentence));
-if (said && data.realistic.vanish_rate_pct !== "TBD" && Math.round(Number(said[1])) !== data.realistic.vanish_rate_pct)
-  console.warn("WARNING: the headline sentence says " + said[1] + "% but the realistic run " + data.realistic.run_id + " gives " + data.realistic.vanish_rate_pct + "%. Slide 4 shows both: make them agree (edit data.json) before pitching.");
+console.log(`data.json filled from ${art} (provenance: ${data.provenance}).`);
+console.log(`  ${T} on ${H.chip_id}: A ${data.chip.a.lost}/${data.chip.a.clean} lost` + (B ? `, B ${data.chip.b.lost}/${data.chip.b.clean}` : "") +
+  ` | overall A ${data.overall.a.lost}/${data.overall.a.clean} (${data.overall.a.pct}%)` + (B ? `, B ${data.overall.b.lost}/${data.overall.b.clean} (${data.overall.b.pct}%)` : ""));
+if (!B) console.warn("WARNING: no second model ran the headline test on the headline chip. Slides 1, 4 and 7 compare two detectors.");
 if (data.provenance !== "real") console.warn("WARNING: provenance is not 'real'. Do not submit a deck built from this.");
+if (crafted) console.warn("NOTE: crafted-perturbation runs now exist. The deck text presents them as the next step: update slides 3, 7, 9 and the script.");
 await import("./sync-data.mjs");

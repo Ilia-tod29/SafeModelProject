@@ -1,11 +1,12 @@
 /*
  * One GSAP timeline per slide. Every motion lives in the timeline (nothing runs on its own clock),
  * so a slide can be played live, replayed, or stepped frame by frame for the video export.
- * Each builder receives (tl, ctx). ctx = { data, isTBD, accent, text, dim, hookImage, demoSeconds }.
+ * Each builder receives (tl, ctx). ctx = { data, isTBD, accent, lost, text, dim, rule, imgClean, imgAfter, demoSeconds }.
  */
 (function () {
   const S = (window.SMP_SLIDES = {});
   const $ = (s) => document.querySelector(s);
+  const NS = "http://www.w3.org/2000/svg";
 
   // ---- helpers ------------------------------------------------------------
   const wipe = (tl, sel, at, d = 0.7) =>
@@ -18,7 +19,7 @@
     el.style.strokeDasharray = len + " " + len;
     return tl.fromTo(el, { strokeDashoffset: len }, { strokeDashoffset: 0, duration: d, ease }, at);
   };
-  // counts up to the number bound from data.json; leaves "TBD" placeholders alone
+  // counts up to the number bound from data.json; leaves placeholders alone
   const count = (tl, el, at, d = 1.4) => {
     if (!el || el._target == null) return;
     const p = { v: 0 };
@@ -26,90 +27,60 @@
     tl.fromTo(p, { v: 0 }, { v: el._target, duration: d, ease: "power2.out", onUpdate: () => (el.textContent = String(Math.round(p.v))) }, at);
   };
   const pad = (tl, total) => { if (tl.duration() < total) tl.to({}, { duration: total - tl.duration() }, tl.duration()); };
-  const prng = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const svg = (parent, tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; parent.appendChild(e); return e; };
 
-  // ---- 01 WHY: vessels blink out as the noise sweeps, counter drops -----------
+  // ---- 01 WHY: one real chip, two detectors; speckle rises, A's boxes blink out, B's hold ----
   S["s-hook"] = (tl, ctx) => {
-    const cv = $("#radar-canvas"), g = cv.getContext("2d"), W = cv.width;
-    const rnd = prng(11);
-    const real = !!ctx.hookImage;
-    let dets = (ctx.data.hook && ctx.data.hook.detections) || [];
-    if (!real || !dets.length) {
-      // illustrative layout only; replaced by the real chip and its detections via data.json
-      dets = [];
-      while (dets.length < 14) {
-        const c = { x: 0.08 + rnd() * 0.84, y: 0.08 + rnd() * 0.80, status: dets.length < 9 ? "vanished" : "retained" };
-        if (dets.every((o) => Math.hypot(o.x - c.x, o.y - c.y) > 0.11)) dets.push(c);
-      }
-    }
-    dets = dets.slice().sort((a, b) => a.x - b.x);
-    const N = dets.length;
-
-    const mk = () => { const c = document.createElement("canvas"); c.width = c.height = W; return c; };
-    const base = mk(), noise = mk();
-    if (real) {
-      base.getContext("2d").drawImage(ctx.hookImage, 0, 0, W, W);
-    } else {
-      const b = base.getContext("2d"), im = b.createImageData(W, W);
-      for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
-        const swell = 1 + 0.22 * Math.sin(x * 0.011 + y * 0.004) + 0.12 * Math.sin(y * 0.021 - x * 0.006);
-        let sp = 0; for (let k = 0; k < 3; k++) sp += -Math.log(1 - rnd()); // multi-look speckle
-        const v = Math.min(255, 46 * swell * (sp / 3));
-        const o = (y * W + x) * 4; im.data[o] = im.data[o + 1] = im.data[o + 2] = v; im.data[o + 3] = 255;
-      }
-      b.putImageData(im, 0, 0);
-      dets.forEach((d) => { // bright point targets
-        const cx = d.x * W, cy = d.y * W;
-        const gr = b.createRadialGradient(0, 0, 0, 0, 0, 11); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.35, "rgba(255,255,255,.8)"); gr.addColorStop(1, "rgba(255,255,255,0)");
-        b.save(); b.translate(cx, cy); b.rotate(rnd() * 3.14); b.scale(1.8, 0.7); b.fillStyle = gr; b.beginPath(); b.arc(0, 0, 11, 0, 7); b.fill(); b.restore();
-      });
-    }
-    { const n = noise.getContext("2d"), im = n.createImageData(W, W);
-      for (let i = 0; i < W * W; i++) { const v = rnd() < 0.5 ? 0 : 255; im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v; im.data[i * 4 + 3] = 255; }
-      n.putImageData(im, 0, 0); }
-
-    const tag = $("#hook-tag");
-    tag.textContent = real ? (ctx.data.hook.caption || "Contains modified Copernicus Sentinel data 2026") : "ILLUSTRATION · SYNTHETIC FRAME";
-    const st = { img: 0, shown: 0, sweep: -0.03 };
-    const out = $("#hook-count");
-    const B = 46; // box size px
+    const chip = ctx.data.chip || {};
+    const st = { img: 0, shown: 0, level: 0 };
+    const B = 38;
+    const panels = ["a", "b"].map((k) => {
+      const cv = $("#radar-" + k), side = chip[k] || { boxes: [], clean: 0 };
+      const boxes = side.boxes.slice();
+      const lostIdx = boxes.map((b, i) => (b.status === "lost" ? i : -1)).filter((i) => i >= 0);
+      // each lost box goes at its own speckle level, spread over the rise
+      const at = {}; lostIdx.forEach((i, j) => (at[i] = 0.25 + (0.65 * (j + 1)) / (lostIdx.length + 0.5)));
+      return { g: cv.getContext("2d"), W: cv.width, boxes, at, out: $("#hk-" + k + "-n") };
+    });
     const render = () => {
-      g.fillStyle = "#000"; g.fillRect(0, 0, W, W);
-      g.globalAlpha = st.img; g.drawImage(base, 0, 0); g.globalAlpha = 1;
-      const sx = st.sweep * W;
-      if (sx > 0) { // perturbed region: almost invisible noise, faint tint so the audience can follow the sweep
-        g.save(); g.beginPath(); g.rect(0, 0, Math.min(sx, W), W); g.clip();
-        g.globalAlpha = 0.07; g.drawImage(noise, 0, 0); g.restore();
-        if (sx < W + 160) { const gr = g.createLinearGradient(sx - 160, 0, sx, 0); gr.addColorStop(0, "rgba(255,176,32,0)"); gr.addColorStop(1, "rgba(255,176,32,.22)"); g.fillStyle = gr; g.fillRect(sx - 160, 0, 160, W); }
-        if (sx < W) { g.fillStyle = ctx.accent; g.fillRect(sx - 2, 0, 4, W); }
-      }
-      let lost = 0;
-      dets.forEach((d, i) => {
-        if (i >= Math.floor(st.shown + 1e-6)) return;
-        const cx = d.x * W, cy = d.y * W, dd = st.sweep - d.x;
-        let a = 1, col = ctx.text, lw = 2.5;
-        if (d.status === "vanished" && dd >= 0) {
-          if (dd < 0.07) { col = ctx.accent; lw = 4; a = Math.floor(dd / 0.0175) % 2 ? 0.25 : 1; } else { a = 0; lost++; }
-        }
-        if (a <= 0) return;
-        g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = lw; g.strokeRect(cx - B / 2, cy - B / 2, B, B); g.globalAlpha = 1;
+      panels.forEach((p) => {
+        const { g, W } = p;
+        g.globalAlpha = 1; g.fillStyle = "#000"; g.fillRect(0, 0, W, W);
+        if (ctx.imgClean) { g.globalAlpha = st.img; g.drawImage(ctx.imgClean, 0, 0, W, W); }
+        if (ctx.imgAfter && st.level > 0) { g.globalAlpha = st.img * st.level; g.drawImage(ctx.imgAfter, 0, 0, W, W); }
+        g.globalAlpha = 1;
+        const n = Math.min(p.boxes.length, Math.floor(st.shown * p.boxes.length + 1e-6));
+        let lost = 0;
+        p.boxes.forEach((b, i) => {
+          if (i >= n) return;
+          const cx = b.x * W, cy = b.y * W, t = p.at[i];
+          let col = ctx.accent, a = 1, dash = [];
+          if (t != null && st.level >= t) {
+            const d = st.level - t; col = ctx.lost; lost++;
+            if (d < 0.08) a = Math.floor(d / 0.02) % 2 ? 0.2 : 1; else { a = 0.9; dash = [5, 5]; }
+          }
+          g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = 3; g.setLineDash(dash);
+          g.strokeRect(cx - B / 2, cy - B / 2, B, B); g.setLineDash([]); g.globalAlpha = 1;
+        });
+        p.out.textContent = String(n - lost);
+        p.out.style.color = lost ? ctx.lost : "";
       });
-      const n = Math.floor(st.shown + 1e-6) - lost;
-      out.textContent = String(n);
-      out.style.color = lost ? ctx.accent : "";
+      $("#hk-meter-fill").style.width = st.level * 100 + "%";
     };
     render();
     tl.eventCallback("onUpdate", render);
 
-    fade(tl, "#s-hook .radar", 0, 0.5, { y: 0 });
-    tl.fromTo(st, { img: 0 }, { img: 1, duration: 1, ease: "power1.out" }, 0);
-    wipe(tl, "#hook-l1", 0.3);
-    fade(tl, "#hook-count-label", 1.2); fade(tl, "#hook-count", 1.2);
-    tl.fromTo(st, { shown: 0 }, { shown: N, duration: 1.5, ease: "power1.inOut" }, 1.3);
-    wipe(tl, "#hook-l2", 3.3);
-    tl.fromTo(st, { sweep: -0.03 }, { sweep: 1.25, duration: 3.6, ease: "none" }, 3.5);
-    wipe(tl, "#hook-l3", 7.0);
-    pad(tl, 9);
+    fade(tl, "#hk-a .radar", 0, 0.5, { y: 0 }); fade(tl, "#hk-b .radar", 0, 0.5, { y: 0 });
+    tl.fromTo(st, { img: 0 }, { img: 1, duration: 0.9, ease: "power1.out" }, 0);
+    wipe(tl, "#hk-l1", 0.3); fade(tl, "#hk-cap", 0.6);
+    wipe(tl, "#hk-l2", 1.5);
+    fade(tl, "#hk-a > .label", 1.6, 0.4); fade(tl, "#hk-b > .label", 1.9, 0.4);
+    fade(tl, "#hk-a .duo-count", 1.8, 0.4); fade(tl, "#hk-b .duo-count", 2.1, 0.4);
+    tl.fromTo(st, { shown: 0 }, { shown: 1, duration: 1.3, ease: "power1.inOut" }, 1.9);
+    wipe(tl, "#hk-l3", 3.8); fade(tl, "#hk-meter", 4.0);
+    tl.fromTo(st, { level: 0 }, { level: 1, duration: 3.4, ease: "none" }, 4.3);
+    wipe(tl, "#hk-l4", 7.9);
+    pad(tl, 10);
   };
 
   // ---- 02 PROBLEM: the chain is secured link by link; the model is not; crosshair locks on ----
@@ -133,35 +104,39 @@
     pad(tl, 8.8);
   };
 
-  // ---- 03 SOLUTION: three probes hit the model; each fills a row of the report ----
+  // ---- 03 SOLUTION: the built probe fires and fills the report; the two next probes are drawn as planned ----
   S["s-solution"] = (tl) => {
     wipe(tl, "#so-l0", 0.2);
     fade(tl, "#so-model", 0.7); fade(tl, "#so-report", 1.0);
     ["#so-g1", "#so-g2", "#so-g3", "#so-g4", "#so-g5", "#so-foot"].forEach((r) => tl.set(r, { autoAlpha: 0 }, 0));
-    const rows = { 1: ["#so-g1"], 2: ["#so-g2"], 3: ["#so-g3", "#so-g4"] };
-    [1, 2, 3].forEach((k) => {
-      const t = 1.6 + (k - 1) * 1.5;
+    fade(tl, "#so-r1", 1.6, 0.4, { x: -24, y: 0 });
+    draw(tl, "#so-b1", 1.9, 0.45, "power2.in");
+    tl.fromTo("#so-hit1", { opacity: 0 }, { opacity: 0.95, duration: 0.14, repeat: 3, yoyo: true }, 2.32);
+    tl.to("#so-g1", { autoAlpha: 1, duration: 0.3 }, 2.6); tl.to("#so-g2", { autoAlpha: 1, duration: 0.3 }, 2.9);
+    [2, 3].forEach((k) => {
+      const t = 3.6 + (k - 2) * 1.1;
       fade(tl, "#so-r" + k, t, 0.4, { x: -24, y: 0 });
-      draw(tl, "#so-b" + k, t + 0.3, 0.45, "power2.in");
-      tl.fromTo("#so-hit" + k, { opacity: 0 }, { opacity: 0.95, duration: 0.14, repeat: 1, yoyo: true }, t + 0.72);
-      rows[k].forEach((r, j) => tl.to(r, { autoAlpha: 1, duration: 0.3 }, t + 0.9 + j * 0.2));
+      tl.fromTo("#so-b" + k, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, t + 0.3);
+      tl.to("#so-g" + (k + 1), { autoAlpha: 1, duration: 0.3 }, t + 0.6);
     });
-    draw(tl, "#so-out", 6.2, 0.5);
-    tl.to("#so-g5", { autoAlpha: 1, duration: 0.3 }, 6.3);
-    tl.to("#so-foot", { autoAlpha: 1, duration: 0.4 }, 6.7);
-    wipe(tl, "#so-l4", 6.9);
+    draw(tl, "#so-out", 6.0, 0.5);
+    tl.to("#so-g5", { autoAlpha: 1, duration: 0.3 }, 6.1);
+    tl.to("#so-foot", { autoAlpha: 1, duration: 0.4 }, 6.5);
+    wipe(tl, "#so-l4", 6.8);
     pad(tl, 8.8);
   };
 
-  // ---- 04 PROTOTYPE: the recording plays; the headline number counts up ----
+  // ---- 04 PROTOTYPE: the recording plays; A's loss counts up and its bar grows, B's stays at zero ----
   S["s-demo"] = (tl, ctx) => {
+    const o = ctx.data.overall || {};
     wipe(tl, "#de-l1", 0.2);
     fade(tl, "#de-frame", 0.4, 0.5, { y: 0 });
-    fade(tl, "#de-lab", 1.0); fade(tl, "#de-fig", 1.0);
-    count(tl, $("#de-fig [data-count]"), 1.2, 1.6);
-    fade(tl, "#de-ub", 2.8); count(tl, $("#de-ub [data-count]"), 2.9, 1.2);
-    fade(tl, "#de-sim", 3.2);
-    wipe(tl, "#de-head", 3.6, 0.9);
+    fade(tl, "#de-a", 1.0); count(tl, $("#de-a [data-count]"), 1.2, 1.6);
+    tl.fromTo("#de-a-bar", { width: "0%" }, { width: ((o.a && o.a.pct) || 0) + "%", duration: 1.6, ease: "power2.out" }, 1.2);
+    fade(tl, "#de-b", 3.0); count(tl, $("#de-b [data-count]"), 3.1, 0.6);
+    tl.fromTo("#de-b-bar", { width: "0%" }, { width: ((o.b && o.b.pct) || 0) + "%", duration: 0.8, ease: "power2.out" }, 3.1);
+    fade(tl, "#de-sim", 3.4);
+    wipe(tl, "#de-head", 4.2, 0.9);
     pad(tl, Math.max(8, 0.6 + (ctx.demoSeconds || 0)));
   };
 
@@ -184,7 +159,7 @@
     pad(tl, 8.8);
   };
 
-  // ---- 06 FIT: a swath sweeps the globe; four uses of Copernicus; checksum flips to mismatch ----
+  // ---- 06 FIT: a swath sweeps the globe; four uses of Copernicus; one byte changes and the checksum flags it ----
   S["s-fit"] = (tl) => {
     wipe(tl, "#fi-l1", 0.2);
     fade(tl, "#fi-globe", 0.5, 0.6, { y: 0 });
@@ -209,32 +184,64 @@
     tl.fromTo(p, { v: 0 }, { v: 1, duration: 0.9, ease: "none", onUpdate: paint }, 6.0);
     tl.fromTo("#fi-state", { scale: 1 }, { scale: 1.12, duration: 0.12, repeat: 3, yoyo: true, immediateRender: false }, 6.9);
     wipe(tl, "#fi-l3", 7.1);
-    pad(tl, 9);
+    fade(tl, "#fi-note", 7.6);
+    pad(tl, 9.4);
   };
 
-  // ---- 07 NOVELTY: noise leaves the surrogate, is forced through the integer gate, reaches an unseen target ----
+  // ---- 07 NOVELTY: the measured curve draws itself. A climbs past its safe limit, B stays flat, the crafted zone is next ----
   S["s-novel"] = (tl, ctx) => {
-    const rnd = prng(5), sig = [];
-    for (let x = 396; x <= 1524; x += 6) {
-      const u = (x - 396) / 60;
-      sig.push([x, 455 + 46 * Math.sin(u * 1.7) + 24 * Math.sin(u * 4.3 + 1) + (rnd() - 0.5) * 10]);
-    }
-    const a = sig.filter((q) => q[0] <= 960), b = sig.filter((q) => q[0] >= 960);
-    $("#no-wave").setAttribute("d", "M" + a.map((q) => q[0] + " " + q[1].toFixed(1)).join(" L"));
-    let d = "", last = null; // sample-and-hold, snapped to integer levels
-    b.forEach((q, i) => { if (i % 5 === 0) { const y = 455 + Math.round((q[1] - 455) / 22) * 22; d += (last === null ? "M" + q[0] + " " + y : " V" + y); last = y; } d += " H" + q[0]; });
-    $("#no-step").setAttribute("d", d);
+    const d = ctx.data, sw = d.sweep || { a: [], b: [] }, root = $("#no-chart");
+    const X0 = 216, X1 = 900, Y0 = 820, Y1 = 380;            // plot box
+    const lv = sw.a.map((q) => q.strength);
+    const lx = (s) => { const a = Math.log2(lv[0]), b = Math.log2(lv[lv.length - 1]); return X0 + 60 + ((Math.log2(s) - a) / (b - a || 1)) * (X1 - X0 - 120); };
+    const ly = (r) => Y0 - r * (Y0 - Y1);
+    const frac = (s) => (s >= 1 ? "1" : "1/" + Math.round(1 / s));
 
+    const grid = svg(root, "g", { id: "no-grid", class: "grid" });
+    [0, 0.5, 1].forEach((r) => { svg(grid, "path", { d: `M${X0} ${ly(r)} H${X1}` }); svg(grid, "text", { x: X0 - 18, y: ly(r) + 8, "text-anchor": "end" }, r * 100 + "%"); });
+    lv.forEach((s) => svg(grid, "text", { x: lx(s), y: Y0 + 44, "text-anchor": "middle" }, frac(s)));
+    svg(grid, "text", { x: X0, y: Y1 - 40, class: "axis-title" }, "SHIPS LOST");
+    svg(grid, "text", { x: (X0 + X1) / 2, y: Y0 + 92, "text-anchor": "middle", class: "axis-title" }, "ADDED SPECKLE (1 / LOOKS) →");
+    svg(grid, "text", { x: X1, y: Y1 - 40, "text-anchor": "end", class: "axis-title" }, String((d.chip && d.chip.chip_id) || "").toUpperCase() + " · REAL RUNS");
+
+    const series = (key, cls, hollow) => {
+      const pts = (sw[key] || []).map((q) => [lx(q.strength), ly(q.vanish_rate)]);
+      const g = svg(root, "g", { class: "series " + cls });
+      const path = svg(g, "path", { d: "M" + pts.map((q) => q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" L") });
+      const dots = pts.map((q) => svg(g, "circle", { cx: q[0], cy: q[1], r: 8, class: hollow ? "hollow" : "" }));
+      const last = pts[pts.length - 1] || [X1, Y0], end = (sw[key] || [])[pts.length - 1] || { vanish_rate: 0 };
+      const lab = svg(g, "g", { class: "endlabel" });
+      svg(lab, "rect", { x: last[0] + 22, y: last[1] - 13, width: 22, height: 6, class: "swatch" });
+      svg(lab, "text", { x: last[0] + 54, y: last[1] + 2 }, key.toUpperCase() + "  " + Math.round(end.vanish_rate * 100) + "%");
+      return { path, dots, lab };
+    };
+    const A = series("a", "sa", false), Bs = series("b", "sb", true);
+
+    let lim = null;
+    if (sw.safe_up_to != null) {
+      lim = svg(root, "g", { id: "no-limit", class: "limit" });
+      svg(lim, "path", { d: `M${lx(sw.safe_up_to)} ${Y0} V${Y1 - 6}` });
+      svg(lim, "text", { x: lx(sw.safe_up_to) + 14, y: ly(0.78) }, "A · SAFE UP TO " + frac(sw.safe_up_to));
+    }
+    const next = svg(root, "g", { id: "no-next", class: "nextzone" });
+    svg(next, "rect", { x: X1 + 170, y: Y1, width: 160, height: Y0 - Y1 });
+    svg(next, "text", { x: X1 + 250, y: (Y0 + Y1) / 2 - 12, "text-anchor": "middle" }, "CRAFTED");
+    svg(next, "text", { x: X1 + 250, y: (Y0 + Y1) / 2 + 22, "text-anchor": "middle" }, "NEXT");
+
+    const line = (s, at, dur) => {
+      draw(tl, s.path, at, dur, "none");
+      s.dots.forEach((c, i) => tl.fromTo(c, { autoAlpha: 0, scale: 0, transformOrigin: "50% 50%" }, { autoAlpha: 1, scale: 1, duration: 0.25, ease: "back.out(3)" }, at + (dur * i) / Math.max(1, s.dots.length - 1)));
+      fade(tl, s.lab, at + dur, 0.3, { y: 0 });
+    };
     wipe(tl, "#no-l0", 0.2);
-    fade(tl, "#no-sur", 0.8); fade(tl, "#no-l1", 1.1);
-    draw(tl, "#no-wave", 1.4, 1.3, "none");
-    fade(tl, "#no-gate", 2.5, 0.4, { y: 0 }); fade(tl, "#no-l2", 2.8);
-    draw(tl, "#no-step", 2.9, 1.5, "none");
-    fade(tl, "#no-tar", 3.4);
-    tl.to("#no-tar rect", { stroke: ctx.accent, strokeWidth: 5, duration: 0.15, repeat: 3, yoyo: true }, 4.4);
-    fade(tl, "#no-verdict", 4.9, 0.3); fade(tl, "#no-l3", 5.0);
-    fade(tl, "#no-l4", 6.3);
-    pad(tl, 8.5);
+    fade(tl, "#no-grid", 0.8, 0.5, { y: 0 });
+    line(A, 1.5, 2.2);
+    if (lim) { fade(tl, lim, 3.9, 0.4, { y: 0 }); }
+    fade(tl, "#no-l1", 4.0);
+    line(Bs, 5.0, 1.4); fade(tl, "#no-l2", 5.2);
+    fade(tl, next, 7.0, 0.5, { y: 0 }); fade(tl, "#no-l3", 7.1);
+    fade(tl, "#no-l4", 8.0);
+    pad(tl, 9.6);
   };
 
   // ---- 08 BUSINESS: three revenue steps; the roadmap draws itself, milestones land as the line reaches them ----
@@ -246,8 +253,8 @@
     draw(tl, road, T0, D, "none");
     [1, 2, 3, 4, 5].forEach((k) => {
       const f = (k - 1) / 4, pt = road.getPointAtLength(len * f), gEl = $("#bi-m" + k);
-      const x = pt.x, y = pt.y, side = k === 3 || k === 4, tx = side ? x + 24 : x;
-      if (side) gEl.querySelectorAll(".what, .more").forEach((t) => (t.style.textAnchor = "end"));
+      const x = pt.x, y = pt.y, sideLab = k === 3 || k === 4, tx = sideLab ? x + 24 : x;
+      if (sideLab) gEl.querySelectorAll(".what, .more").forEach((t) => (t.style.textAnchor = "end"));
       gEl.querySelector("circle").setAttribute("cx", x); gEl.querySelector("circle").setAttribute("cy", y);
       const set = (cls, dy) => { const t = gEl.querySelector("." + cls); t.setAttribute("x", tx); t.setAttribute("y", y + dy); };
       set("yr", 58); set("what", -70); set("more", -32);

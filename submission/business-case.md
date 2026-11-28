@@ -14,9 +14,13 @@
 
 ## What they buy
 
-1. **The report**: an assessment of one model. Scores per test type, operating limits, before and after evidence, mapping to MITRE ATLAS and the EU frameworks, hardening recommendations.
+1. **The report**: an assessment of one model. Scores per test type, operating limits, before and after evidence, links to the EU frameworks (and to MITRE ATLAS once crafted-noise tests are included), hardening recommendations.
 2. **The re-test**: the same assessment repeated for each retrained version, with a comparison between versions.
 3. **On-premise**: the tests run at the customer's site, without internet, for models that cannot leave the building.
+
+## Evidence from the prototype
+
+Two published Sentinel-1 vessel detectors, the same 8 Black Sea image chips, the same test (heavier radar speckle, no attacker): one lost 15 of 55 detections (27%), the other 0 of 53. A buyer cannot see that difference without a test, and it is the reason to re-test each new version. Crafted-noise tests were not run for the submission; they are the first item of year 1. Source: `artifacts/report/report.json` and the run files, 28 Nov 2026.
 
 ## Pricing: hypotheses only
 
@@ -44,6 +48,7 @@ Each step starts only when its condition is met (from `FUTURE.md`). The years ar
 
 | Year | Step | Starts when |
 |---|---|---|
+| 1 | Finish the MVP: crafted-noise tests (no access, then full access); checksum verified against the catalogue | Now |
 | 1 | Public benchmark: how robust are popular Sentinel models. Second task: classification on EuroSAT / BigEarthNet v2 | The MVP gives repeatable numbers on at least 3 scenes |
 | 1 | Pilot with an EO company, on their premises, without internet | The benchmark and a report a third party can read alone exist |
 | 2 | More tests: data poisoning, backdoors, physical patterns at 10 m, model extraction by queries | The pilot confirms which threats the customer cares about |

@@ -16,11 +16,12 @@ const ok = (name, cond, extra = "") => { console.log((cond ? "PASS " : "FAIL ") 
 const text = (id) => page.evaluate((i) => document.getElementById(i).textContent, id);
 const active = () => page.evaluate(() => document.querySelector(".slide.is-active").id);
 
-const c0 = await text("hook-count"); await page.waitForTimeout(3200);
-const c1 = await text("hook-count"); await page.waitForTimeout(5200);
-const c2 = await text("hook-count");
-ok("slide 1 counter runs up by itself", Number(c1) > Number(c0), `${c0} -> ${c1}`);
-ok("slide 1 counter drops as the noise sweeps", Number(c2) < Number(c1), `${c1} -> ${c2}`);
+const c0 = await text("hk-a-n"); await page.waitForTimeout(3600);
+const c1 = await text("hk-a-n"); await page.waitForTimeout(5200);
+const c2 = await text("hk-a-n"); const b2 = await text("hk-b-n");
+ok("slide 1 detector A counter runs up by itself", Number(c1) > Number(c0), `${c0} -> ${c1}`);
+ok("slide 1 detector A counter drops as speckle rises", Number(c2) < Number(c1), `${c1} -> ${c2}`);
+ok("slide 1 detector B counter holds", b2 === c1, `${c1} -> ${b2}`);
 for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowRight");
 ok("ArrowRight x5 reaches slide 6", (await active()) === "s-fit", await active());
 const s0 = await text("fi-state"); await page.waitForTimeout(7600);

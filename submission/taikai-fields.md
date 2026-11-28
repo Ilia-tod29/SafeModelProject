@@ -1,6 +1,6 @@
 # Taikai project page: text ready to paste
 
-Replace everything in [brackets]. Fields marked RESULT depend on the overnight run: take the values from `deck/data.json` after `node submission/tools/fill-data.mjs`.
+Only the parts in [brackets] still need you: team, links. Every number was read from `artifacts/` on 28 Nov 2026; if the pipeline is re-run, `node submission/tools/fill-data.mjs` prints the current values.
 
 ## Project name
 
@@ -8,7 +8,7 @@ SMP (SafeModelProject)
 
 ## Tagline / short description
 
-Test your Earth-observation AI before an adversary does. An assurance service that stress-tests AI models on free Copernicus Sentinel data and shows where they break and how to harden them.
+Which model do you have? Test it. SMP stress-tests Earth-observation AI on free Copernicus Sentinel data and reports where it breaks, the limit within which it is safe, and how to harden it.
 
 ## Summary (max 2 pages)
 
@@ -32,13 +32,15 @@ Attach `summary.pdf`, or paste the text of `summary.md`.
 
 Challenge #1 asks for products and services that use European space data "to validate signals, identify anomalies using Earth observation data, and help improve cybersecurity across Europe", because Copernicus services are "increasingly vulnerable to cyberattacks, particularly in conflict zones where disruption can endanger individuals".
 
-Copernicus imagery is increasingly interpreted by AI models. The model that turns a Sentinel-1 image into "vessels detected" is part of the service chain, and it is the part that is least tested. If it can be made to miss vessels, the service fails even though the satellite, the link and the data were never touched.
+Copernicus imagery is increasingly interpreted by AI models. The model that turns a Sentinel-1 image into "vessels detected" is part of the service chain, and it is the part that is least tested. If it stops reporting vessels, the service fails even though the satellite, the link and the data were never touched.
+
+This weekend we measured that on real data. Two published Sentinel-1 vessel detectors were given the same 8 image chips of the Black Sea and the same test: heavier radar speckle, with no attacker involved. One lost 15 of 55 detections (27%); the other lost 0 of 53. From the outside the two models look the same. An operator who cannot tell a fragile model from a robust one also cannot tell a natural failure from an attack, and an adversary facing the fragile one needs very little.
 
 SMP strengthens the cyber-resilience of that chain in three ways:
 
-1. It validates the AI model: it measures how detections change under crafted noise (with and without access to the model) and under natural variation (radar speckle, another date).
-2. It validates the input: each Sentinel product is checked against the checksum published in the Copernicus catalogue, so a file altered after publication is detected before inference.
-3. It gives the operator evidence and hardening steps in a report mapped to MITRE ATLAS, with links to ESA SPACE-SHIELD, the EU AI Act, NIS2 and the EU Space Act proposal.
+1. It validates the AI model: it measures how detections change under natural variation (speckle, gain, resolution, another date; built and run) and under crafted noise without and with access to the model (the next module; not run for this submission).
+2. It validates the input: a check of each Sentinel product against the checksum published in the Copernicus catalogue. The mechanism is built and detects a changed local file; the comparison with the catalogue itself is not yet verified.
+3. It gives the operator evidence, an operating limit and hardening steps in a generated report, with links to ESA SPACE-SHIELD, the EU AI Act, NIS2 and the EU Space Act proposal.
 
 SMP is a defensive assessment tool for peace and resilience: it works on open data and openly published models, on copies of images, and never against an operational system.
 
@@ -46,39 +48,39 @@ SMP is a defensive assessment tool for peace and resilience: it works on open da
 
 Copernicus is essential to SMP in four roles:
 
-- Test range: Sentinel-1 IW GRD radar imagery (10 m pixel spacing) of the Black Sea: the Varna and Burgas roadsteads and the approaches to the Bosphorus. Free and open data make every test reproducible.
-- Raw material: perturbations are computed on the product's digital numbers and written back in the product format.
-- Stress test: Sentinel-1 revisit provides the same location on another date as a natural robustness test.
-- Defence: the Copernicus Data Space Ecosystem catalogue (OData API) provides product search, footprints and per-product checksums (MD5, BLAKE3), which SMP uses to verify product integrity.
+- Test range: Sentinel-1 IW GRD radar imagery (10 m pixel spacing) of three Black Sea areas: the Varna roadstead (23 Nov 2026), the Burgas roadstead (5 Nov 2026) and the northern approaches to the Bosphorus (6 Nov 2026). 9 scenes in total, including earlier passes of the same areas. Free and open data make every test reproducible.
+- Raw material: the test changes are applied to the product's digital numbers and written back as integers in the product format.
+- Stress test: Sentinel-1 revisit provides the same location on another date.
+- Defence: the Copernicus Data Space Ecosystem catalogue (OData API) provides product search, acquisition footprints (400 recent footprints are drawn on the site's globe) and per-product MD5 and BLAKE3 checksums.
 
-RESULT: [N] Sentinel-1 scenes were used, acquired [dates].
+Data access, stated plainly: product search, footprints and checksums come from the Copernicus Data Space Ecosystem catalogue. For this prototype the pixels of the same Sentinel-1 GRD products were read from a public mirror (Microsoft Planetary Computer), because we did not yet have a Copernicus Data Space account for the full product download.
 
 Attribution: Contains modified Copernicus Sentinel data 2026.
 
 ## APIs, SDKs and libraries used
 
-Confirm this list against `pipeline/pyproject.toml` and `web/package.json` before pasting.
-
 Data and services
-- Copernicus Data Space Ecosystem: OData catalogue API and product download (Sentinel-1 IW GRDH)
+- Copernicus Data Space Ecosystem: OData catalogue API (search, footprints, checksums)
+- Sentinel-1 IW GRDH products; pixels read through the Microsoft Planetary Computer STAC API (public mirror)
 
-Models under test (third party, not trained by us)
-- Allen Institute for AI, `allenai/vessel-detection-sentinels` (Sentinel-1 vessel detector, Apache-2.0)
-- Allen Institute for AI, `allenai/rslearn_projects` (Sentinel-1 vessel detection model, Apache-2.0) [keep only if it ran]
+Models under test (third party, not trained or modified by us)
+- Allen Institute for AI, `allenai/vessel-detection-sentinels`: Sentinel-1 vessel detector, Apache-2.0
+- Allen Institute for AI, `allenai/rslearn_projects`: Sentinel-1 vessel detection model, Apache-2.0
 
 Pipeline (Python)
 - PyTorch, torchvision
-- Adversarial Robustness Toolbox (ART), MIT licence
-- rasterio, NumPy, pydantic
+- rasterio, pyproj, shapely, NumPy, SciPy, Pillow
+- pydantic, typer, Jinja2, requests, blake3, matplotlib
+- Adversarial Robustness Toolbox (ART): installed for the crafted-noise module, not used in the submitted results
 
 Web
-- Next.js, React, three.js / React Three Fiber
+- Next.js, React, three.js with React Three Fiber, GSAP, Lenis, Tailwind CSS
 
 Pitch deck
-- GSAP (animation), IBM Plex fonts (SIL OFL), Playwright, ffmpeg and python-pptx for the export
+- GSAP; Archivo and JetBrains Mono fonts (SIL OFL); Playwright, ffmpeg and python-pptx for the export
 
 Frameworks referenced in the report
-- MITRE ATLAS; ESA SPACE-SHIELD; EU AI Act; NIS2; EU Space Act (proposal)
+- ESA SPACE-SHIELD; EU AI Act; NIS2; EU Space Act (proposal). MITRE ATLAS mapping comes with the crafted-noise module: the current report lists no ATLAS technique, because no adversarial test was run.
 
 All code was written during the hackathon. Only public libraries, publicly released model weights and open data were used.
 

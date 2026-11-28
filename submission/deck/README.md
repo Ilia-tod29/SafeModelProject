@@ -13,28 +13,29 @@ Each slide plays its animation once and holds on the final frame.
 
 ## Fill the placeholders
 
-Everything that changes lives in **`data.json`**. A value that is still `TBD` is drawn with a dashed amber outline, so it cannot be missed on screen.
+Everything that changes lives in **`data.json`**. A value that is still a placeholder is drawn with a dashed red outline, so it cannot be missed on screen.
 
-1. **Results.** After the pipeline has written `artifacts/report/report.json`:
+1. **Results.** Generated, not typed:
 
    ```
    node submission/tools/fill-data.mjs
    ```
 
-   | `data.json` field | Source |
+   | `data.json` field | Source in `artifacts/` |
    |---|---|
-   | `provenance` | `report.json` → `provenance`. If it is `mock`, the deck shows a "SIMULATED DATA" badge |
-   | `headline_sentence` | `report.json` → `headline.sentence` |
-   | `realistic.*` | the run in `headline.run_id` if its `threat_model` is `transfer`, otherwise the first run of `scores[test=transfer].run_ids`; from its `run.json`: `metrics.vanish_rate` × 100 (rounded), `metrics.clean_count`, `metrics.vanished`, `metrics.linf_db` |
-   | `full_access.vanish_rate_pct` | the `white_box` run on the same chip (from `scores[test=white_box].run_ids`), `metrics.vanish_rate` × 100 |
-   | `counts.scenes` | `manifest.json` → `scenes` (count) |
-   | `counts.models` | distinct `model_id` and `surrogate_model_id` over all runs in `manifest.json` |
-   | `counts.tests` | runs in `manifest.json` whose `kind` is not `clean` |
-   | `grades.*` | `report.json` → `scores[].grade` by `test` |
-   | `hook.image`, `hook.detections` | `runs/<realistic run>/clean.webp` copied to `assets/hook.webp`; boxes from `detections_clean`, marked vanished or retained using `detections_after` |
-   | `progress[].status` | inferred: `done` when the matching runs exist and provenance is real. **Set "Product site" by hand** (`done`, `mock`, or `cut` to drop the line) |
+   | `provenance`, `headline_sentence` | `report/report.json` → `provenance`, `headline.sentence` |
+   | `chip.a` (detector A) | the run in `report.headline.run_id`: `metrics.clean_count`, `metrics.vanished`; boxes from `detections_clean`, marked kept or lost with `detections_after` |
+   | `chip.b` (detector B) | the other model's run of the same test on the same chip |
+   | `chip.area`, `chip.date` | `scenes/<scene_id>/scene.json` → `aoi_label`, `acquired_at` |
+   | `chip.image_clean`, `chip.image_after` | the headline run's `clean.webp` and `after.webp`, copied to `assets/chip-clean.webp`, `assets/chip-after.webp` |
+   | `overall.a`, `overall.b` | sums of `metrics.clean_count`, `vanished`, `new_false` over every run of the headline test, per model; `overall.a.grade` from `report.scores` |
+   | `sweep` | `sweep` of the two headline-chip runs; `safe_up_to` from `report.operating_limits` |
+   | `other[]` | the same sums for the `gain` and `resolution` tests |
+   | `counts` | `manifest.json` scenes, models, runs; distinct `chip_id`; distinct scene `aoi` |
+   | `tests.*`, `card.*` | `run` when runs of that kind exist, otherwise `not run` (shown on slide 3 as "NOT RUN", never as a placeholder); checksum from `defense/checksum.json` (`verified` true → VERIFIED, otherwise NOT VERIFIED) |
+   | `progress[]` | derived from the above; "Product site" is `done` when `web/src/app/dashboard/page.tsx` exists |
 
-   The script warns if the percentage in the headline sentence differs from the realistic run's vanish rate, and if the realistic run was not written back to the product format. Read its output.
+   The slide text and the speaker notes (in `index.html`) and `../pitch-script.md` quote some of these numbers in words (nine, five, 27 percent, fifteen of fifty-five, eighty). If the numbers change, change the words too. If crafted-noise runs appear, the script prints a note: slides 3, 7 and 9 describe them as the next step.
 
 2. **Team.** In `data.json` → `team`: change `name`, `role`, `line`. Put the photos at `assets/team/member-1.jpg`, `member-2.jpg`, `member-3.jpg` (portrait, about 4:5; they are shown in greyscale). Other file names work if you change `photo`.
 
@@ -52,7 +53,7 @@ It renders each slide frame by frame to `submission/build/slide-NN.mp4`, then wr
 
 ## Change the look
 
-Colours, fonts and base sizes are only in `tokens.css`. Slide text is in `index.html`; the motion of each slide is one function in `slides.js`.
+Colours, fonts and base sizes are only in `tokens.css`; they follow the product site (`web/src/app/globals.css`). Slide text is in `index.html`; the motion of each slide is one function in `slides.js`.
 
 ## Files
 
@@ -64,5 +65,5 @@ Colours, fonts and base sizes are only in `tokens.css`. Slide text is in `index.
 | `slides.js` | one GSAP timeline per slide |
 | `deck.js` | data binding, navigation, export hooks |
 | `data.json` / `data.js` | results, team, demo (source / generated copy) |
-| `assets/` | demo poster, team photos, demo clip, opening image |
-| `vendor/` | GSAP 3.15 (GSAP standard no-charge licence), IBM Plex fonts (SIL OFL) |
+| `assets/` | demo poster, team photos, demo clip, the real chip images for slide 1 |
+| `vendor/` | GSAP 3.15 (GSAP standard no-charge licence); Archivo and JetBrains Mono (SIL OFL), the same files as the product site |

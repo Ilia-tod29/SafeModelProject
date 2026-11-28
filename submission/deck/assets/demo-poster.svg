@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 664" width="1180" height="664">
-  <rect width="1180" height="664" fill="#0c1016"/>
-  <g stroke="#222a34" stroke-width="1">
+  <rect width="1180" height="664" fill="#0b0f13"/>
+  <g stroke="#182027" stroke-width="1">
     <path d="M0 166H1180M0 332H1180M0 498H1180M295 0V664M590 0V664M885 0V664"/>
   </g>
-  <circle cx="590" cy="300" r="62" fill="none" stroke="#ffb020" stroke-width="4"/>
-  <path d="M572 268 L626 300 L572 332 Z" fill="#ffb020"/>
-  <text x="590" y="430" text-anchor="middle" font-family="Menlo, monospace" font-size="28" letter-spacing="3" fill="#ffb020">PLACEHOLDER · DEMO RECORDING</text>
-  <text x="590" y="474" text-anchor="middle" font-family="Menlo, monospace" font-size="22" letter-spacing="2" fill="#7d8997">put the clip at deck/assets/demo.mp4</text>
+  <circle cx="590" cy="300" r="62" fill="none" stroke="#c8f542" stroke-width="4"/>
+  <path d="M572 268 L626 300 L572 332 Z" fill="#c8f542"/>
+  <text x="590" y="430" text-anchor="middle" font-family="Menlo, monospace" font-size="28" letter-spacing="3" fill="#c8f542">PLACEHOLDER · DEMO RECORDING</text>
+  <text x="590" y="474" text-anchor="middle" font-family="Menlo, monospace" font-size="22" letter-spacing="2" fill="#7f8a85">put the clip at deck/assets/demo.mp4</text>
 </svg>

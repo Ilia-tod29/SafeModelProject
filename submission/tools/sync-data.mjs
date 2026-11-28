@@ -10,7 +10,7 @@ writeFileSync(join(deck, "data.js"), "// GENERATED from data.json by tools/sync-
 
 const tbd = [];
 (function walk(o, p) {
-  if (o && typeof o === "object") { for (const k of Object.keys(o)) if (!k.startsWith("_")) walk(o[k], p ? p + "." + k : k); }
+  if (o && typeof o === "object") { for (const k of Object.keys(o)) if (!k.startsWith("_") && k !== "boxes") walk(o[k], p ? p + "." + k : k); }
   else if (o == null || /^\s*TBD/i.test(String(o)) || o === "Name Surname") tbd.push(p);
 })(data, "");
 console.log("data.js written. provenance=" + data.provenance + (tbd.length ? "\nStill placeholder (" + tbd.length + "): " + tbd.join(", ") : "\nNo placeholders left."));

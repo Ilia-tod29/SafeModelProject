@@ -1,46 +1,43 @@
 /*
  * SMP deck design tokens. The ONLY place colours, fonts and base sizes are defined.
- * To align the deck with the product site, change values here and nothing else.
- * Sizes are in px on a fixed 1920x1080 stage (the stage is scaled to the window).
+ * Values follow the product site (web/src/app/globals.css): same ink, same signal green,
+ * same "lost" red, same typefaces. Sizes are px on a fixed 1920x1080 stage.
  */
 
-@font-face { font-family: "Plex Sans"; font-weight: 400; font-display: block;
-  src: url("vendor/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Plex Sans"; font-weight: 500; font-display: block;
-  src: url("vendor/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
-@font-face { font-family: "Plex Sans"; font-weight: 600; font-display: block;
-  src: url("vendor/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Plex Mono"; font-weight: 400; font-display: block;
-  src: url("vendor/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Plex Mono"; font-weight: 500; font-display: block;
-  src: url("vendor/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Archivo"; font-weight: 100 900; font-stretch: 62% 125%; font-display: block;
+  src: url("vendor/fonts/Archivo-latin-wdth.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: block;
+  src: url("vendor/fonts/JetBrainsMono-latin.woff2") format("woff2"); }
 
 :root {
-  /* surfaces */
-  --bg: #06080b;          /* stage background */
-  --panel: #0c1016;       /* raised instrument panel */
-  --rule: #222a34;        /* hairlines, frames */
-  --rule-strong: #3a4654;
+  /* surfaces (site: ink-950, ink-850, ink-700, ink-600) */
+  --bg: #05070a;
+  --panel: #0b0f13;
+  --rule: #182027;
+  --rule-strong: #2c3842;
 
-  /* ink */
-  --text: #e9edf2;        /* primary text */
-  --dim: #7d8997;         /* labels, secondary */
-  --faint: #47515d;       /* inactive marks */
+  /* ink (site: fg, fg-mute) */
+  --text: #e9eeeb;
+  --dim: #7f8a85;
+  --faint: #47515d;
 
-  /* the one accent: used only for what SMP finds or flags */
-  --accent: #ffb020;
-  --accent-soft: rgba(255, 176, 32, 0.14);
+  /* accent = the site's signal green: what SMP does and what holds */
+  --accent: #c8f542;
+  --accent-soft: rgba(200, 245, 66, 0.12);
+  /* lost = the site's red: detections that vanish, mismatches. Used for nothing else. */
+  --lost: #ff5a4f;
 
   /* type */
-  --font-sans: "Plex Sans", "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "Plex Mono", "SF Mono", Menlo, monospace;
-  --size-line: 60px;      /* statement lines */
-  --size-sub: 38px;       /* secondary lines */
-  --size-label: 24px;     /* mono labels: smallest text on any slide */
-  --size-figure: 200px;   /* headline numbers */
+  --font-sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  --stretch-display: 112%;  /* statement lines, as on the site */
+  --size-line: 58px;
+  --size-sub: 36px;
+  --size-label: 23px;       /* mono labels: smallest text on any slide */
+  --size-figure: 190px;
 
   /* geometry */
-  --margin: 96px;         /* stage side margin */
-  --hair: 2px;            /* line weight */
+  --margin: 96px;
+  --hair: 2px;
   --radius: 4px;
 }

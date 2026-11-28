@@ -14,21 +14,29 @@
 <!-- ============================================================ 01 WHY -->
 <section class="slide" id="s-hook" data-title="Why">
   <div class="kicker"><b>01</b> Why</div>
-  <div class="radar" style="left:96px;top:170px;width:780px;height:780px">
-    <canvas id="radar-canvas" width="780" height="780"></canvas>
-    <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
-    <div class="radar-tag" id="hook-tag">ILLUSTRATION · SYNTHETIC FRAME</div>
-  </div>
-  <div class="col" style="left:960px;top:170px;width:864px">
-    <div class="label" id="hook-count-label">VESSELS DETECTED</div>
-    <div class="figure" id="hook-count">0</div>
-    <div class="lines" style="margin-top:44px">
-      <p class="line" id="hook-l1">A radar image of the Black Sea.</p>
-      <p class="line" id="hook-l2">Add noise no analyst would notice.</p>
-      <p class="line" id="hook-l3">The AI <em>stops seeing ships.</em></p>
+  <div class="duo" style="left:96px;top:150px">
+    <div class="duo-col" id="hk-a">
+      <div class="label"><b class="tag">A</b> <span data-bind="chip.a.repo"></span></div>
+      <div class="radar"><canvas id="radar-a" width="540" height="540"></canvas><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i></div>
+      <div class="duo-count"><span class="figure mid2" id="hk-a-n">0</span><span class="label">SHIPS<br>DETECTED</span></div>
+    </div>
+    <div class="duo-col" id="hk-b">
+      <div class="label"><b class="tag">B</b> <span data-bind="chip.b.repo"></span></div>
+      <div class="radar"><canvas id="radar-b" width="540" height="540"></canvas><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i></div>
+      <div class="duo-count"><span class="figure mid2" id="hk-b-n">0</span><span class="label">SHIPS<br>DETECTED</span></div>
     </div>
   </div>
-  <aside class="notes">This is a radar image of the Black Sea, from Sentinel-1. An AI model finds the ships in it. Now we add noise that no analyst would notice. The image looks the same, and the AI stops seeing ships.</aside>
+  <div class="col" style="left:1290px;top:196px;width:534px">
+    <p class="line sm" id="hk-l1">One radar image.</p>
+    <p class="line sm" id="hk-l2">Two published AI<br>ship detectors.</p>
+    <p class="line sm" id="hk-l3">Heavier radar noise.<br>No attacker.</p>
+    <div class="meter" id="hk-meter"><div class="label">RADAR SPECKLE</div><div class="meter-bar"><i id="hk-meter-fill"></i></div></div>
+    <p class="line sm" id="hk-l4">A <span class="lost">loses <span data-bind="chip.a.lost"></span> of <span data-bind="chip.a.clean"></span>.</span><br>B <em>holds.</em></p>
+  </div>
+  <div class="col" style="left:96px;top:1000px;width:1728px">
+    <p class="label" id="hk-cap"><span data-bind="chip.area"></span> · <span data-bind="chip.date"></span> · Contains modified Copernicus Sentinel data 2026</p>
+  </div>
+  <aside class="notes">This is one radar image of the Black Sea from Sentinel-1, and two published AI models that find ships in it. Both see nine. Now the radar noise gets a little heavier. No attacker, nothing else changes; the ships are still there. One model loses five of the nine. The other holds.</aside>
 </section>
 
 <!-- ============================================================ 02 PROBLEM -->
@@ -61,67 +69,74 @@
     </g>
     <text id="pr-attempts" class="mono hot" x="1322" y="910" text-anchor="middle">PROBES 0000</text>
   </svg>
-  <aside class="notes">Europe is hardening its satellites, its links and its data. But more and more, the decision is made by an AI model reading the image, and nobody tests that model against a deliberate adversary. Once deployed it is frozen: a fixed target that can be probed again and again.</aside>
+  <aside class="notes">Europe is hardening its satellites, its links and its data. But more and more, the decision is made by an AI model reading the image, and nobody tests that model: not against ordinary variation, not against a deliberate adversary. Once deployed it is frozen: a fixed target that can be probed again and again.</aside>
 </section>
 
 <!-- ============================================================ 03 SOLUTION -->
 <section class="slide" id="s-solution" data-title="Solution">
   <div class="kicker"><b>03</b> Solution</div>
   <div class="col" style="left:96px;top:150px;width:1728px">
-    <p class="line" id="so-l0"><em>SMP</em> tests the model before an adversary does.</p>
+    <p class="line" id="so-l0"><em>SMP</em> tests the model before you depend on it.</p>
   </div>
-  <div class="probe" id="so-r1" style="top:330px"><span class="sub">Crafted noise, full access</span><span class="label">UPPER BOUND</span></div>
-  <div class="probe" id="so-r2" style="top:480px"><span class="sub">Crafted noise, no access</span><span class="label hot">REALISTIC LEVEL</span></div>
-  <div class="probe" id="so-r3" style="top:630px"><span class="sub">Natural stress</span><span class="label">SPECKLE · ANOTHER DATE</span></div>
+  <div class="probe" id="so-r1" style="top:330px"><span class="sub">Natural stress</span><span class="label hot">BUILT · SPECKLE, GAIN, RESOLUTION</span></div>
+  <div class="probe" id="so-r2" style="top:480px"><span class="sub">Crafted noise, no access</span><span class="label">REALISTIC LEVEL · NEXT</span></div>
+  <div class="probe" id="so-r3" style="top:630px"><span class="sub">Crafted noise, full access</span><span class="label">UPPER BOUND · NEXT</span></div>
   <svg class="art" viewBox="0 0 1920 1080">
-    <path id="so-b1" class="beam" d="M640 378 H900"/>
-    <path id="so-b2" class="beam" d="M640 528 H900"/>
-    <path id="so-b3" class="beam" d="M640 678 H900"/>
+    <path id="so-b1" class="beam" d="M680 378 H900"/>
+    <path id="so-b2" class="beam next" d="M680 528 H900"/>
+    <path id="so-b3" class="beam next" d="M680 678 H900"/>
     <g id="so-model" class="model">
       <rect x="900" y="320" width="250" height="420"/>
       <text x="1025" y="520">YOUR</text><text x="1025" y="556">MODEL</text>
       <rect id="so-hit1" class="hit" x="900" y="348" width="250" height="60"/>
-      <rect id="so-hit2" class="hit" x="900" y="498" width="250" height="60"/>
-      <rect id="so-hit3" class="hit" x="900" y="648" width="250" height="60"/>
     </g>
     <path id="so-out" class="wire" d="M1150 530 H1290"/>
   </svg>
-  <div class="report" id="so-report" style="left:1290px;top:300px;width:534px">
+  <div class="report" id="so-report" style="left:1290px;top:290px;width:534px">
     <div class="report-head">ROBUSTNESS REPORT</div>
-    <div class="report-row" id="so-g1"><span>Full access</span><b data-bind="grades.white_box"></b></div>
-    <div class="report-row" id="so-g2"><span>No access</span><b data-bind="grades.transfer"></b></div>
-    <div class="report-row" id="so-g3"><span>Speckle</span><b data-bind="grades.speckle"></b></div>
-    <div class="report-row" id="so-g4"><span>Another date</span><b data-bind="grades.other_date"></b></div>
-    <div class="report-row" id="so-g5"><span>Checksum defence</span><b data-bind="grades.checksum"></b></div>
-    <div class="report-foot" id="so-foot">MITRE ATLAS · SPACE-SHIELD<br>EU AI ACT · NIS2 · EU SPACE ACT</div>
+    <div class="report-row" id="so-g1"><span>Radar speckle</span><b data-bind="card.speckle"></b></div>
+    <div class="report-row" id="so-g2"><span>Gain, resolution</span><b data-bind="card.gain_resolution"></b></div>
+    <div class="report-row" id="so-g3"><span>Crafted, no access</span><b data-bind="card.transfer"></b></div>
+    <div class="report-row" id="so-g4"><span>Crafted, full access</span><b data-bind="card.white_box"></b></div>
+    <div class="report-row" id="so-g5"><span>Checksum defence</span><b data-bind="card.checksum"></b></div>
+    <div class="report-foot" id="so-foot">SPACE-SHIELD · EU AI ACT<br>NIS2 · EU SPACE ACT (PROPOSAL)</div>
   </div>
-  <div class="col" style="left:96px;top:850px;width:1728px">
-    <p class="line" id="so-l4">Out: where it breaks, and how to harden it.</p>
+  <div class="col" style="left:96px;top:940px;width:1728px">
+    <p class="line" id="so-l4">Out: where it breaks, the safe limit, how to harden it.</p>
   </div>
-  <aside class="notes">SMP is an assurance service. You give us the model; we test it before an adversary does. Crafted noise with full access, as an upper bound. Crafted noise with no access: the realistic level. Natural stress: radar speckle, another date. Out comes a report: where the model breaks and how to harden it, mapped to MITRE ATLAS.</aside>
+  <aside class="notes">SMP is an assurance service. You give us the model; we test it before you depend on it. Built this weekend: natural stress, meaning heavier speckle, a gain offset, coarser resolution. Next, on the same scale: crafted noise, first without access to the model, then with full access as an upper bound. Out comes a report: where the model breaks, the limit within which it is safe, and how to harden it.</aside>
 </section>
 
 <!-- ============================================================ 04 PROTOTYPE -->
-<section class="slide" id="s-demo" data-title="Prototype">
+<section class="slide" id="s-demo" data-title="Prototype and result">
   <div class="kicker"><b>04</b> Prototype</div>
   <div class="col" style="left:96px;top:140px;width:1728px">
-    <p class="sub" id="de-l1">Real Sentinel-1. Real third-party detector. Built this weekend.</p>
+    <p class="sub" id="de-l1">Real Sentinel-1. Two published detectors. The same test.</p>
   </div>
-  <div class="video" id="de-frame" style="left:96px;top:240px;width:1180px;height:664px">
+  <div class="video" id="de-frame" style="left:96px;top:240px;width:1100px;height:619px">
     <video id="demo-video" muted playsinline preload="auto"></video>
     <img id="demo-poster" alt="">
     <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
   </div>
-  <div class="col" style="left:1340px;top:240px;width:484px">
-    <div class="label" id="de-lab">VESSELS LOST · REALISTIC LEVEL</div>
-    <div class="figure" id="de-fig"><span data-bind="realistic.vanish_rate_pct" data-count></span><small>%</small></div>
-    <div class="label" id="de-ub" style="margin-top:64px">UPPER BOUND · FULL ACCESS<br><span class="mid"><span data-bind="full_access.vanish_rate_pct" data-count></span>%</span></div>
+  <div class="col" style="left:1264px;top:240px;width:560px">
+    <div class="res" id="de-a">
+      <div class="label"><b class="tag">A</b> <span data-bind="chip.a.repo"></span></div>
+      <div class="figure res-fig lost"><span data-bind="overall.a.pct" data-count></span><small>%</small></div>
+      <div class="res-bar"><i id="de-a-bar" class="lostbg"></i></div>
+      <div class="label"><span data-bind="overall.a.lost"></span> OF <span data-bind="overall.a.clean"></span> SHIPS LOST</div>
+    </div>
+    <div class="res" id="de-b" style="margin-top:44px">
+      <div class="label"><b class="tag">B</b> <span data-bind="chip.b.repo"></span></div>
+      <div class="figure res-fig"><span data-bind="overall.b.pct" data-count></span><small>%</small></div>
+      <div class="res-bar"><i id="de-b-bar"></i></div>
+      <div class="label"><span data-bind="overall.b.lost"></span> OF <span data-bind="overall.b.clean"></span> SHIPS LOST</div>
+    </div>
     <div class="label sim" id="de-sim">SIMULATED DATA</div>
   </div>
-  <div class="col" style="left:96px;top:936px;width:1728px">
-    <p class="caption" id="de-head" data-bind="headline_sentence"></p>
+  <div class="col" style="left:96px;top:900px;width:1728px">
+    <p class="caption" id="de-head" data-bind="result_caption"></p>
   </div>
-  <aside class="notes">This is the prototype, running on real Sentinel-1 scenes of Varna, Burgas and the Bosphorus approaches, against a published third-party detector from the Allen Institute for AI. [Read the headline sentence from the slide. Say the realistic number first; the full-access number is only the upper bound.]</aside>
+  <aside class="notes">This is the prototype, on real Sentinel-1 scenes of Varna, Burgas and the Bosphorus approaches, with two detectors published by the Allen Institute for AI. Across the same eight image chips, heavier speckle alone cost detector A fifteen of fifty-five ships: twenty-seven percent. Detector B lost none. Same data, same test. You cannot tell which one you have without testing.</aside>
 </section>
 
 <!-- ============================================================ 05 CUSTOMER VALUE -->
@@ -150,7 +165,7 @@
   <div class="col" style="left:96px;top:880px;width:1728px">
     <p class="line" id="va-l9">They buy <em>the report</em>. Then <em>the re-test</em>, at every retrain.</p>
   </div>
-  <aside class="notes">Who buys this? First, companies that sell Earth-observation AI to defence and security. Then Frontex, EMSA and SatCen, ministries, insurers. They buy the report as evidence before deployment, and the re-test every time the model is retrained.</aside>
+  <aside class="notes">Who buys this? First, companies that sell Earth-observation AI to defence and security. Then Frontex, EMSA and SatCen, ministries, insurers. They buy the report as evidence before deployment, and the re-test every time the model is retrained, because a new version can behave very differently.</aside>
 </section>
 
 <!-- ============================================================ 06 CHALLENGE FIT -->
@@ -186,34 +201,28 @@
       <div class="hash-row"><span class="label">DOWNLOAD</span><code id="fi-h2">9f2c41d07ab35e88c6</code></div>
       <div class="hash-state" id="fi-state">MATCH</div>
     </div>
-    <p class="sub" id="fi-l3" style="margin-top:56px">Tampered product? <em>The checksum says so.</em></p>
+    <p class="label" id="fi-note" style="margin-top:14px" data-bind="checksum_note"></p>
+    <p class="sub" id="fi-l3" style="margin-top:56px">Changed file? <em>The checksum flags it.</em></p>
   </div>
-  <aside class="notes">Challenge one asks us to strengthen the cyber-resilience of Copernicus services. The AI that reads the imagery is part of that service chain. We validate it using Copernicus itself: as test range, as raw material, as stress test, and as defence. Every product is checked against the catalogue checksum, so a tampered file is caught before the model sees it.</aside>
+  <aside class="notes">Challenge one asks us to strengthen the cyber-resilience of Copernicus services. The AI that reads the imagery is part of that service chain. We validate it using Copernicus itself: as test range, as raw material, as stress test, and as defence. The catalogue publishes a checksum for every product; our check flags a file that was changed. It works on a local file today; the comparison with the catalogue is the next step.</aside>
 </section>
 
 <!-- ============================================================ 07 NOVELTY -->
 <section class="slide" id="s-novel" data-title="What is new">
   <div class="kicker"><b>07</b> What is new</div>
   <div class="col" style="left:96px;top:150px;width:1728px">
-    <p class="line" id="no-l0">Not a lab attack. <em>The realistic one.</em></p>
+    <p class="line" id="no-l0">Not pass or fail. <em>An operating limit.</em></p>
   </div>
-  <svg class="art" viewBox="0 0 1920 1080">
-    <g class="node" id="no-sur"><rect x="96" y="380" width="300" height="150"/><text x="246" y="446">SURROGATE</text><text x="246" y="482">MODEL</text></g>
-    <path id="no-wave" class="wave" d=""/>
-    <g id="no-gate" class="gate"><path d="M960 330 V580"/><text x="960" y="310" text-anchor="middle">PRODUCT FORMAT · INTEGERS</text></g>
-    <path id="no-step" class="wave" d=""/>
-    <g class="node blackbox" id="no-tar"><rect x="1524" y="380" width="300" height="150"/><text x="1674" y="446">TARGET</text><text x="1674" y="482">MODEL</text></g>
-    <text id="no-verdict" class="mono hot" x="1674" y="585" text-anchor="middle">HOLDS OR BREAKS?</text>
-  </svg>
-  <div class="tri" style="top:650px">
-    <p class="sub" id="no-l1">Crafted on a surrogate.<br>Target weights never seen.</p>
-    <p class="sub" id="no-l2">Must survive being written back to the product format.</p>
-    <p class="sub" id="no-l3">If the model holds,<br><em>the report says so.</em></p>
+  <svg class="art chart" viewBox="0 0 1920 1080" id="no-chart" role="img" aria-label="Share of ships lost as added speckle grows, detector A and detector B"></svg>
+  <div class="col" style="left:1290px;top:330px;width:534px">
+    <p class="sub" id="no-l1"><b class="tag">A</b> is safe only up to here.</p>
+    <p class="sub" id="no-l2" style="margin-top:36px"><b class="tag">B</b> stays flat.</p>
+    <p class="sub" id="no-l3" style="margin-top:36px">Next on the same axis:<br><em>crafted noise.</em></p>
   </div>
-  <div class="col" style="left:96px;top:940px;width:1728px">
+  <div class="col" style="left:96px;top:960px;width:1728px">
     <p class="caption" id="no-l4">ESA's public SPACE-SHIELD matrix lists no AI-specific techniques (checked Nov 2026). This is the missing layer.</p>
   </div>
-  <aside class="notes">What is new? Sceptics rightly say that lab attacks are unrealistic. So our headline is not a lab attack. The noise is crafted on a different model, never seeing the target, and it must survive being written back into the product format. And if the model holds, the report says so.</aside>
+  <aside class="notes">What is new? The answer is not pass or fail; it is an operating limit. As speckle grows, detector A is safe only up to this line, then it falls away. Detector B stays flat. Natural variation and deliberate attack are measured on one scale: crafted noise is the next module on this same axis. And today ESA's SPACE-SHIELD matrix has no AI-specific techniques at all.</aside>
 </section>
 
 <!-- ============================================================ 08 BUSINESS -->
@@ -230,14 +239,14 @@
   <svg class="art" viewBox="0 0 1920 1080">
     <path id="bi-road" class="road" d="M230 930 C 560 925, 900 880, 1180 780 S 1560 640, 1690 600"/>
     <g class="miles">
-      <g id="bi-m1"><circle cx="150" cy="930" r="11"/><text class="yr" x="150" y="985">YEAR 1</text><text class="what" x="150" y="860">Public benchmark</text><text class="more" x="150" y="895">first pilot</text></g>
+      <g id="bi-m1"><circle cx="150" cy="930" r="11"/><text class="yr" x="150" y="985">YEAR 1</text><text class="what" x="150" y="860">Public benchmark</text><text class="more" x="150" y="895">crafted-noise tests · first pilot</text></g>
       <g id="bi-m2"><circle cx="560" cy="921" r="11"/><text class="yr" x="560" y="976">YEAR 2</text><text class="what" x="560" y="825">More test types</text><text class="more" x="560" y="860">poisoning · backdoors</text></g>
       <g id="bi-m3"><circle cx="965" cy="860" r="11"/><text class="yr" x="965" y="915">YEAR 3</text><text class="what" x="965" y="765">Defence layer</text><text class="more" x="965" y="800">Sentinel-1 × Sentinel-2</text></g>
       <g id="bi-m4"><circle cx="1370" cy="727" r="11"/><text class="yr" x="1370" y="782">YEAR 4</text><text class="what" x="1370" y="632">Continuous re-test</text><text class="more" x="1370" y="667">every model version</text></g>
       <g id="bi-m5"><circle cx="1780" cy="600" r="11"/><text class="yr" x="1780" y="655" text-anchor="end">YEAR 5</text><text class="what" x="1790" y="505" text-anchor="end">Partnerships</text><text class="more" x="1790" y="540" text-anchor="end">ESA Phi-lab · INSAIT</text></g>
     </g>
   </svg>
-  <aside class="notes">The business model: a paid assessment per model, then a re-test subscription, then an on-premise licence for customers who cannot share their models. Year one: a public benchmark and a first pilot. Then more test types, a defence layer, and continuous re-testing.</aside>
+  <aside class="notes">The business model: a paid assessment per model, then a re-test subscription, then an on-premise licence for customers who cannot share their models. Year one: the crafted-noise module, a public benchmark and a first pilot. Then more test types, a defence layer, and continuous re-testing.</aside>
 </section>
 
 <!-- ============================================================ 09 PROGRESS -->
@@ -255,16 +264,16 @@
   <div class="counters" style="left:1200px;top:420px;width:624px">
     <div id="pg-k1"><div class="figure mid2"><span data-bind="counts.scenes" data-count></span></div><div class="label">SCENES</div></div>
     <div id="pg-k2"><div class="figure mid2"><span data-bind="counts.models" data-count></span></div><div class="label">MODELS</div></div>
-    <div id="pg-k3"><div class="figure mid2"><span data-bind="counts.tests" data-count></span></div><div class="label">TESTS</div></div>
+    <div id="pg-k3"><div class="figure mid2"><span data-bind="counts.runs" data-count></span></div><div class="label">TEST RUNS</div></div>
   </div>
   <div class="col" style="left:1200px;top:690px;width:624px">
-    <div class="label" id="pg-tools">COPERNICUS DATA SPACE · SENTINEL-1<br>ADVERSARIAL ROBUSTNESS TOOLBOX<br>PYTORCH · RASTERIO · NEXT.JS</div>
+    <div class="label" id="pg-tools">COPERNICUS DATA SPACE · SENTINEL-1<br>PYTORCH · RASTERIO<br>NEXT.JS · THREE.JS</div>
     <div class="label sim" id="pg-sim">SIMULATED DATA</div>
   </div>
   <div class="col" style="left:96px;top:930px;width:1728px">
     <p class="sub" id="pg-l9">All code written this weekend. Open data. Open models.</p>
   </div>
-  <aside class="notes">On Friday this was an idea. Today it is a working product: real scenes, published models, a full set of tests, a generated report and a product site. All code was written this weekend, on open data and open models. [Say the three numbers from the slide.]</aside>
+  <aside class="notes">On Friday this was an idea. Today: nine real scenes, two published detectors, eighty test runs, a generated report and a product site. The checksum defence is built but not yet verified against the catalogue, and crafted noise is next. All code was written this weekend, on open data and open models.</aside>
 </section>
 
 <!-- ============================================================ 10 TEAM -->
@@ -272,10 +281,10 @@
   <div class="kicker"><b>10</b> Team</div>
   <div class="team" id="team" style="left:96px;top:170px;width:1728px"></div>
   <div class="col" style="left:96px;top:820px;width:1728px">
-    <p class="line big" id="te-l9">Test your model <em>before an adversary does.</em></p>
+    <p class="line big" id="te-l9">Which model do you have? <em>Test it.</em></p>
     <p class="label" id="te-brand" style="margin-top:22px">SMP · SAFEMODELPROJECT · 12TH CASSINI HACKATHON · CHALLENGE #1</p>
   </div>
-  <aside class="notes">We are [name], technical lead; [name], business lead; and [name], Earth-observation lead. We intend to take this forward: the public benchmark first, then a pilot. SMP: test your model before an adversary does. Thank you.</aside>
+  <aside class="notes">We are [name], technical lead; [name], business lead; and [name], Earth-observation lead. We intend to take this forward: crafted-noise tests, a public benchmark, then a pilot. Two models, one test, two answers. Which one do you have? Test it. Thank you.</aside>
 </section>
 
 </div>

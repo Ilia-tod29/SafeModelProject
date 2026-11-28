@@ -26,8 +26,9 @@
   // ---- bind result-dependent text ----------------------------------------------------------
   document.querySelectorAll("[data-bind]").forEach((el) => {
     const v = get(el.dataset.bind);
-    if (isTBD(v)) { el.textContent = el.dataset.bind === "headline_sentence" ? "TBD: headline sentence (report.json → headline.sentence)" : "TBD"; el.classList.add("is-tbd"); return; }
+    if (isTBD(v)) { el.textContent = "TBD"; el.classList.add("is-tbd"); return; }
     el.textContent = String(v);
+    if (/^NOT /.test(String(v))) el.classList.add("is-not");
     if ("count" in el.dataset && isFinite(Number(v))) el._target = Number(v);
   });
 
@@ -39,7 +40,7 @@
     if (done) li.className = "done";
     li.innerHTML = '<span class="box">' + (done ? '<svg viewBox="0 0 34 34"><path d="M8 18 l6 6 l12 -14"/></svg>' : "") + "</span><span></span>" + (done ? "" : '<span class="st"></span>');
     li.children[1].textContent = p.label;
-    if (!done) li.children[2].textContent = isTBD(p.status) ? "TBD" : String(p.status).toUpperCase();
+    if (!done) { li.children[2].textContent = isTBD(p.status) ? "TBD" : String(p.status).toUpperCase(); if (isTBD(p.status)) li.children[2].classList.add("is-tbd-tag"); }
     list.appendChild(li);
   });
 
@@ -62,7 +63,8 @@
 
   // ---- assets that timelines depend on ------------------------------------------------------
   const loadImg = (src) => new Promise((res) => { if (!src) return res(null); const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
-  const hookImage = await loadImg(data.hook && data.hook.image);
+  const imgClean = await loadImg(data.chip && data.chip.image_clean);
+  const imgAfter = await loadImg(data.chip && data.chip.image_after);
   const demo = data.demo || {};
   const video = document.getElementById("demo-video"), frame = document.getElementById("de-frame");
   document.getElementById("demo-poster").src = demo.poster || "";
@@ -76,7 +78,7 @@
     video.src = demo.video;
   });
   if (document.fonts && document.fonts.ready) {
-    await Promise.all(["500 60px 'Plex Sans'", "400 38px 'Plex Sans'", "600 38px 'Plex Sans'", "500 24px 'Plex Mono'", "400 24px 'Plex Mono'"].map((f) => document.fonts.load(f).catch(() => {})));
+    await Promise.all(["500 60px 'Archivo'", "400 38px 'Archivo'", "600 38px 'Archivo'", "500 24px 'JetBrains Mono'", "400 24px 'JetBrains Mono'"].map((f) => document.fonts.load(f).catch(() => {})));
     await document.fonts.ready;
   }
 
@@ -87,7 +89,7 @@
 
   // ---- timelines -----------------------------------------------------------------------------
   const slides = Array.from(document.querySelectorAll(".slide"));
-  const ctx = { data, isTBD, hookImage, demoSeconds, accent: css("--accent"), text: css("--text"), dim: css("--dim") };
+  const ctx = { data, isTBD, imgClean, imgAfter, demoSeconds, accent: css("--accent"), lost: css("--lost"), text: css("--text"), dim: css("--dim") };
   const tls = slides.map((sl) => {
     sl.classList.add("is-active"); // must be laid out while its timeline is built
     const tl = gsap.timeline({ paused: true });
@@ -142,7 +144,7 @@
     c.querySelectorAll(".notes, canvas, video, img" + (data.provenance === "mock" ? "" : ", .sim")).forEach((n) => n.remove());
     c.querySelectorAll("br").forEach((n) => n.replaceWith(" "));
     const out = [];
-    c.querySelectorAll(".kicker, p, li, .label, .figure, .report-head, .report-row, .report-foot, .chips span, .hash-row, .hash-state, .name, .role, .what, .steps .sub, text")
+    c.querySelectorAll(".kicker, p, li, .label, .figure:not(.mid2), .report-head, .report-row, .report-foot, .chips span, .hash-row, .hash-state, .name, .role, .what, .steps .sub, text")
       .forEach((n) => { if (n.closest("p, li, .report-row, .hash-row") && !n.matches("p, li, .report-row, .hash-row")) return; const t = n.textContent.replace(/\s+/g, " ").trim(); if (t) out.push(t); });
     return out.join("\n");
   };
