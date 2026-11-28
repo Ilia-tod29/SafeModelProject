@@ -1,0 +1,38 @@
+{
+  "file": "burgas-000.npy",
+  "size_bytes": 5120128,
+  "bytes_flipped": 4,
+  "offset": 2560062,
+  "original": [
+    {
+      "algorithm": "MD5",
+      "catalogue_value": "024a60f2344644a5a2eaf5597c9456fd",
+      "local_value": "024a60f2344644a5a2eaf5597c9456fd",
+      "verified": true
+    },
+    {
+      "algorithm": "BLAKE3",
+      "catalogue_value": "cc571363027075087c6f1daddc5995dd5477d5aa6555e0debb1fcc3eacad5af0",
+      "local_value": "cc571363027075087c6f1daddc5995dd5477d5aa6555e0debb1fcc3eacad5af0",
+      "verified": true
+    }
+  ],
+  "tampered": [
+    {
+      "algorithm": "MD5",
+      "catalogue_value": "024a60f2344644a5a2eaf5597c9456fd",
+      "local_value": "f2e8bfa57c738058fcc3e646bacb8141",
+      "verified": false
+    },
+    {
+      "algorithm": "BLAKE3",
+      "catalogue_value": "cc571363027075087c6f1daddc5995dd5477d5aa6555e0debb1fcc3eacad5af0",
+      "local_value": "4fb27af5e1762c79e26052c529176816339b83b809b21a3f275dd76834acd23f",
+      "verified": false
+    }
+  ],
+  "original_passes": true,
+  "tamper_detected": true,
+  "scene_id": "burgas-20261105",
+  "reference": "digests computed locally from the untouched chip file (no product zip on disk: this exercises the detection mechanism, it is not a comparison with the catalogue)"
+}

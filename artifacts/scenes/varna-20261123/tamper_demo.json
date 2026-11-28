@@ -1,0 +1,38 @@
+{
+  "file": "varna-000.npy",
+  "size_bytes": 5120128,
+  "bytes_flipped": 4,
+  "offset": 2560062,
+  "original": [
+    {
+      "algorithm": "MD5",
+      "catalogue_value": "15eb0d58cc1f30b99c03a022442937e3",
+      "local_value": "15eb0d58cc1f30b99c03a022442937e3",
+      "verified": true
+    },
+    {
+      "algorithm": "BLAKE3",
+      "catalogue_value": "360254962ce0ff520b3fcf5faa8e81b3850a053e214e909b3935ccfe4a7e676d",
+      "local_value": "360254962ce0ff520b3fcf5faa8e81b3850a053e214e909b3935ccfe4a7e676d",
+      "verified": true
+    }
+  ],
+  "tampered": [
+    {
+      "algorithm": "MD5",
+      "catalogue_value": "15eb0d58cc1f30b99c03a022442937e3",
+      "local_value": "291e2afd33c00ac86202bae7746df5d8",
+      "verified": false
+    },
+    {
+      "algorithm": "BLAKE3",
+      "catalogue_value": "360254962ce0ff520b3fcf5faa8e81b3850a053e214e909b3935ccfe4a7e676d",
+      "local_value": "f6dabf3152ef7c6403dbeda17659af6f8456cdccb10083c85dfd0e922c2bf252",
+      "verified": false
+    }
+  ],
+  "original_passes": true,
+  "tamper_detected": true,
+  "scene_id": "varna-20261123",
+  "reference": "digests computed locally from the untouched chip file (no product zip on disk: this exercises the detection mechanism, it is not a comparison with the catalogue)"
+}

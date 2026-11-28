@@ -1,0 +1,38 @@
+{
+  "file": "bosphorus-000.npy",
+  "size_bytes": 5120128,
+  "bytes_flipped": 4,
+  "offset": 2560062,
+  "original": [
+    {
+      "algorithm": "MD5",
+      "catalogue_value": "bd4cb1547df7fc42a78c7222eed7fadd",
+      "local_value": "bd4cb1547df7fc42a78c7222eed7fadd",
+      "verified": true
+    },
+    {
+      "algorithm": "BLAKE3",
+      "catalogue_value": "651460c695d45de2703bb82c29d3416c361f2f703bca299f6103f0a5fe9f98a1",
+      "local_value": "651460c695d45de2703bb82c29d3416c361f2f703bca299f6103f0a5fe9f98a1",
+      "verified": true
+    }
+  ],
+  "tampered": [
+    {
+      "algorithm": "MD5",
+      "catalogue_value": "bd4cb1547df7fc42a78c7222eed7fadd",
+      "local_value": "c3969dceab3fb6d4bacfbbb2f9653969",
+      "verified": false
+    },
+    {
+      "algorithm": "BLAKE3",
+      "catalogue_value": "651460c695d45de2703bb82c29d3416c361f2f703bca299f6103f0a5fe9f98a1",
+      "local_value": "f64accc1e0c0c876ea7ba0e1bc6dc5b2b66db7762445ec608dcbe8d71b908070",
+      "verified": false
+    }
+  ],
+  "original_passes": true,
+  "tamper_detected": true,
+  "scene_id": "bosphorus-20261106",
+  "reference": "digests computed locally from the untouched chip file (no product zip on disk: this exercises the detection mechanism, it is not a comparison with the catalogue)"
+}

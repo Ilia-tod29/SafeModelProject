@@ -1,0 +1,23 @@
+{
+  "scene_id": "varna-20261123",
+  "verified": null,
+  "tamper_detected": true,
+  "product_name": "S1C_IW_GRDH_1SDV_20261123T041309_20261123T041334_010459_014E74_5503_COG",
+  "source": "Microsoft Planetary Computer sentinel-1-grd (anonymous mirror of the ESA COG product, windowed read of the measurement GeoTIFFs)",
+  "status": "NOT VERIFIED: no local product zip. Pixels were read from 'Microsoft Planetary Computer sentinel-1-grd (anonymous mirror of the ESA COG product, windowed read of the measurement GeoTIFFs)', which does not serve the zip the catalogue digests describe. Catalogue values recorded. Run `python -m smp data fetch <product_name>` with CDSE credentials, then this command again.",
+  "checksums": [
+    {
+      "algorithm": "MD5",
+      "catalogue_value": "a27b41c4fa1cd18556608a92f32a9b4d",
+      "local_value": null,
+      "verified": null
+    },
+    {
+      "algorithm": "BLAKE3",
+      "catalogue_value": "025855ee0ad6a2f328ebcfa7af7d0d57a03b7ab8e7cb55cb2b87dd5aa9096ae9",
+      "local_value": null,
+      "verified": null
+    }
+  ],
+  "tamper_reference": "digests computed locally from the untouched chip file (no product zip on disk: this exercises the detection mechanism, it is not a comparison with the catalogue)"
+}

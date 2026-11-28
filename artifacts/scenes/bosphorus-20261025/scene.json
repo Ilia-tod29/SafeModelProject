@@ -1,0 +1,113 @@
+{
+  "schema_version": "1",
+  "scene_id": "bosphorus-20261025",
+  "aoi": "bosphorus",
+  "aoi_label": "Bosphorus northern approaches",
+  "product_name": "S1D_IW_GRDH_1SDV_20261025T155920_20261025T155945_005174_009D10_3413_COG",
+  "platform": "S1D",
+  "acquired_at": "2026-10-25T15:59:20Z",
+  "orbit_direction": "ASCENDING",
+  "relative_orbit": 58,
+  "polarisations": [
+    "VV",
+    "VH"
+  ],
+  "channels": [
+    "vv",
+    "vh"
+  ],
+  "units": "dn",
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          27.153559,
+          42.436665
+        ],
+        [
+          27.546835,
+          40.936066
+        ],
+        [
+          30.66494,
+          41.346817
+        ],
+        [
+          30.345694,
+          42.846577
+        ],
+        [
+          27.153559,
+          42.436665
+        ]
+      ]
+    ]
+  },
+  "historical_scene_id": null,
+  "source": "Microsoft Planetary Computer sentinel-1-grd (anonymous mirror of the ESA COG product, windowed read of the measurement GeoTIFFs)",
+  "checksums": [
+    {
+      "algorithm": "MD5",
+      "catalogue_value": "6e79317d53f779468e6d7fd222d8d3c1",
+      "local_value": null,
+      "verified": null
+    },
+    {
+      "algorithm": "BLAKE3",
+      "catalogue_value": "2223daebd49bf343f0a5742ac15df5279d6f1ea42dce8f0a5035eaac49954882",
+      "local_value": null,
+      "verified": null
+    }
+  ],
+  "quicklook": "scenes/bosphorus-20261025/quicklook.webp",
+  "chips": [
+    {
+      "chip_id": "bosphorus-000",
+      "col_off": 15060,
+      "row_off": 2366,
+      "width": 800,
+      "height": 800,
+      "bounds_lonlat": [
+        29.243228,
+        41.392199,
+        29.35427,
+        41.476375
+      ],
+      "npy": "chips/bosphorus-20261025/bosphorus-000.npy",
+      "quicklook": "scenes/bosphorus-20261025/chips/bosphorus-000.webp"
+    },
+    {
+      "chip_id": "bosphorus-001",
+      "col_off": 13510,
+      "row_off": 1016,
+      "width": 800,
+      "height": 800,
+      "bounds_lonlat": [
+        29.089008,
+        41.246978,
+        29.200112,
+        41.33123
+      ],
+      "npy": "chips/bosphorus-20261025/bosphorus-001.npy",
+      "quicklook": "scenes/bosphorus-20261025/chips/bosphorus-001.webp"
+    },
+    {
+      "chip_id": "bosphorus-002",
+      "col_off": 15110,
+      "row_off": 1066,
+      "width": 800,
+      "height": 800,
+      "bounds_lonlat": [
+        29.27626,
+        41.275953,
+        29.387092,
+        41.360113
+      ],
+      "npy": "chips/bosphorus-20261025/bosphorus-002.npy",
+      "quicklook": "scenes/bosphorus-20261025/chips/bosphorus-002.webp"
+    }
+  ],
+  "attribution": "Contains modified Copernicus Sentinel data 2026",
+  "provenance": "real"
+}
