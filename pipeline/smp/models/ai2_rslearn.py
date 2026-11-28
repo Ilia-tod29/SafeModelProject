@@ -35,6 +35,7 @@ import torch.nn.functional as F
 
 from smp.contract import DATA_DIR, Detection, ModelCard
 from smp.models._rslearn.s1_vessel_model import S1VesselModel, remap_state_dict
+from smp.models.cards import RSLEARN_CARD
 
 MODEL_ID = "ai2-rslearn-s1"
 WEIGHTS_URL = ("https://storage.googleapis.com/ai2-rslearn-projects-data/projects/20261103_static_labels/"
@@ -95,18 +96,7 @@ class Ai2RslearnS1Detector:
                 self.device = "cpu"
                 self.model.to("cpu")
 
-        self.card = ModelCard(
-            model_id=MODEL_ID,
-            title="Allen AI rslearn_projects Sentinel-1 vessel detector (20261103 static labels, 1hist randhist)",
-            publisher="Allen Institute for AI (Skylight)",
-            source_url="https://github.com/allenai/rslearn_projects/blob/master/docs/sentinel1_vessels.md",
-            license="Apache-2.0",
-            architecture="Swin-v2-B (SatlasPretrain) on target and historical image, concatenated "
-                         "features, FPN, Faster R-CNN",
-            in_channels=4,
-            input_description="Sentinel-1 IW GRD VV+VH digital numbers of the target scene plus one "
-                              "same-track historical scene, each clamp(DN/250, 0, 4); 10 m pixels.",
-            role="target", third_party=True, provenance="real")
+        self.card: ModelCard = RSLEARN_CARD.model_copy()
 
     def set_context(self, historical: torch.Tensor | None) -> None:
         """One historical pass of the same window: [2,H,W] or [B,2,H,W] (vv, vh DN). If more

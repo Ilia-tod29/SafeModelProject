@@ -37,6 +37,7 @@ import torch.nn.functional as F
 
 from smp.contract import DATA_DIR, Detection, ModelCard
 from smp.models._vds.frcnn_cmp2 import FasterRCNNModel
+from smp.models.cards import VDS_CARD
 
 MODEL_ID = "ai2-vds-frcnn"
 WEIGHTS_URL = ("https://media.githubusercontent.com/media/allenai/vessel-detection-sentinels/main/"
@@ -107,19 +108,7 @@ class Ai2VdsDetector:
                 self.device = "cpu"
                 self.model.to("cpu")
 
-        self.card = ModelCard(
-            model_id=MODEL_ID,
-            title="Allen AI vessel-detection-sentinels Sentinel-1 detector (frcnn_cmp2 / 3dff445)",
-            publisher="Allen Institute for AI (Skylight)",
-            source_url="https://github.com/allenai/vessel-detection-sentinels",
-            license="Apache-2.0",
-            architecture="Faster R-CNN with a small custom conv encoder + FPN, shared across "
-                         "current and historical images (max-aggregated)",
-            in_channels=6,
-            input_description="Sentinel-1 IW GRD VH+VV digital numbers clipped to 0..255 and divided "
-                              "by 255, plus up to two historical passes of the same window (VH+VV "
-                              "each); zero history features when none is given. 800x800 windows.",
-            role="target", third_party=True, provenance="real")
+        self.card: ModelCard = VDS_CARD.model_copy()
 
     # ---------- context ----------
 

@@ -209,3 +209,12 @@ def test_rslearn_gradient_reaches_input(rsl):
     assert float(x.grad[:, 0].abs().sum()) > 0 and float(x.grad[:, 1].abs().sum()) > 0
     assert float(x.grad[x.detach() > 1000].abs().sum()) == 0   # saturated by valid_range [0, 4]
     assert not rsl.model.training and not rsl.model.rpn.training
+
+
+def test_model_cards_exported_without_loading_models():
+    import smp.models as m
+
+    assert [k.model_id for k in m.MODEL_CARDS] == ["ai2-vds-frcnn", "ai2-rslearn-s1"]
+    assert all(isinstance(k, c.ModelCard) and k.third_party and k.provenance == "real"
+               and k.license == "Apache-2.0" for k in m.MODEL_CARDS)
+    assert set(m.ALL_CARDS) == set(m.MODEL_IDS) and not m.ALL_CARDS["smp-toy"].third_party

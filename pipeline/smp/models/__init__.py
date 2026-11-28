@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from smp.contract import Detector
+from smp.models.cards import ALL_CARDS, MODEL_CARDS  # noqa: F401  (MODEL_CARDS: read by the manifest builder)
 
 MODEL_IDS = ("ai2-vds-frcnn", "ai2-rslearn-s1", "smp-toy")
 
