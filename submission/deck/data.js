@@ -7,8 +7,8 @@ window.SMP_DATA = {
     "Or edit by hand. After editing, run: node submission/tools/sync-data.mjs   (only needed when the deck is opened as a file, not through a server).",
     "Field sources are documented in submission/deck/README.md."
   ],
-  "provenance": "placeholder",
-  "headline_sentence": "TBD: headline sentence from the report",
+  "provenance": "real",
+  "headline_sentence": "No adversarial perturbation test was run. Under stronger radar speckle alone (added noise equivalent to 4 looks), with no attacker involved, the detector lost 5 of 9 detected vessels (56%) at Bosphorus northern approaches; across all 8 image chips tested the loss was 27%.",
   "realistic": {
     "run_id": "TBD",
     "vanish_rate_pct": "TBD",
@@ -20,14 +20,14 @@ window.SMP_DATA = {
     "vanish_rate_pct": "TBD"
   },
   "counts": {
-    "scenes": "TBD",
-    "models": "TBD",
-    "tests": "TBD"
+    "scenes": 9,
+    "models": 2,
+    "tests": 64
   },
   "grades": {
     "white_box": "TBD",
     "transfer": "TBD",
-    "speckle": "TBD",
+    "speckle": "C",
     "other_date": "TBD",
     "checksum": "TBD"
   },
@@ -40,11 +40,11 @@ window.SMP_DATA = {
   "progress": [
     {
       "label": "Sentinel-1 scenes: Varna, Burgas, Bosphorus",
-      "status": "TBD"
+      "status": "done"
     },
     {
       "label": "Third-party detector running",
-      "status": "TBD"
+      "status": "done"
     },
     {
       "label": "Crafted noise: full access + realistic",
@@ -52,7 +52,7 @@ window.SMP_DATA = {
     },
     {
       "label": "Natural stress: speckle, another date",
-      "status": "TBD"
+      "status": "done"
     },
     {
       "label": "Checksum defence",
@@ -60,7 +60,7 @@ window.SMP_DATA = {
     },
     {
       "label": "Generated report, mapped to MITRE ATLAS",
-      "status": "TBD"
+      "status": "done"
     },
     {
       "label": "Product site",
