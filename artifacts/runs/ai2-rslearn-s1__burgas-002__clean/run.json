@@ -1,0 +1,44 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-rslearn-s1__burgas-002__clean",
+  "kind": "clean",
+  "name": "clean",
+  "title": "Clean baseline",
+  "model_id": "ai2-rslearn-s1",
+  "surrogate_model_id": null,
+  "threat_model": null,
+  "scene_id": "burgas-20261105",
+  "chip_id": "burgas-002",
+  "params": {
+    "score_threshold": 0.5,
+    "device": "mps",
+    "historical": "chips/burgas-20260906/burgas-002.npy",
+    "inference_s": 0.27,
+    "georeference": "affine"
+  },
+  "survives_product_format": null,
+  "metrics": null,
+  "sweep": [],
+  "detections_clean": [
+    {
+      "det_id": "d000",
+      "x": 192.3500213623047,
+      "y": 63.18134880065918,
+      "w": 30.01409912109375,
+      "h": 29.997394561767578,
+      "lon": 27.795729395230683,
+      "lat": 42.50080065217497,
+      "score": 0.9944940209388733,
+      "status": null
+    }
+  ],
+  "detections_after": [],
+  "images": {
+    "clean": "runs/ai2-rslearn-s1__burgas-002__clean/clean.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp model predict ai2-rslearn-s1 burgas-20261105 burgas-002 --threshold 0.5",
+  "duration_s": 2.765,
+  "created_at": "2026-11-28T17:52:36+00:00",
+  "provenance": "real"
+}

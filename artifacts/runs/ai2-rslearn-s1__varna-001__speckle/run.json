@@ -1,0 +1,113 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-rslearn-s1__varna-001__speckle",
+  "kind": "stress",
+  "name": "speckle",
+  "title": "Stronger radar speckle (added 4-look multiplicative noise)",
+  "model_id": "ai2-rslearn-s1",
+  "surrogate_model_id": null,
+  "threat_model": null,
+  "scene_id": "varna-20261123",
+  "chip_id": "varna-001",
+  "params": {
+    "test": "speckle",
+    "score_threshold": 0.5,
+    "quantised": true,
+    "history_context": "chips/varna-20260924/varna-001.npy",
+    "levels": [
+      16.0,
+      8.0,
+      4.0,
+      2.0,
+      1.0
+    ],
+    "headline_level": 4.0,
+    "seed": 0,
+    "sweep_strength_unit": "1/looks = intensity variance of the added multiplicative speckle",
+    "looks": 4.0,
+    "repeats": 5,
+    "noise_model": "intensity (DN^2) multiplied by Gamma(L, 1/L), independent per pixel and channel",
+    "approx_resulting_looks_if_product_is_grdh": 1.87,
+    "note": "metrics and images are the realisation with `seed`; each sweep point is the mean over `repeats` realisations (seed, seed+1, ...)",
+    "image_stretch_db": [
+      30.1,
+      40.42
+    ],
+    "diff_white_db": 8.94
+  },
+  "survives_product_format": null,
+  "metrics": {
+    "clean_count": 1,
+    "retained": 1,
+    "vanished": 0,
+    "new_false": 0,
+    "vanish_rate": 0.0,
+    "mean_score_drop": -0.0004,
+    "linf_db": 20.0,
+    "psnr_db": 26.38,
+    "match_radius_px": 8.0
+  },
+  "sweep": [
+    {
+      "strength": 0.0625,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 0.125,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 0.25,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 0.5,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 1.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    }
+  ],
+  "detections_clean": [
+    {
+      "det_id": "d000",
+      "x": 57.16438674926758,
+      "y": 58.94959831237793,
+      "w": 30.016014099121094,
+      "h": 29.967044830322266,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9971261620521545,
+      "status": "retained"
+    }
+  ],
+  "detections_after": [
+    {
+      "det_id": "d000",
+      "x": 57.78766441345215,
+      "y": 56.543325424194336,
+      "w": 30.023456573486328,
+      "h": 29.995197296142578,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9975101947784424,
+      "status": "retained"
+    }
+  ],
+  "images": {
+    "clean": "runs/ai2-rslearn-s1__varna-001__speckle/clean.webp",
+    "after": "runs/ai2-rslearn-s1__varna-001__speckle/after.webp",
+    "diff": "runs/ai2-rslearn-s1__varna-001__speckle/diff.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp stress run ai2-rslearn-s1 varna-20261123 varna-001 --test speckle --levels=16,8,4,2,1 --headline=4 --seed 0 --repeats 5 --score-threshold 0.5 --use-history",
+  "duration_s": 8.93,
+  "created_at": "2026-11-28T17:54:27+00:00",
+  "provenance": "real"
+}

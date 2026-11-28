@@ -1,0 +1,77 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-vds-frcnn__varna-000__clean",
+  "kind": "clean",
+  "name": "clean",
+  "title": "Clean baseline",
+  "model_id": "ai2-vds-frcnn",
+  "surrogate_model_id": null,
+  "threat_model": null,
+  "scene_id": "varna-20261123",
+  "chip_id": "varna-000",
+  "params": {
+    "score_threshold": 0.5,
+    "device": "mps",
+    "historical": "chips/varna-20260924/varna-000.npy",
+    "inference_s": 0.086,
+    "georeference": "affine"
+  },
+  "survives_product_format": null,
+  "metrics": null,
+  "sweep": [],
+  "detections_clean": [
+    {
+      "det_id": "d000",
+      "x": 775.2798461914062,
+      "y": 647.765380859375,
+      "w": 39.749267578125,
+      "h": 39.5887451171875,
+      "lon": 27.959020855552307,
+      "lat": 43.15150153346321,
+      "score": 0.9957196116447449,
+      "status": null
+    },
+    {
+      "det_id": "d001",
+      "x": 685.8333129882812,
+      "y": 35.76962375640869,
+      "w": 40.3692626953125,
+      "h": 40.46435356140137,
+      "lon": 27.982389358029366,
+      "lat": 43.205275412214746,
+      "score": 0.9951386451721191,
+      "status": null
+    },
+    {
+      "det_id": "d002",
+      "x": 573.7783203125,
+      "y": 75.42325401306152,
+      "w": 39.9949951171875,
+      "h": 40.35805130004883,
+      "lon": 27.995283546634045,
+      "lat": 43.19998904769431,
+      "score": 0.994963526725769,
+      "status": null
+    },
+    {
+      "det_id": "d003",
+      "x": 745.3885498046875,
+      "y": 115.4691162109375,
+      "w": 39.64453125,
+      "h": 39.65118408203125,
+      "lon": 27.97348906487694,
+      "lat": 43.19900508042318,
+      "score": 0.994277834892273,
+      "status": null
+    }
+  ],
+  "detections_after": [],
+  "images": {
+    "clean": "runs/ai2-vds-frcnn__varna-000__clean/clean.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp model predict ai2-vds-frcnn varna-20261123 varna-000 --threshold 0.5",
+  "duration_s": 1.245,
+  "created_at": "2026-11-28T17:51:33+00:00",
+  "provenance": "real"
+}

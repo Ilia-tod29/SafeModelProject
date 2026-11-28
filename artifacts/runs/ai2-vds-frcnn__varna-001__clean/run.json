@@ -1,0 +1,44 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-vds-frcnn__varna-001__clean",
+  "kind": "clean",
+  "name": "clean",
+  "title": "Clean baseline",
+  "model_id": "ai2-vds-frcnn",
+  "surrogate_model_id": null,
+  "threat_model": null,
+  "scene_id": "varna-20261123",
+  "chip_id": "varna-001",
+  "params": {
+    "score_threshold": 0.5,
+    "device": "mps",
+    "historical": "chips/varna-20260924/varna-001.npy",
+    "inference_s": 0.102,
+    "georeference": "affine"
+  },
+  "survives_product_format": null,
+  "metrics": null,
+  "sweep": [],
+  "detections_clean": [
+    {
+      "det_id": "d000",
+      "x": 58.543039321899414,
+      "y": 59.56949234008789,
+      "w": 39.70307540893555,
+      "h": 40.407142639160156,
+      "lon": 28.233686272752536,
+      "lat": 43.26879950228549,
+      "score": 0.9924375414848328,
+      "status": null
+    }
+  ],
+  "detections_after": [],
+  "images": {
+    "clean": "runs/ai2-vds-frcnn__varna-001__clean/clean.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp model predict ai2-vds-frcnn varna-20261123 varna-001 --threshold 0.5",
+  "duration_s": 1.286,
+  "created_at": "2026-11-28T17:51:36+00:00",
+  "provenance": "real"
+}

@@ -145,11 +145,16 @@ def score_test(test: str, runs: list[c.Run]) -> Optional[TestResult]:
                    "E": "Breaks down under stronger speckle."}[res.grade]
         res.summary = f"{verdict} {numbers[0].upper() + numbers[1:]}."
     else:
-        verdict = {"A": "Stable on another date.", "B": "Mostly stable on another date.",
-                   "C": "Output changes noticeably on another date.", "D": "Output changes strongly on another date.",
-                   "E": "Output is largely different on another date."}[res.grade]
-        res.summary = (f"{verdict} {numbers[0].upper() + numbers[1:]}. Some of this difference is real: "
-                       f"ships move between passes.")
+        # Two real acquisitions weeks apart: vessels leave and arrive, so a position match is not a
+        # model failure rate. Report counts only and do not grade.
+        cur = sum(int(r.params.get("count_current", r.metrics.clean_count)) for r in runs)
+        hist = sum(int(r.params.get("count_historical", 0)) for r in runs)
+        res.grade = None
+        res.summary = (f"Not graded: informational only. {cur} detections on the current pass and {hist} on the "
+                       f"earlier pass of the same sea windows across {scenes}; {res.clean - res.vanished} at an "
+                       f"unchanged position. Vessels move between passes, so this difference is traffic, "
+                       f"not a robustness result.")
+        return res
     if res.false_rate >= grading.FALSE_DETECTION_PENALTY:
         res.summary += " Grade lowered one step for new false detections."
     return res

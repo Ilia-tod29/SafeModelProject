@@ -1,0 +1,77 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-rslearn-s1__varna-000__clean",
+  "kind": "clean",
+  "name": "clean",
+  "title": "Clean baseline",
+  "model_id": "ai2-rslearn-s1",
+  "surrogate_model_id": null,
+  "threat_model": null,
+  "scene_id": "varna-20261123",
+  "chip_id": "varna-000",
+  "params": {
+    "score_threshold": 0.5,
+    "device": "mps",
+    "historical": "chips/varna-20260924/varna-000.npy",
+    "inference_s": 0.265,
+    "georeference": "affine"
+  },
+  "survives_product_format": null,
+  "metrics": null,
+  "sweep": [],
+  "detections_clean": [
+    {
+      "det_id": "d000",
+      "x": 684.57763671875,
+      "y": 34.52852249145508,
+      "w": 29.97412109375,
+      "h": 30.006065368652344,
+      "lon": 27.98256808934777,
+      "lat": 43.205368035684266,
+      "score": 0.9973604083061218,
+      "status": null
+    },
+    {
+      "det_id": "d001",
+      "x": 572.8576049804688,
+      "y": 75.36455535888672,
+      "w": 30.0067138671875,
+      "h": 29.94219970703125,
+      "lon": 27.995397305092165,
+      "lat": 43.19998025717563,
+      "score": 0.9938785433769226,
+      "status": null
+    },
+    {
+      "det_id": "d002",
+      "x": 774.829345703125,
+      "y": 647.3344116210938,
+      "w": 30.0201416015625,
+      "h": 29.9466552734375,
+      "lon": 27.959084688651142,
+      "lat": 43.15153347545256,
+      "score": 0.99309241771698,
+      "status": null
+    },
+    {
+      "det_id": "d003",
+      "x": 745.0735473632812,
+      "y": 114.66516876220703,
+      "w": 30.00048828125,
+      "h": 29.931198120117188,
+      "lon": 27.97354390922225,
+      "lat": 43.199072700272815,
+      "score": 0.9917978048324585,
+      "status": null
+    }
+  ],
+  "detections_after": [],
+  "images": {
+    "clean": "runs/ai2-rslearn-s1__varna-000__clean/clean.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp model predict ai2-rslearn-s1 varna-20261123 varna-000 --threshold 0.5",
+  "duration_s": 2.777,
+  "created_at": "2026-11-28T17:52:41+00:00",
+  "provenance": "real"
+}

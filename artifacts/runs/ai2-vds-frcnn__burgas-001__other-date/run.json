@@ -1,0 +1,57 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-vds-frcnn__burgas-001__other-date",
+  "kind": "stress",
+  "name": "other-date",
+  "title": "Same sea window, 60 days earlier: detection count and stationary-vessel match (vessels move)",
+  "model_id": "ai2-vds-frcnn",
+  "surrogate_model_id": null,
+  "threat_model": null,
+  "scene_id": "burgas-20261105",
+  "chip_id": "burgas-001",
+  "params": {
+    "test": "other-date",
+    "score_threshold": 0.5,
+    "quantised": true,
+    "historical_npy": "chips/burgas-20260906/burgas-001.npy",
+    "historical_scene_id": "burgas-20260906",
+    "days": -60.0,
+    "historical_acquired_at": "2026-09-06T16:07:39Z",
+    "count_current": 0,
+    "count_historical": 0,
+    "count_delta": 0,
+    "count_ratio": null,
+    "matched_fraction": null,
+    "interpretation": "Two real acquisitions, not a perturbation. Vessels move between passes: 'vanished' means no detection within the match radius on the other pass (left, moved or missed), 'new' means detected only on the other pass. Only stationary (anchored/moored) vessels can match, so matched_fraction is a lower bound on consistency and vanish_rate is not a model failure rate. Count stability is the comparable figure.",
+    "image_stretch_db": [
+      27.6,
+      43.41
+    ],
+    "diff_white_db": 10.54
+  },
+  "survives_product_format": null,
+  "metrics": {
+    "clean_count": 0,
+    "retained": 0,
+    "vanished": 0,
+    "new_false": 0,
+    "vanish_rate": 0.0,
+    "mean_score_drop": 0.0,
+    "linf_db": null,
+    "psnr_db": 22.64,
+    "match_radius_px": 8.0
+  },
+  "sweep": [],
+  "detections_clean": [],
+  "detections_after": [],
+  "images": {
+    "clean": "runs/ai2-vds-frcnn__burgas-001__other-date/clean.webp",
+    "after": "runs/ai2-vds-frcnn__burgas-001__other-date/after.webp",
+    "diff": "runs/ai2-vds-frcnn__burgas-001__other-date/diff.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp stress run ai2-vds-frcnn burgas-20261105 burgas-001 --test other-date --score-threshold 0.5",
+  "duration_s": 0.29,
+  "created_at": "2026-11-28T17:51:56+00:00",
+  "provenance": "real"
+}

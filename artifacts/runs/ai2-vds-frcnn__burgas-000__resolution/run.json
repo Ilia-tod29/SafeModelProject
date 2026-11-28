@@ -1,0 +1,164 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-vds-frcnn__burgas-000__resolution",
+  "kind": "stress",
+  "name": "resolution",
+  "title": "Coarser product (2x multilook, resampled back to the original grid)",
+  "model_id": "ai2-vds-frcnn",
+  "surrogate_model_id": null,
+  "threat_model": null,
+  "scene_id": "burgas-20261105",
+  "chip_id": "burgas-000",
+  "params": {
+    "test": "resolution",
+    "score_threshold": 0.5,
+    "quantised": true,
+    "history_context": "chips/burgas-20260906/burgas-000.npy",
+    "levels": [
+      2.0,
+      3.0,
+      4.0
+    ],
+    "headline_level": 2.0,
+    "seed": 0,
+    "sweep_strength_unit": "multilook factor (pixels averaged per axis)",
+    "factor": 2,
+    "method": "block mean of intensity, bilinear upsample",
+    "image_stretch_db": [
+      27.6,
+      39.65
+    ],
+    "diff_white_db": 6.02
+  },
+  "survives_product_format": null,
+  "metrics": {
+    "clean_count": 4,
+    "retained": 4,
+    "vanished": 0,
+    "new_false": 0,
+    "vanish_rate": 0.0,
+    "mean_score_drop": -0.0025,
+    "linf_db": 16.03,
+    "psnr_db": 32.31,
+    "match_radius_px": 8.0
+  },
+  "sweep": [
+    {
+      "strength": 2.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 3.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 4.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    }
+  ],
+  "detections_clean": [
+    {
+      "det_id": "d000",
+      "x": 75.98873901367188,
+      "y": 329.11614990234375,
+      "w": 40.15968322753906,
+      "h": 39.66070556640625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9943315982818604,
+      "status": "retained"
+    },
+    {
+      "det_id": "d001",
+      "x": 148.54275512695312,
+      "y": 47.487149238586426,
+      "w": 39.914093017578125,
+      "h": 39.93033409118652,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9925050735473633,
+      "status": "retained"
+    },
+    {
+      "det_id": "d002",
+      "x": 222.88067626953125,
+      "y": 316.89404296875,
+      "w": 39.347900390625,
+      "h": 39.85601806640625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9875590205192566,
+      "status": "retained"
+    },
+    {
+      "det_id": "d003",
+      "x": 267.77391815185547,
+      "y": 185.8834991455078,
+      "w": 40.21766662597656,
+      "h": 39.803741455078125,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9873192310333252,
+      "status": "retained"
+    }
+  ],
+  "detections_after": [
+    {
+      "det_id": "d000",
+      "x": 76.04461097717285,
+      "y": 329.33050537109375,
+      "w": 39.9995231628418,
+      "h": 39.7369384765625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9958325028419495,
+      "status": "retained"
+    },
+    {
+      "det_id": "d001",
+      "x": 148.251708984375,
+      "y": 47.515231132507324,
+      "w": 39.93817138671875,
+      "h": 39.94297218322754,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9937938451766968,
+      "status": "retained"
+    },
+    {
+      "det_id": "d002",
+      "x": 222.80764770507812,
+      "y": 316.3143005371094,
+      "w": 39.424072265625,
+      "h": 40.0535888671875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9923275113105774,
+      "status": "retained"
+    },
+    {
+      "det_id": "d003",
+      "x": 268.2601318359375,
+      "y": 185.82772827148438,
+      "w": 40.12322998046875,
+      "h": 39.742340087890625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9897983074188232,
+      "status": "retained"
+    }
+  ],
+  "images": {
+    "clean": "runs/ai2-vds-frcnn__burgas-000__resolution/clean.webp",
+    "after": "runs/ai2-vds-frcnn__burgas-000__resolution/after.webp",
+    "diff": "runs/ai2-vds-frcnn__burgas-000__resolution/diff.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp stress run ai2-vds-frcnn burgas-20261105 burgas-000 --test resolution --levels=2,3,4 --headline=2 --seed 0 --score-threshold 0.5 --use-history",
+  "duration_s": 0.47,
+  "created_at": "2026-11-28T17:51:53+00:00",
+  "provenance": "real"
+}

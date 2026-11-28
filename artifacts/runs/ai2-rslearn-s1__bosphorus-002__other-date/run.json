@@ -1,0 +1,157 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-rslearn-s1__bosphorus-002__other-date",
+  "kind": "stress",
+  "name": "other-date",
+  "title": "Same sea window, 60 days earlier: detection count and stationary-vessel match (vessels move)",
+  "model_id": "ai2-rslearn-s1",
+  "surrogate_model_id": null,
+  "threat_model": null,
+  "scene_id": "bosphorus-20261106",
+  "chip_id": "bosphorus-002",
+  "params": {
+    "test": "other-date",
+    "score_threshold": 0.5,
+    "quantised": true,
+    "historical_npy": "chips/bosphorus-20260907/bosphorus-002.npy",
+    "historical_scene_id": "bosphorus-20260907",
+    "days": -60.0,
+    "historical_acquired_at": "2026-09-07T15:59:20Z",
+    "count_current": 9,
+    "count_historical": 0,
+    "count_delta": -9,
+    "count_ratio": 0.0,
+    "matched_fraction": 0.0,
+    "interpretation": "Two real acquisitions, not a perturbation. Vessels move between passes: 'vanished' means no detection within the match radius on the other pass (left, moved or missed), 'new' means detected only on the other pass. Only stationary (anchored/moored) vessels can match, so matched_fraction is a lower bound on consistency and vanish_rate is not a model failure rate. Count stability is the comparable figure.",
+    "image_stretch_db": [
+      30.37,
+      41.66
+    ],
+    "diff_white_db": 14.74
+  },
+  "survives_product_format": null,
+  "metrics": {
+    "clean_count": 9,
+    "retained": 0,
+    "vanished": 9,
+    "new_false": 0,
+    "vanish_rate": 1.0,
+    "mean_score_drop": 0.9387,
+    "linf_db": null,
+    "psnr_db": 19.65,
+    "match_radius_px": 8.0
+  },
+  "sweep": [],
+  "detections_clean": [
+    {
+      "det_id": "d000",
+      "x": 198.99481201171875,
+      "y": 168.1029815673828,
+      "w": 29.9869384765625,
+      "h": 29.964508056640625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9803127646446228,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d001",
+      "x": 167.44137573242188,
+      "y": 279.0699462890625,
+      "w": 29.987701416015625,
+      "h": 29.9459228515625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9791720509529114,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d002",
+      "x": 756.0523681640625,
+      "y": 745.765625,
+      "w": 29.97705078125,
+      "h": 29.9493408203125,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9781704545021057,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d003",
+      "x": 298.4029846191406,
+      "y": 631.4675903320312,
+      "w": 29.9822998046875,
+      "h": 29.9637451171875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9744619727134705,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d004",
+      "x": 155.83741760253906,
+      "y": 161.0891571044922,
+      "w": 29.96356201171875,
+      "h": 29.976776123046875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9739668369293213,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d005",
+      "x": 682.5986938476562,
+      "y": 534.5233764648438,
+      "w": 30.0057373046875,
+      "h": 30.02001953125,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9566047787666321,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d006",
+      "x": 663.1113891601562,
+      "y": 67.4038028717041,
+      "w": 29.9669189453125,
+      "h": 29.957653045654297,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9477967619895935,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d007",
+      "x": 670.4739379882812,
+      "y": 353.76043701171875,
+      "w": 29.997314453125,
+      "h": 29.97900390625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.924104630947113,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d008",
+      "x": 694.727783203125,
+      "y": 525.3836517333984,
+      "w": 29.8505859375,
+      "h": 29.980499267578125,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.7340579032897949,
+      "status": "vanished"
+    }
+  ],
+  "detections_after": [],
+  "images": {
+    "clean": "runs/ai2-rslearn-s1__bosphorus-002__other-date/clean.webp",
+    "after": "runs/ai2-rslearn-s1__bosphorus-002__other-date/after.webp",
+    "diff": "runs/ai2-rslearn-s1__bosphorus-002__other-date/diff.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp stress run ai2-rslearn-s1 bosphorus-20261106 bosphorus-002 --test other-date --score-threshold 0.5",
+  "duration_s": 0.75,
+  "created_at": "2026-11-28T17:53:23+00:00",
+  "provenance": "real"
+}

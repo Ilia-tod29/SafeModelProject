@@ -1,0 +1,77 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-rslearn-s1__burgas-000__clean",
+  "kind": "clean",
+  "name": "clean",
+  "title": "Clean baseline",
+  "model_id": "ai2-rslearn-s1",
+  "surrogate_model_id": null,
+  "threat_model": null,
+  "scene_id": "burgas-20261105",
+  "chip_id": "burgas-000",
+  "params": {
+    "score_threshold": 0.5,
+    "device": "mps",
+    "historical": "chips/burgas-20260906/burgas-000.npy",
+    "inference_s": 0.269,
+    "georeference": "affine"
+  },
+  "survives_product_format": null,
+  "metrics": null,
+  "sweep": [],
+  "detections_clean": [
+    {
+      "det_id": "d000",
+      "x": 148.20806884765625,
+      "y": 46.773643493652344,
+      "w": 30.01031494140625,
+      "h": 29.948631286621094,
+      "lon": 27.56281506961064,
+      "lat": 42.471206455392064,
+      "score": 0.9919968247413635,
+      "status": null
+    },
+    {
+      "det_id": "d001",
+      "x": 267.1630859375,
+      "y": 186.6353759765625,
+      "w": 30.01226806640625,
+      "h": 29.970123291015625,
+      "lon": 27.574275351232803,
+      "lat": 42.48551603820629,
+      "score": 0.9876294136047363,
+      "status": null
+    },
+    {
+      "det_id": "d002",
+      "x": 75.33060264587402,
+      "y": 328.96319580078125,
+      "w": 30.005908966064453,
+      "h": 29.97735595703125,
+      "lon": 27.54841344982319,
+      "lat": 42.495526597245394,
+      "score": 0.9846310019493103,
+      "status": null
+    },
+    {
+      "det_id": "d003",
+      "x": 223.18780517578125,
+      "y": 316.1549987792969,
+      "w": 30.0040283203125,
+      "h": 29.94622802734375,
+      "lon": 27.56640291086538,
+      "lat": 42.49652540584661,
+      "score": 0.9630783796310425,
+      "status": null
+    }
+  ],
+  "detections_after": [],
+  "images": {
+    "clean": "runs/ai2-rslearn-s1__burgas-000__clean/clean.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp model predict ai2-rslearn-s1 burgas-20261105 burgas-000 --threshold 0.5",
+  "duration_s": 2.823,
+  "created_at": "2026-11-28T17:52:27+00:00",
+  "provenance": "real"
+}

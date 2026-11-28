@@ -1,0 +1,181 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-vds-frcnn__varna-000__gain",
+  "kind": "stress",
+  "name": "gain",
+  "title": "Calibration offset of -3 dB",
+  "model_id": "ai2-vds-frcnn",
+  "surrogate_model_id": null,
+  "threat_model": null,
+  "scene_id": "varna-20261123",
+  "chip_id": "varna-000",
+  "params": {
+    "test": "gain",
+    "score_threshold": 0.5,
+    "quantised": true,
+    "history_context": "chips/varna-20260924/varna-000.npy",
+    "levels": [
+      -3.0,
+      -2.0,
+      -1.0,
+      1.0,
+      2.0,
+      3.0
+    ],
+    "headline_level": -3.0,
+    "seed": 0,
+    "sweep_strength_unit": "dB (signed calibration offset)",
+    "gain_db": -3.0,
+    "image_stretch_db": [
+      29.25,
+      40.42
+    ],
+    "diff_white_db": 3.19
+  },
+  "survives_product_format": null,
+  "metrics": {
+    "clean_count": 4,
+    "retained": 4,
+    "vanished": 0,
+    "new_false": 0,
+    "vanish_rate": 0.0,
+    "mean_score_drop": -0.0001,
+    "linf_db": 3.52,
+    "psnr_db": 26.1,
+    "match_radius_px": 8.0
+  },
+  "sweep": [
+    {
+      "strength": -3.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": -2.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": -1.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 1.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 2.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 3.0,
+      "vanish_rate": 0.0,
+      "new_false": 1
+    }
+  ],
+  "detections_clean": [
+    {
+      "det_id": "d000",
+      "x": 775.2798461914062,
+      "y": 647.765380859375,
+      "w": 39.749267578125,
+      "h": 39.5887451171875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9957196116447449,
+      "status": "retained"
+    },
+    {
+      "det_id": "d001",
+      "x": 685.8333129882812,
+      "y": 35.76962375640869,
+      "w": 40.3692626953125,
+      "h": 40.46435356140137,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9951386451721191,
+      "status": "retained"
+    },
+    {
+      "det_id": "d002",
+      "x": 573.7783203125,
+      "y": 75.42325401306152,
+      "w": 39.9949951171875,
+      "h": 40.35805130004883,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.994963526725769,
+      "status": "retained"
+    },
+    {
+      "det_id": "d003",
+      "x": 745.3885498046875,
+      "y": 115.4691162109375,
+      "w": 39.64453125,
+      "h": 39.65118408203125,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.994277834892273,
+      "status": "retained"
+    }
+  ],
+  "detections_after": [
+    {
+      "det_id": "d000",
+      "x": 775.5198974609375,
+      "y": 647.501708984375,
+      "w": 39.8486328125,
+      "h": 39.5250244140625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9964569211006165,
+      "status": "retained"
+    },
+    {
+      "det_id": "d001",
+      "x": 685.9146118164062,
+      "y": 35.722310066223145,
+      "w": 40.35205078125,
+      "h": 40.26047325134277,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9953623414039612,
+      "status": "retained"
+    },
+    {
+      "det_id": "d002",
+      "x": 573.4949951171875,
+      "y": 75.78399848937988,
+      "w": 39.9041748046875,
+      "h": 40.22689437866211,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9946432113647461,
+      "status": "retained"
+    },
+    {
+      "det_id": "d003",
+      "x": 745.2628173828125,
+      "y": 115.49290084838867,
+      "w": 39.7713623046875,
+      "h": 39.523536682128906,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9940201044082642,
+      "status": "retained"
+    }
+  ],
+  "images": {
+    "clean": "runs/ai2-vds-frcnn__varna-000__gain/clean.webp",
+    "after": "runs/ai2-vds-frcnn__varna-000__gain/after.webp",
+    "diff": "runs/ai2-vds-frcnn__varna-000__gain/diff.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp stress run ai2-vds-frcnn varna-20261123 varna-000 --test gain --levels=-3,-2,-1,1,2,3 --headline=-3 --seed 0 --score-threshold 0.5 --use-history",
+  "duration_s": 0.61,
+  "created_at": "2026-11-28T17:52:03+00:00",
+  "provenance": "real"
+}

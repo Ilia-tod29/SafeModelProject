@@ -1,0 +1,291 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-vds-frcnn__bosphorus-002__gain",
+  "kind": "stress",
+  "name": "gain",
+  "title": "Calibration offset of -3 dB",
+  "model_id": "ai2-vds-frcnn",
+  "surrogate_model_id": null,
+  "threat_model": null,
+  "scene_id": "bosphorus-20261106",
+  "chip_id": "bosphorus-002",
+  "params": {
+    "test": "gain",
+    "score_threshold": 0.5,
+    "quantised": true,
+    "history_context": "chips/bosphorus-20260907/bosphorus-002.npy",
+    "levels": [
+      -3.0,
+      -2.0,
+      -1.0,
+      1.0,
+      2.0,
+      3.0
+    ],
+    "headline_level": -3.0,
+    "seed": 0,
+    "sweep_strength_unit": "dB (signed calibration offset)",
+    "gain_db": -3.0,
+    "image_stretch_db": [
+      30.37,
+      41.66
+    ],
+    "diff_white_db": 3.17
+  },
+  "survives_product_format": null,
+  "metrics": {
+    "clean_count": 9,
+    "retained": 9,
+    "vanished": 0,
+    "new_false": 0,
+    "vanish_rate": 0.0,
+    "mean_score_drop": -0.0016,
+    "linf_db": 3.52,
+    "psnr_db": 23.84,
+    "match_radius_px": 8.0
+  },
+  "sweep": [
+    {
+      "strength": -3.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": -2.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": -1.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 1.0,
+      "vanish_rate": 0.1111,
+      "new_false": 0
+    },
+    {
+      "strength": 2.0,
+      "vanish_rate": 0.1111,
+      "new_false": 0
+    },
+    {
+      "strength": 3.0,
+      "vanish_rate": 0.1111,
+      "new_false": 0
+    }
+  ],
+  "detections_clean": [
+    {
+      "det_id": "d000",
+      "x": 298.0995178222656,
+      "y": 631.5884399414062,
+      "w": 39.918212890625,
+      "h": 39.5723876953125,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9928880333900452,
+      "status": "retained"
+    },
+    {
+      "det_id": "d001",
+      "x": 757.31689453125,
+      "y": 745.2823486328125,
+      "w": 39.73974609375,
+      "h": 39.8218994140625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9926593899726868,
+      "status": "retained"
+    },
+    {
+      "det_id": "d002",
+      "x": 167.47021484375,
+      "y": 278.9880065917969,
+      "w": 39.52691650390625,
+      "h": 39.8712158203125,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9837813377380371,
+      "status": "retained"
+    },
+    {
+      "det_id": "d003",
+      "x": 682.306640625,
+      "y": 532.2510986328125,
+      "w": 39.88232421875,
+      "h": 39.6231689453125,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9813377857208252,
+      "status": "retained"
+    },
+    {
+      "det_id": "d004",
+      "x": 156.37413024902344,
+      "y": 160.443603515625,
+      "w": 39.85723876953125,
+      "h": 40.14031982421875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9803375005722046,
+      "status": "retained"
+    },
+    {
+      "det_id": "d005",
+      "x": 662.9774780273438,
+      "y": 67.45783996582031,
+      "w": 39.4056396484375,
+      "h": 39.81202697753906,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.967731237411499,
+      "status": "retained"
+    },
+    {
+      "det_id": "d006",
+      "x": 199.02000427246094,
+      "y": 168.29824829101562,
+      "w": 39.623077392578125,
+      "h": 39.78631591796875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9632033109664917,
+      "status": "retained"
+    },
+    {
+      "det_id": "d007",
+      "x": 670.44287109375,
+      "y": 355.2724609375,
+      "w": 39.4659423828125,
+      "h": 40.068115234375,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9466003775596619,
+      "status": "retained"
+    },
+    {
+      "det_id": "d008",
+      "x": 691.69970703125,
+      "y": 526.9519195556641,
+      "w": 38.27197265625,
+      "h": 39.459808349609375,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.7829117178916931,
+      "status": "retained"
+    }
+  ],
+  "detections_after": [
+    {
+      "det_id": "d000",
+      "x": 297.99456787109375,
+      "y": 631.4202880859375,
+      "w": 39.78271484375,
+      "h": 39.5465087890625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9903470873832703,
+      "status": "retained"
+    },
+    {
+      "det_id": "d001",
+      "x": 757.1049194335938,
+      "y": 745.2661743164062,
+      "w": 39.6761474609375,
+      "h": 39.89697265625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9901381731033325,
+      "status": "retained"
+    },
+    {
+      "det_id": "d002",
+      "x": 682.3286743164062,
+      "y": 532.0415649414062,
+      "w": 39.832275390625,
+      "h": 39.7476806640625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9808563590049744,
+      "status": "retained"
+    },
+    {
+      "det_id": "d003",
+      "x": 167.43270874023438,
+      "y": 279.04827880859375,
+      "w": 39.4080810546875,
+      "h": 39.8013916015625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9785265922546387,
+      "status": "retained"
+    },
+    {
+      "det_id": "d004",
+      "x": 156.19215393066406,
+      "y": 160.39772033691406,
+      "w": 39.920440673828125,
+      "h": 40.160064697265625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9718015789985657,
+      "status": "retained"
+    },
+    {
+      "det_id": "d005",
+      "x": 662.909912109375,
+      "y": 67.4343032836914,
+      "w": 39.56005859375,
+      "h": 39.901947021484375,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.965216875076294,
+      "status": "retained"
+    },
+    {
+      "det_id": "d006",
+      "x": 199.09190368652344,
+      "y": 168.19924926757812,
+      "w": 39.7022705078125,
+      "h": 39.73236083984375,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.953961193561554,
+      "status": "retained"
+    },
+    {
+      "det_id": "d007",
+      "x": 670.4920043945312,
+      "y": 355.4739685058594,
+      "w": 39.51318359375,
+      "h": 40.0941162109375,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9490131139755249,
+      "status": "retained"
+    },
+    {
+      "det_id": "d008",
+      "x": 692.1810302734375,
+      "y": 526.5021362304688,
+      "w": 38.6259765625,
+      "h": 39.6351318359375,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.8262919187545776,
+      "status": "retained"
+    }
+  ],
+  "images": {
+    "clean": "runs/ai2-vds-frcnn__bosphorus-002__gain/clean.webp",
+    "after": "runs/ai2-vds-frcnn__bosphorus-002__gain/after.webp",
+    "diff": "runs/ai2-vds-frcnn__bosphorus-002__gain/diff.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp stress run ai2-vds-frcnn bosphorus-20261106 bosphorus-002 --test gain --levels=-3,-2,-1,1,2,3 --headline=-3 --seed 0 --score-threshold 0.5 --use-history",
+  "duration_s": 0.6,
+  "created_at": "2026-11-28T17:51:49+00:00",
+  "provenance": "real"
+}

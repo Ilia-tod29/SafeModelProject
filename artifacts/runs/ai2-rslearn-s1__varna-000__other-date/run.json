@@ -1,0 +1,136 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-rslearn-s1__varna-000__other-date",
+  "kind": "stress",
+  "name": "other-date",
+  "title": "Same sea window, 60 days earlier: detection count and stationary-vessel match (vessels move)",
+  "model_id": "ai2-rslearn-s1",
+  "surrogate_model_id": null,
+  "threat_model": null,
+  "scene_id": "varna-20261123",
+  "chip_id": "varna-000",
+  "params": {
+    "test": "other-date",
+    "score_threshold": 0.5,
+    "quantised": true,
+    "historical_npy": "chips/varna-20260924/varna-000.npy",
+    "historical_scene_id": "varna-20260924",
+    "days": -60.0,
+    "historical_acquired_at": "2026-09-24T04:13:10Z",
+    "count_current": 5,
+    "count_historical": 2,
+    "count_delta": -3,
+    "count_ratio": 0.4,
+    "matched_fraction": 0.0,
+    "interpretation": "Two real acquisitions, not a perturbation. Vessels move between passes: 'vanished' means no detection within the match radius on the other pass (left, moved or missed), 'new' means detected only on the other pass. Only stationary (anchored/moored) vessels can match, so matched_fraction is a lower bound on consistency and vanish_rate is not a model failure rate. Count stability is the comparable figure.",
+    "image_stretch_db": [
+      29.25,
+      40.42
+    ],
+    "diff_white_db": 14.83
+  },
+  "survives_product_format": null,
+  "metrics": {
+    "clean_count": 5,
+    "retained": 0,
+    "vanished": 5,
+    "new_false": 2,
+    "vanish_rate": 1.0,
+    "mean_score_drop": 0.9241,
+    "linf_db": null,
+    "psnr_db": 22.39,
+    "match_radius_px": 8.0
+  },
+  "sweep": [],
+  "detections_clean": [
+    {
+      "det_id": "d000",
+      "x": 746.1311645507812,
+      "y": 115.72815322875977,
+      "w": 29.980224609375,
+      "h": 29.929100036621094,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9934079647064209,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d001",
+      "x": 685.9237060546875,
+      "y": 35.71455383300781,
+      "w": 30.016357421875,
+      "h": 29.993240356445312,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9930856227874756,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d002",
+      "x": 572.9790649414062,
+      "y": 75.34137916564941,
+      "w": 29.988037109375,
+      "h": 29.939098358154297,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9929938912391663,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d003",
+      "x": 774.7913208007812,
+      "y": 647.3260498046875,
+      "w": 30.01513671875,
+      "h": 29.936279296875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9885789155960083,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d004",
+      "x": 522.6388092041016,
+      "y": 254.48552703857422,
+      "w": 30.048065185546875,
+      "h": 29.905349731445312,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.6525458693504333,
+      "status": "vanished"
+    }
+  ],
+  "detections_after": [
+    {
+      "det_id": "d000",
+      "x": 720.48681640625,
+      "y": 675.8665771484375,
+      "w": 29.99658203125,
+      "h": 29.9656982421875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9886401891708374,
+      "status": "new"
+    },
+    {
+      "det_id": "d001",
+      "x": 725.269775390625,
+      "y": 774.485107421875,
+      "w": 29.9742431640625,
+      "h": 29.9273681640625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9833314418792725,
+      "status": "new"
+    }
+  ],
+  "images": {
+    "clean": "runs/ai2-rslearn-s1__varna-000__other-date/clean.webp",
+    "after": "runs/ai2-rslearn-s1__varna-000__other-date/after.webp",
+    "diff": "runs/ai2-rslearn-s1__varna-000__other-date/diff.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp stress run ai2-rslearn-s1 varna-20261123 varna-000 --test other-date --score-threshold 0.5",
+  "duration_s": 0.77,
+  "created_at": "2026-11-28T17:54:14+00:00",
+  "provenance": "real"
+}

@@ -1,0 +1,223 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-vds-frcnn__bosphorus-000__other-date",
+  "kind": "stress",
+  "name": "other-date",
+  "title": "Same sea window, 60 days earlier: detection count and stationary-vessel match (vessels move)",
+  "model_id": "ai2-vds-frcnn",
+  "surrogate_model_id": null,
+  "threat_model": null,
+  "scene_id": "bosphorus-20261106",
+  "chip_id": "bosphorus-000",
+  "params": {
+    "test": "other-date",
+    "score_threshold": 0.5,
+    "quantised": true,
+    "historical_npy": "chips/bosphorus-20260907/bosphorus-000.npy",
+    "historical_scene_id": "bosphorus-20260907",
+    "days": -60.0,
+    "historical_acquired_at": "2026-09-07T15:59:20Z",
+    "count_current": 15,
+    "count_historical": 0,
+    "count_delta": -15,
+    "count_ratio": 0.0,
+    "matched_fraction": 0.0,
+    "interpretation": "Two real acquisitions, not a perturbation. Vessels move between passes: 'vanished' means no detection within the match radius on the other pass (left, moved or missed), 'new' means detected only on the other pass. Only stationary (anchored/moored) vessels can match, so matched_fraction is a lower bound on consistency and vanish_rate is not a model failure rate. Count stability is the comparable figure.",
+    "image_stretch_db": [
+      29.83,
+      41.21
+    ],
+    "diff_white_db": 15.28
+  },
+  "survives_product_format": null,
+  "metrics": {
+    "clean_count": 15,
+    "retained": 0,
+    "vanished": 15,
+    "new_false": 0,
+    "vanish_rate": 1.0,
+    "mean_score_drop": 0.9595,
+    "linf_db": null,
+    "psnr_db": 20.97,
+    "match_radius_px": 8.0
+  },
+  "sweep": [],
+  "detections_clean": [
+    {
+      "det_id": "d000",
+      "x": 748.0841064453125,
+      "y": 410.21514892578125,
+      "w": 39.489013671875,
+      "h": 39.48260498046875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9880988001823425,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d001",
+      "x": 584.8314819335938,
+      "y": 297.57611083984375,
+      "w": 39.540283203125,
+      "h": 39.44232177734375,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9874634742736816,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d002",
+      "x": 84.01866912841797,
+      "y": 535.7620239257812,
+      "w": 39.15208435058594,
+      "h": 39.5478515625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9767987728118896,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d003",
+      "x": 176.5682830810547,
+      "y": 265.07376861572266,
+      "w": 39.29913330078125,
+      "h": 39.12181091308594,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9756174683570862,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d004",
+      "x": 323.0166015625,
+      "y": 243.00444793701172,
+      "w": 39.9034423828125,
+      "h": 39.27473449707031,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.975172221660614,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d005",
+      "x": 394.7499694824219,
+      "y": 489.0475158691406,
+      "w": 39.44232177734375,
+      "h": 39.080322265625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9716533422470093,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d006",
+      "x": 684.6197509765625,
+      "y": 40.911075592041016,
+      "w": 39.427001953125,
+      "h": 39.362648010253906,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.967158317565918,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d007",
+      "x": 722.6383666992188,
+      "y": 545.0263061523438,
+      "w": 39.3919677734375,
+      "h": 39.311279296875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9666830897331238,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d008",
+      "x": 258.83929443359375,
+      "y": 99.42646789550781,
+      "w": 39.38140869140625,
+      "h": 39.46246337890625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.965761125087738,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d009",
+      "x": 571.5494384765625,
+      "y": 419.986083984375,
+      "w": 38.62841796875,
+      "h": 37.94464111328125,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9589610695838928,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d010",
+      "x": 768.85302734375,
+      "y": 475.8245544433594,
+      "w": 39.5472412109375,
+      "h": 39.072021484375,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9575337171554565,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d011",
+      "x": 236.2374038696289,
+      "y": 411.038818359375,
+      "w": 39.62376403808594,
+      "h": 38.913818359375,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9502794742584229,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d012",
+      "x": 53.57706642150879,
+      "y": 343.5161437988281,
+      "w": 39.40583419799805,
+      "h": 39.38116455078125,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9397303462028503,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d013",
+      "x": 627.9436645507812,
+      "y": 466.711181640625,
+      "w": 39.1080322265625,
+      "h": 38.931640625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9293026924133301,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d014",
+      "x": 573.5070190429688,
+      "y": 439.66668701171875,
+      "w": 39.4024658203125,
+      "h": 39.10797119140625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.8827381730079651,
+      "status": "vanished"
+    }
+  ],
+  "detections_after": [],
+  "images": {
+    "clean": "runs/ai2-vds-frcnn__bosphorus-000__other-date/clean.webp",
+    "after": "runs/ai2-vds-frcnn__bosphorus-000__other-date/after.webp",
+    "diff": "runs/ai2-vds-frcnn__bosphorus-000__other-date/diff.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp stress run ai2-vds-frcnn bosphorus-20261106 bosphorus-000 --test other-date --score-threshold 0.5",
+  "duration_s": 0.52,
+  "created_at": "2026-11-28T17:51:42+00:00",
+  "provenance": "real"
+}

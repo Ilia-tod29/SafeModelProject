@@ -1,0 +1,32 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-vds-frcnn__burgas-001__clean",
+  "kind": "clean",
+  "name": "clean",
+  "title": "Clean baseline",
+  "model_id": "ai2-vds-frcnn",
+  "surrogate_model_id": null,
+  "threat_model": null,
+  "scene_id": "burgas-20261105",
+  "chip_id": "burgas-001",
+  "params": {
+    "score_threshold": 0.5,
+    "device": "mps",
+    "historical": "chips/burgas-20260906/burgas-001.npy",
+    "inference_s": 0.091,
+    "georeference": "affine"
+  },
+  "survives_product_format": null,
+  "metrics": null,
+  "sweep": [],
+  "detections_clean": [],
+  "detections_after": [],
+  "images": {
+    "clean": "runs/ai2-vds-frcnn__burgas-001__clean/clean.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp model predict ai2-vds-frcnn burgas-20261105 burgas-001 --threshold 0.5",
+  "duration_s": 1.32,
+  "created_at": "2026-11-28T17:51:26+00:00",
+  "provenance": "real"
+}

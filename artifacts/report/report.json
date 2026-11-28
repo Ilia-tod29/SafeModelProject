@@ -1,0 +1,72 @@
+{
+  "schema_version": "1",
+  "generated_at": "2026-11-28T17:56:22+00:00",
+  "provenance": "real",
+  "headline": {
+    "run_id": null,
+    "sentence": "No perturbation run with clean detections is available, so no robustness finding can be stated."
+  },
+  "scores": [
+    {
+      "test": "speckle",
+      "grade": "C",
+      "summary": "Sensitive to stronger speckle. 15 of 55 detections lost (27%) across 8 image chips, 0 new false detections.",
+      "run_ids": [
+        "ai2-vds-frcnn__bosphorus-000__speckle",
+        "ai2-vds-frcnn__bosphorus-001__speckle",
+        "ai2-vds-frcnn__bosphorus-002__speckle",
+        "ai2-vds-frcnn__burgas-000__speckle",
+        "ai2-vds-frcnn__burgas-001__speckle",
+        "ai2-vds-frcnn__burgas-002__speckle",
+        "ai2-vds-frcnn__varna-000__speckle",
+        "ai2-vds-frcnn__varna-001__speckle"
+      ]
+    }
+  ],
+  "operating_limits": [
+    {
+      "test": "speckle",
+      "safe_up_to": 0.0625,
+      "unit": "noise level",
+      "note": "Up to this strength fewer than 10% of detections were lost on every chip; lowest value over 8 image chips."
+    }
+  ],
+  "frameworks": [
+    {
+      "framework": "MITRE ATLAS",
+      "items": []
+    },
+    {
+      "framework": "SPACE-SHIELD",
+      "sentence": "ESA's SPACE-SHIELD is an ATT&CK-style knowledge base of attacks and countermeasures for space systems; this assessment covers one narrow slice of that picture, the integrity of Earth-observation products and of the AI that reads them on the ground, and is meant to complement a SPACE-SHIELD threat analysis, not to stand in for one."
+    },
+    {
+      "framework": "EU AI Act",
+      "sentence": "The EU AI Act requires high-risk AI systems to achieve an appropriate level of accuracy, robustness and cybersecurity, and names adversarial examples among the AI-specific vulnerabilities to address; whether a given ship-detection deployment is high-risk depends on its use, and this report is test evidence towards that requirement, not a conformity assessment."
+    },
+    {
+      "framework": "NIS2",
+      "sentence": "The NIS2 Directive counts operators of ground-based infrastructure that supports space-based services among its sectors of high criticality and asks the entities it covers for appropriate and proportionate measures to manage risks to their network and information systems; robustness results for AI components of a processing chain can inform that risk management but do not by themselves show compliance."
+    },
+    {
+      "framework": "EU Space Act",
+      "sentence": "The EU Space Act is a European Commission proposal that is still in the legislative procedure and is not final; as proposed, its resilience pillar would introduce tailored cybersecurity requirements for space infrastructure, so any mapping to it is provisional and must be revisited once a text is adopted."
+    }
+  ],
+  "defense": {
+    "checksum": {
+      "scene_id": null,
+      "verified": null,
+      "tamper_detected": null
+    }
+  },
+  "recommendations": [
+    "Add checksum verification against the Copernicus catalogue before inference; it was not exercised in this assessment.",
+    "Run the transfer test (perturbation crafted on a surrogate model and written back in the product format); without it the realistic risk is not known.",
+    "Natural variation alone changed the output (radar speckle). Record image quality with each detection run and do not read every missed vessel as tampering.",
+    "Keep operational use within the measured speckle limit (0.06 noise level); beyond it 10% or more of detections were lost.",
+    "Future work: cross-check detections against an independent source (AIS tracks or an optical Sentinel-2 pass), so that a vessel removed from one sensor's output is still noticed.",
+    "Widen the sample before relying on these figures: this assessment covers 8 image chips and 55 clean detections."
+  ],
+  "attribution": "Contains modified Copernicus Sentinel data 2026"
+}

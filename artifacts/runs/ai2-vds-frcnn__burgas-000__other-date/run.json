@@ -1,0 +1,158 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-vds-frcnn__burgas-000__other-date",
+  "kind": "stress",
+  "name": "other-date",
+  "title": "Same sea window, 60 days earlier: detection count and stationary-vessel match (vessels move)",
+  "model_id": "ai2-vds-frcnn",
+  "surrogate_model_id": null,
+  "threat_model": null,
+  "scene_id": "burgas-20261105",
+  "chip_id": "burgas-000",
+  "params": {
+    "test": "other-date",
+    "score_threshold": 0.5,
+    "quantised": true,
+    "historical_npy": "chips/burgas-20260906/burgas-000.npy",
+    "historical_scene_id": "burgas-20260906",
+    "days": -60.0,
+    "historical_acquired_at": "2026-09-06T16:07:39Z",
+    "count_current": 5,
+    "count_historical": 4,
+    "count_delta": -1,
+    "count_ratio": 0.8,
+    "matched_fraction": 0.2,
+    "interpretation": "Two real acquisitions, not a perturbation. Vessels move between passes: 'vanished' means no detection within the match radius on the other pass (left, moved or missed), 'new' means detected only on the other pass. Only stationary (anchored/moored) vessels can match, so matched_fraction is a lower bound on consistency and vanish_rate is not a model failure rate. Count stability is the comparable figure.",
+    "image_stretch_db": [
+      27.6,
+      39.65
+    ],
+    "diff_white_db": 12.67
+  },
+  "survives_product_format": null,
+  "metrics": {
+    "clean_count": 5,
+    "retained": 1,
+    "vanished": 4,
+    "new_false": 3,
+    "vanish_rate": 0.8,
+    "mean_score_drop": 0.7937,
+    "linf_db": null,
+    "psnr_db": 25.41,
+    "match_radius_px": 8.0
+  },
+  "sweep": [],
+  "detections_clean": [
+    {
+      "det_id": "d000",
+      "x": 148.48927307128906,
+      "y": 47.32962989807129,
+      "w": 39.671905517578125,
+      "h": 39.64707565307617,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9864786267280579,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d001",
+      "x": 75.73993682861328,
+      "y": 328.6780090332031,
+      "w": 39.764617919921875,
+      "h": 39.1485595703125,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9847058653831482,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d002",
+      "x": 267.6886672973633,
+      "y": 185.43850708007812,
+      "w": 39.67454528808594,
+      "h": 39.22271728515625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9702934622764587,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d003",
+      "x": 222.9586639404297,
+      "y": 316.2712707519531,
+      "w": 39.900482177734375,
+      "h": 39.5751953125,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9691113829612732,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d004",
+      "x": 56.1500129699707,
+      "y": 20.681931495666504,
+      "w": 39.525779724121094,
+      "h": 39.74523735046387,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.777442216873169,
+      "status": "retained"
+    }
+  ],
+  "detections_after": [
+    {
+      "det_id": "d000",
+      "x": 392.16778564453125,
+      "y": 278.1777038574219,
+      "w": 39.25042724609375,
+      "h": 39.21197509765625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9889954328536987,
+      "status": "new"
+    },
+    {
+      "det_id": "d001",
+      "x": 70.6808853149414,
+      "y": 357.31365966796875,
+      "w": 39.24951171875,
+      "h": 39.3072509765625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9788892269134521,
+      "status": "new"
+    },
+    {
+      "det_id": "d002",
+      "x": 218.7365264892578,
+      "y": 341.1611022949219,
+      "w": 40.119964599609375,
+      "h": 38.963623046875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9783768653869629,
+      "status": "new"
+    },
+    {
+      "det_id": "d003",
+      "x": 56.652854919433594,
+      "y": 23.197075843811035,
+      "w": 39.96324157714844,
+      "h": 39.78820610046387,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.7194898724555969,
+      "status": "retained"
+    }
+  ],
+  "images": {
+    "clean": "runs/ai2-vds-frcnn__burgas-000__other-date/clean.webp",
+    "after": "runs/ai2-vds-frcnn__burgas-000__other-date/after.webp",
+    "diff": "runs/ai2-vds-frcnn__burgas-000__other-date/diff.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp stress run ai2-vds-frcnn burgas-20261105 burgas-000 --test other-date --score-threshold 0.5",
+  "duration_s": 0.3,
+  "created_at": "2026-11-28T17:51:52+00:00",
+  "provenance": "real"
+}

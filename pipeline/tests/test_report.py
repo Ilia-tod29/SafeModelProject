@@ -98,7 +98,7 @@ def test_report_json_matches_contract_shape(built):
     assert d["schema_version"] == c.SCHEMA_VERSION and d["attribution"] == c.ATTRIBUTION
     assert set(d["headline"]) == {"run_id", "sentence"}
     assert (art / "runs" / d["headline"]["run_id"] / "run.json").exists()
-    assert {s["test"] for s in d["scores"]} == TESTS
+    assert {s["test"] for s in d["scores"]} == TESTS - {"other_date"}
     for s in d["scores"]:
         assert set(s) == {"test", "grade", "summary", "run_ids"} and s["grade"] in grading.GRADES
         assert all((art / "runs" / rid / "run.json").exists() for rid in s["run_ids"])
@@ -119,7 +119,8 @@ def test_scores_follow_the_documented_rule(built):
     _, w = built
     scores = {s["test"]: s for s in w.report.data["scores"]}
     # Fixtures: transfer 21/45 lost, white-box 41/45, speckle 7/45, other date 6/45.
-    assert [scores[t]["grade"] for t in ("transfer", "white_box", "speckle", "other_date")] == ["D", "E", "C", "B"]
+    assert [scores[t]["grade"] for t in ("transfer", "white_box", "speckle")] == ["D", "E", "C"]
+    assert "other_date" not in scores   # informational only: vessels move between passes
     assert scores["white_box"]["summary"].startswith("Upper bound")
     assert scores["checksum"]["grade"] == "B"          # verified, but no tamper test in the fixtures
     assert [grading.grade_vanish(v) for v in (0.0, 0.049, 0.05, 0.149, 0.15, 0.349, 0.35, 0.599, 0.6, 1.0)] == \

@@ -93,7 +93,7 @@ def _tiles(ctx: dict[str, Any]) -> list[dict[str, Any]]:
                 tile.update(grade=res.grade, word=grading.GRADE_WORDS[res.grade], status=STATUS[res.grade],
                             figure=f"{pct(res.vanish_rate)} of detections lost")
             else:
-                tile.update(word="Not graded", figure="no clean detections")
+                tile.update(word="Not graded", figure="informational" if t == "other_date" else "no clean detections")
         tiles.append(tile)
     return tiles
 

@@ -1,0 +1,147 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-rslearn-s1__burgas-000__other-date",
+  "kind": "stress",
+  "name": "other-date",
+  "title": "Same sea window, 60 days earlier: detection count and stationary-vessel match (vessels move)",
+  "model_id": "ai2-rslearn-s1",
+  "surrogate_model_id": null,
+  "threat_model": null,
+  "scene_id": "burgas-20261105",
+  "chip_id": "burgas-000",
+  "params": {
+    "test": "other-date",
+    "score_threshold": 0.5,
+    "quantised": true,
+    "historical_npy": "chips/burgas-20260906/burgas-000.npy",
+    "historical_scene_id": "burgas-20260906",
+    "days": -60.0,
+    "historical_acquired_at": "2026-09-06T16:07:39Z",
+    "count_current": 4,
+    "count_historical": 4,
+    "count_delta": 0,
+    "count_ratio": 1.0,
+    "matched_fraction": 0.0,
+    "interpretation": "Two real acquisitions, not a perturbation. Vessels move between passes: 'vanished' means no detection within the match radius on the other pass (left, moved or missed), 'new' means detected only on the other pass. Only stationary (anchored/moored) vessels can match, so matched_fraction is a lower bound on consistency and vanish_rate is not a model failure rate. Count stability is the comparable figure.",
+    "image_stretch_db": [
+      27.6,
+      39.65
+    ],
+    "diff_white_db": 12.67
+  },
+  "survives_product_format": null,
+  "metrics": {
+    "clean_count": 4,
+    "retained": 0,
+    "vanished": 4,
+    "new_false": 4,
+    "vanish_rate": 1.0,
+    "mean_score_drop": 0.9838,
+    "linf_db": null,
+    "psnr_db": 25.41,
+    "match_radius_px": 8.0
+  },
+  "sweep": [],
+  "detections_clean": [
+    {
+      "det_id": "d000",
+      "x": 148.23854064941406,
+      "y": 46.715301513671875,
+      "w": 30.00396728515625,
+      "h": 29.946243286132812,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9918842315673828,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d001",
+      "x": 223.22679138183594,
+      "y": 316.1423034667969,
+      "w": 30.015594482421875,
+      "h": 29.95574951171875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9824914336204529,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d002",
+      "x": 75.3060474395752,
+      "y": 329.0696716308594,
+      "w": 30.000423431396484,
+      "h": 29.96575927734375,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9805520176887512,
+      "status": "vanished"
+    },
+    {
+      "det_id": "d003",
+      "x": 266.2025146484375,
+      "y": 185.93759155273438,
+      "w": 29.93572998046875,
+      "h": 30.0,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9801344275474548,
+      "status": "vanished"
+    }
+  ],
+  "detections_after": [
+    {
+      "det_id": "d000",
+      "x": 69.19571685791016,
+      "y": 357.4142761230469,
+      "w": 29.96795654296875,
+      "h": 29.9710693359375,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9932870268821716,
+      "status": "new"
+    },
+    {
+      "det_id": "d001",
+      "x": 218.32542419433594,
+      "y": 340.1817321777344,
+      "w": 30.012603759765625,
+      "h": 29.9454345703125,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9891723394393921,
+      "status": "new"
+    },
+    {
+      "det_id": "d002",
+      "x": 391.42218017578125,
+      "y": 278.6282043457031,
+      "w": 29.96575927734375,
+      "h": 29.9302978515625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9874454736709595,
+      "status": "new"
+    },
+    {
+      "det_id": "d003",
+      "x": 57.351552963256836,
+      "y": 23.090892791748047,
+      "w": 30.042652130126953,
+      "h": 29.83697509765625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.709417462348938,
+      "status": "new"
+    }
+  ],
+  "images": {
+    "clean": "runs/ai2-rslearn-s1__burgas-000__other-date/clean.webp",
+    "after": "runs/ai2-rslearn-s1__burgas-000__other-date/after.webp",
+    "diff": "runs/ai2-rslearn-s1__burgas-000__other-date/diff.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp stress run ai2-rslearn-s1 burgas-20261105 burgas-000 --test other-date --score-threshold 0.5",
+  "duration_s": 0.85,
+  "created_at": "2026-11-28T17:53:35+00:00",
+  "provenance": "real"
+}

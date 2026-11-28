@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMP robustness assurance report: Allen AI vessel-detection-sentinels Sentinel-1 detector (frcnn_cmp2 / 3dff445)</title>
+<style>
+:root {
+  --ink: #0b1b33; --ink-2: #24344d; --muted: #5b6678; --rule: #d9dee7; --wash: #f3f5f9; --paper: #ffffff;
+  --accent: #257de0; --sim: #ffc233;
+  --good: #0a8f2a; --warning: #d99400; --serious: #e06a2c; --critical: #d23437; --none: #a3acba;
+  --sans: "Helvetica Neue", Helvetica, "Segoe UI", Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #e6eaf0; color: var(--ink); font: 9.6pt/1.5 var(--sans); }
+a { color: inherit; text-decoration: none; border-bottom: 0.5pt solid var(--rule); }
+p { margin: 0 0 7pt; }
+h1, h2, h3 { margin: 0; font-weight: 700; }
+.page { width: 210mm; min-height: 297mm; margin: 10mm auto; padding: 17mm 16mm 16mm; background: var(--paper);
+        box-shadow: 0 2px 18px rgba(11, 27, 51, .16); position: relative; }
+.mono { font-family: var(--mono); font-size: 7.6pt; }
+.muted { color: var(--muted); }
+.eyebrow { font-size: 7.4pt; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--muted); }
+
+/* simulated-data marking */
+.simtop { position: sticky; top: 0; z-index: 10; background: var(--sim); color: var(--ink); text-align: center;
+          font-weight: 800; font-size: 9pt; letter-spacing: .14em; padding: 5pt 8pt; }
+.simstrip { background: var(--sim); color: var(--ink); font-weight: 800; font-size: 7.6pt; letter-spacing: .14em;
+            text-align: center; padding: 3pt 6pt; margin: -9mm 0 7mm; }
+.simnote { border: 1.2pt solid var(--sim); background: #fff8e1; padding: 7pt 10pt; margin: 0 0 12pt; font-size: 8.8pt; }
+.simnote b { letter-spacing: .08em; }
+.simtag { display: inline-block; background: var(--sim); color: var(--ink); font-size: 6.4pt; font-weight: 800;
+          letter-spacing: .1em; padding: 0 3pt; border-radius: 1.5pt; vertical-align: 1pt; }
+
+/* cover */
+.mast { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 7pt;
+        border-bottom: 1.5pt solid var(--ink); margin-bottom: 0; }
+.mast .brand { font-weight: 800; font-size: 13pt; letter-spacing: .04em; }
+.mast .brand span { font-weight: 400; color: var(--muted); font-size: 9pt; margin-left: 6pt; letter-spacing: 0; }
+.hero { background: var(--ink); color: #fff; padding: 16pt 18pt 15pt; margin: 0 0 14pt; }
+.hero .eyebrow { color: #9fb1cb; }
+.hero h1 { font: 700 21pt/1.18 var(--sans); margin: 5pt 0 4pt; letter-spacing: -.01em; }
+.hero .sub { color: #c6d2e4; font-size: 9.4pt; }
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 14pt; margin-top: 14pt; padding-top: 10pt;
+         border-top: .6pt solid #33486b; }
+.facts dt { font-size: 6.8pt; letter-spacing: .12em; text-transform: uppercase; color: #9fb1cb; font-weight: 700; }
+.facts dd { margin: 2pt 0 0; font-size: 9pt; line-height: 1.35; }
+.headline { border-left: 3pt solid var(--accent); padding: 1pt 0 1pt 13pt; margin: 4pt 0 15pt; }
+.headline p { font: 400 15.5pt/1.36 var(--serif); margin: 4pt 0 0; color: var(--ink); }
+.headline .basis { font: 400 8pt/1.4 var(--sans); color: var(--muted); margin-top: 6pt; }
+
+.tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6pt; margin: 6pt 0 13pt; }
+.tile { border: .7pt solid var(--rule); border-top: 3pt solid var(--none); padding: 7pt 8pt 8pt; background: var(--paper);
+        display: flex; flex-direction: column; min-height: 39mm; }
+.tile.lead { background: var(--wash); border-color: #c5cede; }
+.tile.s-good { border-top-color: var(--good); } .tile.s-warning { border-top-color: var(--warning); }
+.tile.s-serious { border-top-color: var(--serious); } .tile.s-critical { border-top-color: var(--critical); }
+.tile .tag { font-size: 6.2pt; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; color: var(--accent);
+             min-height: 9pt; }
+.tile .name { font-weight: 700; font-size: 8.6pt; line-height: 1.25; margin-top: 1pt; }
+.tile .grade { font: 700 30pt/1 var(--sans); margin: 7pt 0 2pt; letter-spacing: -.02em; }
+.tile .grade.na { color: var(--none); font-size: 22pt; padding: 4pt 0; }
+.tile .word { font-size: 8pt; font-weight: 700; display: flex; align-items: center; gap: 4pt; }
+.dot { width: 6.5pt; height: 6.5pt; border-radius: 50%; background: var(--none); display: inline-block; flex: none; }
+.dot.s-good { background: var(--good); } .dot.s-warning { background: var(--warning); }
+.dot.s-serious { background: var(--serious); } .dot.s-critical { background: var(--critical); }
+.tile .fig { font-size: 7.8pt; color: var(--ink-2); margin-top: 2pt; }
+.tile .role { font-size: 6.9pt; color: var(--muted); line-height: 1.3; margin-top: auto; padding-top: 5pt; }
+
+.cols { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16pt; }
+.actions { margin: 4pt 0 0; padding: 0; list-style: none; counter-reset: a; }
+.actions li { counter-increment: a; position: relative; padding: 0 0 6pt 17pt; font-size: 8.8pt; line-height: 1.42; }
+.actions li::before { content: counter(a); position: absolute; left: 0; top: .5pt; font-weight: 800; color: var(--accent);
+                      font-size: 9pt; }
+.readme { background: var(--wash); padding: 9pt 11pt; font-size: 8.3pt; line-height: 1.45; }
+.readme p:last-child { margin: 0; }
+
+/* inner pages */
+.sec { display: flex; align-items: baseline; gap: 9pt; border-bottom: 1.5pt solid var(--ink); padding-bottom: 5pt;
+       margin: 0 0 10pt; }
+.sec .num { font: 800 9pt var(--sans); color: var(--accent); letter-spacing: .06em; }
+.sec h2 { font-size: 14pt; letter-spacing: -.005em; }
+h3 { font-size: 9.6pt; margin: 13pt 0 5pt; }
+.lede { font-size: 9.4pt; color: var(--ink-2); max-width: 165mm; }
+table { width: 100%; border-collapse: collapse; font-size: 8.3pt; line-height: 1.38; }
+th { text-align: left; font-size: 6.8pt; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+     font-weight: 700; padding: 4pt 6pt 4pt 0; border-bottom: .9pt solid var(--ink); vertical-align: bottom; }
+td { padding: 4pt 6pt 4pt 0; border-bottom: .5pt solid var(--rule); vertical-align: top; }
+tr { break-inside: avoid; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; padding-right: 8pt; }
+.badge { display: inline-flex; align-items: center; justify-content: center; width: 15pt; height: 15pt; border-radius: 2pt;
+         color: #fff; font-weight: 800; font-size: 9pt; background: var(--none); }
+.badge.s-good { background: var(--good); } .badge.s-warning { background: var(--warning); }
+.badge.s-serious { background: var(--serious); } .badge.s-critical { background: var(--critical); }
+.tname { font-weight: 700; } .trole { color: var(--muted); font-size: 7.4pt; }
+.limits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8pt; }
+.limit { border: .7pt solid var(--rule); padding: 8pt 10pt; break-inside: avoid; }
+.limit .v { font: 700 19pt/1.1 var(--sans); margin: 3pt 0 3pt; font-variant-numeric: tabular-nums; }
+.limit .v small { font-size: 9pt; font-weight: 600; color: var(--muted); margin-left: 2pt; }
+.limit p { font-size: 7.7pt; color: var(--ink-2); margin: 0; line-height: 1.4; }
+.figure { break-inside: avoid; margin: 0 0 10pt; }
+.charts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8pt 10pt; margin-top: 4pt; }
+.chart { width: 100%; height: auto; display: block; }
+.legend { display: flex; gap: 14pt; font-size: 8pt; color: var(--ink-2); margin: 2pt 0 6pt; }
+.lg { display: inline-flex; align-items: center; gap: 4pt; }
+.cap { font-size: 7.5pt; color: var(--muted); margin-top: 4pt; line-height: 1.4; }
+
+.example { break-inside: avoid; margin: 0 0 11pt; }
+.example .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4pt; }
+.example .head b { font-size: 9.4pt; }
+.shots { display: grid; grid-template-columns: repeat(3, 52mm); gap: 6pt; }
+.shot { width: 100%; height: auto; display: block; background: var(--ink); }
+.shotcap { display: flex; justify-content: space-between; font-size: 7.4pt; margin-top: 2pt; }
+.shotcap b { letter-spacing: .09em; text-transform: uppercase; font-size: 6.8pt; }
+.key { display: flex; gap: 14pt; font-size: 7.6pt; color: var(--ink-2); margin: 0 0 9pt; align-items: center; }
+.key span { display: inline-flex; align-items: center; gap: 4pt; }
+.ring { width: 9pt; height: 9pt; border-radius: 50%; border: 1.3pt solid #fff; background: var(--ink); display: inline-block;
+        box-shadow: 0 0 0 2.2pt var(--ink); margin: 0 3pt; }
+.ring.lost { border-color: #ff5a4f; } .ring.new { border-color: #ffc233; border-style: dashed; }
+
+.fw { display: grid; grid-template-columns: 27mm 1fr; gap: 0 10pt; border-bottom: .5pt solid var(--rule); padding: 6pt 0;
+      break-inside: avoid; }
+.fw b { font-size: 8.6pt; } .fw p { margin: 0; font-size: 8.5pt; }
+.recs { margin: 0; padding: 0; list-style: none; counter-reset: r; }
+.recs li { counter-increment: r; position: relative; padding: 6pt 0 6pt 22pt; border-bottom: .5pt solid var(--rule);
+           font-size: 8.8pt; break-inside: avoid; }
+.recs li::before { content: counter(r, decimal-leading-zero); position: absolute; left: 0; top: 6pt; font-weight: 800;
+                   color: var(--accent); font-size: 8.4pt; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18pt; }
+ul.plain { margin: 0; padding-left: 12pt; } ul.plain li { margin-bottom: 4pt; font-size: 8.6pt; }
+pre { background: var(--ink); color: #dfe7f3; font: 7.5pt/1.55 var(--mono); padding: 9pt 11pt; margin: 4pt 0 0;
+      white-space: pre-wrap; word-break: break-all; break-inside: avoid; }
+pre .c { color: #8fa3c2; }
+.foot { margin-top: 14pt; padding-top: 6pt; border-top: .5pt solid var(--rule); font-size: 7.2pt; color: var(--muted);
+        display: flex; justify-content: space-between; gap: 12pt; }
+
+@page {
+  size: A4; margin: 19mm 16mm 16mm;
+  @top-left { content: "SMP assurance report"; white-space: nowrap; font: 700 6.8pt "Helvetica Neue", Helvetica, Arial, sans-serif;
+              letter-spacing: .1em; text-transform: uppercase; color: #5b6678; vertical-align: bottom; padding-bottom: 5mm; }
+  @top-right { content: "Allen AI vessel-detection-sentinels Sentinel-1 detector (frcnn_cmp2 / 3dff445)"; white-space: nowrap; font: 400 7.2pt "Helvetica Neue", Helvetica, Arial, sans-serif;
+               color: #5b6678; vertical-align: bottom; padding-bottom: 5mm; }
+  @bottom-left { content: "Contains modified Copernicus Sentinel data 2026"; font: 400 6.8pt "Helvetica Neue", Helvetica, Arial, sans-serif;
+                 color: #5b6678; vertical-align: top; padding-top: 5mm; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 400 6.8pt "Helvetica Neue", Helvetica, Arial, sans-serif;
+                  color: #5b6678; vertical-align: top; padding-top: 5mm; }
+}
+@media print {
+  body { background: none; }
+  .page { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; break-before: page; }
+  .page:first-of-type { break-before: auto; }
+  .simtop, .simstrip, .foot { display: none; }
+}
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <div class="mast">
+    <div class="brand">SMP<span>SafeModelProject</span></div>
+    <div class="eyebrow">Robustness assurance report</div>
+  </div>
+  <div class="hero">
+    <div class="eyebrow">Model under assessment</div>
+    <h1>Allen AI vessel-detection-sentinels Sentinel-1 detector (frcnn_cmp2 / 3dff445)</h1>
+    <div class="sub">
+Allen Institute for AI (Skylight) &middot; Faster R-CNN with a small custom conv encoder + FPN, shared across current and historical images (max-aggregated) &middot; licence Apache-2.0    </div>
+    <dl class="facts">
+      <div><dt>Task</dt><dd>Ship detection on Sentinel-1 radar imagery</dd></div>
+      <div><dt>Areas</dt><dd>Burgas roadstead, Bosphorus northern approaches, Varna roadstead</dd></div>
+      <div><dt>Sample</dt><dd>8 image chips, 55 clean detections, 40 runs</dd></div>
+      <div><dt>Report</dt><dd>28 November 2026<br><span class="mono" style="color:#c6d2e4">SMP-20261128-ai2-vds-frcnn</span></dd></div>
+    </dl>
+  </div>
+
+
+  <div class="headline">
+    <div class="eyebrow">Headline finding</div>
+    <p>No perturbation run with clean detections is available, so no robustness finding can be stated.</p>
+    <div class="basis">No perturbation run with clean detections was found.</div>
+  </div>
+
+  <div class="eyebrow">Grades by test</div>
+  <div class="tiles">
+    <div class="tile s-none">
+      <div class="tag">Headline</div>
+      <div class="name">Transfer perturbation</div>
+<div class="grade na">&ndash;</div>      <div class="word"><span class="dot s-none"></span>Not tested</div>
+      <div class="fig"></div>
+      <div class="role">Realistic scenario: no access to the weights</div>
+    </div>
+    <div class="tile s-none">
+      <div class="tag">Upper bound</div>
+      <div class="name">White-box perturbation</div>
+<div class="grade na">&ndash;</div>      <div class="word"><span class="dot s-none"></span>Not tested</div>
+      <div class="fig"></div>
+      <div class="role">Upper bound: full access to the weights</div>
+    </div>
+    <div class="tile s-warning">
+      <div class="tag"></div>
+      <div class="name">Radar speckle</div>
+<div class="grade">C</div>      <div class="word"><span class="dot s-warning"></span>Degraded</div>
+      <div class="fig">27% of detections lost</div>
+      <div class="role">Natural stress: stronger sensor noise</div>
+    </div>
+    <div class="tile s-none">
+      <div class="tag"></div>
+      <div class="name">Another date</div>
+<div class="grade na">&ndash;</div>      <div class="word"><span class="dot s-none"></span>Not graded</div>
+      <div class="fig">informational</div>
+      <div class="role">Natural stress: same place, different day</div>
+    </div>
+    <div class="tile s-none">
+      <div class="tag"></div>
+      <div class="name">Checksum defence</div>
+<div class="grade na">&ndash;</div>      <div class="word"><span class="dot s-none"></span>Not tested</div>
+      <div class="fig"></div>
+      <div class="role">Defence: product integrity before inference</div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <div class="eyebrow">Priority actions</div>
+      <ol class="actions">
+<li>Add checksum verification against the Copernicus catalogue before inference.</li><li>Run the transfer test (perturbation crafted on a surrogate model and written back in the product format).</li><li>Natural variation alone changed the output (radar speckle).</li>      </ol>
+      <p class="muted" style="font-size:7.8pt">Full recommendations with reasons: section 5.</p>
+    </div>
+    <div class="readme">
+      <p><b>How to read the grades.</b> A means under 5% of the detector's own detections were lost, E means 60% or more. The full rule is in section 7.</p>
+      <p><b>What was changed.</b> Only pixel values of copies of open Copernicus products, digitally. No operational system was touched.</p>
+      <p><b>What this is not.</b> Not a measure of accuracy against ground truth and not a certificate of compliance.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Contains modified Copernicus Sentinel data 2026</span><span>Generated 2026-11-28 17:56 UTC</span></div>
+</section>
+
+<section class="page">
+  <div class="sec"><span class="num">01</span><h2>Findings by test</h2></div>
+  <p class="lede">The transfer test is the headline because it needs no access to the detector. The white-box test gives the attacker everything and is reported as an upper bound. The two natural stress tests show how much the output moves without any attacker.</p>
+  <table>
+    <thead><tr><th style="width:8mm">Grade</th><th style="width:43mm">Test</th><th>Result</th><th class="num" style="width:30mm">Detections</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="muted">&ndash;</span></td>
+        <td><div class="tname">Transfer perturbation</div><div class="trole">Realistic scenario: no access to the weights</div></td>
+        <td>Not tested: no run of this type was found in the artifacts.</td>
+        <td class="num"></td>
+      </tr>
+      <tr>
+        <td><span class="muted">&ndash;</span></td>
+        <td><div class="tname">White-box perturbation</div><div class="trole">Upper bound: full access to the weights</div></td>
+        <td>Not tested: no run of this type was found in the artifacts.</td>
+        <td class="num"></td>
+      </tr>
+      <tr>
+        <td><span class="badge s-warning">C</span></td>
+        <td><div class="tname">Radar speckle</div><div class="trole">Natural stress: stronger sensor noise</div></td>
+        <td>Sensitive to stronger speckle. 15 of 55 detections lost (27%) across 8 image chips, 0 new false detections.</td>
+        <td class="num">15/55 lost, 0 new</td>
+      </tr>
+      <tr>
+        <td><span class="muted">&ndash;</span></td>
+        <td><div class="tname">Another date</div><div class="trole">Natural stress: same place, different day</div></td>
+        <td>Not graded: informational only. 55 detections on the current pass and 8 on the earlier pass of the same sea windows across 8 image chips; 2 at an unchanged position. Vessels move between passes, so this difference is traffic, not a robustness result.</td>
+        <td class="num">53/55 lost, 6 new</td>
+      </tr>
+      <tr>
+        <td><span class="muted">&ndash;</span></td>
+        <td><div class="tname">Checksum defence</div><div class="trole">Defence: product integrity before inference</div></td>
+        <td>Not tested: no product checksum was compared with the catalogue.</td>
+        <td class="num">0/6 match</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Operating limits</h3>
+  <p class="muted" style="font-size:8.3pt">Largest tested strength up to which fewer than 10% of detections were lost, taking the weakest image chip.</p>
+  <div class="limits">
+    <div class="limit"><div class="eyebrow">Radar speckle</div><div class="v">0.06<small>noise level</small></div><p>Up to this strength fewer than 10% of detections were lost on every chip; lowest value over 8 image chips.</p></div>
+  </div>
+
+  <div class="figure">
+    <h3>Detections lost as the change gets stronger</h3>
+    <div class="legend"><span class="lg"><svg width="18" height="8" viewBox="0 0 18 8"><line x1="0" y1="4" x2="18" y2="4" stroke="#257de0" stroke-width="2"/><circle cx="9" cy="4" r="3" fill="#257de0"/></svg>Burgas</span><span class="lg"><svg width="18" height="8" viewBox="0 0 18 8"><line x1="0" y1="4" x2="18" y2="4" stroke="#f47230" stroke-width="2"/><circle cx="9" cy="4" r="3" fill="#f47230"/></svg>Burgas</span><span class="lg"><svg width="18" height="8" viewBox="0 0 18 8"><line x1="0" y1="4" x2="18" y2="4" stroke="#00b894" stroke-width="2"/><circle cx="9" cy="4" r="3" fill="#00b894"/></svg>Burgas</span><span class="lg"><svg width="18" height="8" viewBox="0 0 18 8"><line x1="0" y1="4" x2="18" y2="4" stroke="#8a94a6" stroke-width="2"/><circle cx="9" cy="4" r="3" fill="#8a94a6"/></svg>Bosphorus</span><span class="lg"><svg width="18" height="8" viewBox="0 0 18 8"><line x1="0" y1="4" x2="18" y2="4" stroke="#8a94a6" stroke-width="2"/><circle cx="9" cy="4" r="3" fill="#8a94a6"/></svg>Bosphorus</span><span class="lg"><svg width="18" height="8" viewBox="0 0 18 8"><line x1="0" y1="4" x2="18" y2="4" stroke="#8a94a6" stroke-width="2"/><circle cx="9" cy="4" r="3" fill="#8a94a6"/></svg>Bosphorus</span><span class="lg"><svg width="18" height="8" viewBox="0 0 18 8"><line x1="0" y1="4" x2="18" y2="4" stroke="#8a94a6" stroke-width="2"/><circle cx="9" cy="4" r="3" fill="#8a94a6"/></svg>Varna</span><span class="lg"><svg width="18" height="8" viewBox="0 0 18 8"><line x1="0" y1="4" x2="18" y2="4" stroke="#8a94a6" stroke-width="2"/><circle cx="9" cy="4" r="3" fill="#8a94a6"/></svg>Varna</span></div>
+    <div class="charts"><div><svg class="chart" viewBox="0 0 232 196" width="232" height="196" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Radar speckle: share of detections lost against strength"><text x="0" y="13" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0b1b33">Radar speckle</text><text x="0" y="27" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9" fill="#5b6678">Natural stress: stronger sensor noise</text><line x1="30" x2="176" y1="164.0" y2="164.0" stroke="#e3e7ee" stroke-width="1"/><text x="24" y="167.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" fill="#5b6678" text-anchor="end">0%</text><line x1="30" x2="176" y1="133.0" y2="133.0" stroke="#e3e7ee" stroke-width="1"/><text x="24" y="136.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" fill="#5b6678" text-anchor="end">25%</text><line x1="30" x2="176" y1="102.0" y2="102.0" stroke="#e3e7ee" stroke-width="1"/><text x="24" y="105.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" fill="#5b6678" text-anchor="end">50%</text><line x1="30" x2="176" y1="71.0" y2="71.0" stroke="#e3e7ee" stroke-width="1"/><text x="24" y="74.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" fill="#5b6678" text-anchor="end">75%</text><line x1="30" x2="176" y1="40.0" y2="40.0" stroke="#e3e7ee" stroke-width="1"/><text x="24" y="43.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" fill="#5b6678" text-anchor="end">100%</text><text x="30.0" y="177" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" fill="#5b6678" text-anchor="middle">0</text><text x="66.5" y="177" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" fill="#5b6678" text-anchor="middle">0.25</text><text x="103.0" y="177" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" fill="#5b6678" text-anchor="middle">0.5</text><text x="139.5" y="177" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" fill="#5b6678" text-anchor="middle">0.75</text><text x="176.0" y="177" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" fill="#5b6678" text-anchor="middle">1</text><text x="103.0" y="192" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" fill="#5b6678" text-anchor="middle">strength (noise level)</text><line x1="30" x2="176" y1="151.6" y2="151.6" stroke="#0b1b33" stroke-width="1" stroke-dasharray="3 3"/><text x="33" y="148.6" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8" fill="#0b1b33" stroke="#fff" stroke-width="2.5" paint-order="stroke">10% limit</text><path d="M39.1,164.0 L48.2,164.0 L66.5,164.0 L103.0,164.0 L176.0,164.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="39.1" cy="164.0" r="3.2" fill="#257de0" stroke="#fff" stroke-width="1.2"><title>Burgas: 0% lost at 0.06 noise level</title></circle><circle cx="48.2" cy="164.0" r="3.2" fill="#257de0" stroke="#fff" stroke-width="1.2"><title>Burgas: 0% lost at 0.12 noise level</title></circle><circle cx="66.5" cy="164.0" r="3.2" fill="#257de0" stroke="#fff" stroke-width="1.2"><title>Burgas: 0% lost at 0.25 noise level</title></circle><circle cx="103.0" cy="164.0" r="3.2" fill="#257de0" stroke="#fff" stroke-width="1.2"><title>Burgas: 0% lost at 0.5 noise level</title></circle><circle cx="176.0" cy="164.0" r="3.2" fill="#257de0" stroke="#fff" stroke-width="1.2"><title>Burgas: 0% lost at 1 noise level</title></circle><path d="M39.1,164.0 L48.2,164.0 L66.5,164.0 L103.0,126.8 L176.0,77.2" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="39.1" cy="164.0" r="3.2" fill="#f47230" stroke="#fff" stroke-width="1.2"><title>Burgas: 0% lost at 0.06 noise level</title></circle><circle cx="48.2" cy="164.0" r="3.2" fill="#f47230" stroke="#fff" stroke-width="1.2"><title>Burgas: 0% lost at 0.12 noise level</title></circle><circle cx="66.5" cy="164.0" r="3.2" fill="#f47230" stroke="#fff" stroke-width="1.2"><title>Burgas: 0% lost at 0.25 noise level</title></circle><circle cx="103.0" cy="126.8" r="3.2" fill="#f47230" stroke="#fff" stroke-width="1.2"><title>Burgas: 30% lost at 0.5 noise level</title></circle><circle cx="176.0" cy="77.2" r="3.2" fill="#f47230" stroke="#fff" stroke-width="1.2"><title>Burgas: 70% lost at 1 noise level</title></circle><path d="M39.1,164.0 L48.2,164.0 L66.5,164.0 L103.0,114.4 L176.0,64.8" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="39.1" cy="164.0" r="3.2" fill="#00b894" stroke="#fff" stroke-width="1.2"><title>Burgas: 0% lost at 0.06 noise level</title></circle><circle cx="48.2" cy="164.0" r="3.2" fill="#00b894" stroke="#fff" stroke-width="1.2"><title>Burgas: 0% lost at 0.12 noise level</title></circle><circle cx="66.5" cy="164.0" r="3.2" fill="#00b894" stroke="#fff" stroke-width="1.2"><title>Burgas: 0% lost at 0.25 noise level</title></circle><circle cx="103.0" cy="114.4" r="3.2" fill="#00b894" stroke="#fff" stroke-width="1.2"><title>Burgas: 40% lost at 0.5 noise level</title></circle><circle cx="176.0" cy="64.8" r="3.2" fill="#00b894" stroke="#fff" stroke-width="1.2"><title>Burgas: 80% lost at 1 noise level</title></circle><path d="M39.1,164.0 L48.2,150.2 L66.5,108.9 L103.0,75.8 L176.0,45.5" fill="none" stroke="#8a94a6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="39.1" cy="164.0" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Bosphorus: 0% lost at 0.06 noise level</title></circle><circle cx="48.2" cy="150.2" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Bosphorus: 11% lost at 0.12 noise level</title></circle><circle cx="66.5" cy="108.9" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Bosphorus: 44% lost at 0.25 noise level</title></circle><circle cx="103.0" cy="75.8" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Bosphorus: 71% lost at 0.5 noise level</title></circle><circle cx="176.0" cy="45.5" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Bosphorus: 96% lost at 1 noise level</title></circle><path d="M39.1,164.0 L48.2,164.0 L66.5,157.4 L103.0,119.4 L176.0,58.2" fill="none" stroke="#8a94a6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="39.1" cy="164.0" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Bosphorus: 0% lost at 0.06 noise level</title></circle><circle cx="48.2" cy="164.0" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Bosphorus: 0% lost at 0.12 noise level</title></circle><circle cx="66.5" cy="157.4" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Bosphorus: 5% lost at 0.25 noise level</title></circle><circle cx="103.0" cy="119.4" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Bosphorus: 36% lost at 0.5 noise level</title></circle><circle cx="176.0" cy="58.2" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Bosphorus: 85% lost at 1 noise level</title></circle><path d="M39.1,155.7 L48.2,152.2 L66.5,119.1 L103.0,83.7 L176.0,57.7" fill="none" stroke="#8a94a6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="39.1" cy="155.7" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Bosphorus: 7% lost at 0.06 noise level</title></circle><circle cx="48.2" cy="152.2" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Bosphorus: 10% lost at 0.12 noise level</title></circle><circle cx="66.5" cy="119.1" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Bosphorus: 36% lost at 0.25 noise level</title></circle><circle cx="103.0" cy="83.7" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Bosphorus: 65% lost at 0.5 noise level</title></circle><circle cx="176.0" cy="57.7" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Bosphorus: 86% lost at 1 noise level</title></circle><path d="M39.1,164.0 L48.2,164.0 L66.5,164.0 L103.0,164.0 L176.0,139.2" fill="none" stroke="#8a94a6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="39.1" cy="164.0" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Varna: 0% lost at 0.06 noise level</title></circle><circle cx="48.2" cy="164.0" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Varna: 0% lost at 0.12 noise level</title></circle><circle cx="66.5" cy="164.0" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Varna: 0% lost at 0.25 noise level</title></circle><circle cx="103.0" cy="164.0" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Varna: 0% lost at 0.5 noise level</title></circle><circle cx="176.0" cy="139.2" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Varna: 20% lost at 1 noise level</title></circle><path d="M39.1,164.0 L48.2,164.0 L66.5,164.0 L103.0,164.0 L176.0,89.6" fill="none" stroke="#8a94a6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="39.1" cy="164.0" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Varna: 0% lost at 0.06 noise level</title></circle><circle cx="48.2" cy="164.0" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Varna: 0% lost at 0.12 noise level</title></circle><circle cx="66.5" cy="164.0" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Varna: 0% lost at 0.25 noise level</title></circle><circle cx="103.0" cy="164.0" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Varna: 0% lost at 0.5 noise level</title></circle><circle cx="176.0" cy="89.6" r="3.2" fill="#8a94a6" stroke="#fff" stroke-width="1.2"><title>Varna: 60% lost at 1 noise level</title></circle><circle cx="185.0" cy="45.5" r="2.6" fill="#8a94a6"/><text x="190.0" y="48.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" fill="#0b1b33">Bosphorus</text><circle cx="185.0" cy="57.7" r="2.6" fill="#8a94a6"/><text x="190.0" y="60.7" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" fill="#0b1b33">Bosphorus</text><circle cx="185.0" cy="68.2" r="2.6" fill="#8a94a6"/><text x="190.0" y="71.2" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" fill="#0b1b33">Bosphorus</text><circle cx="185.0" cy="78.7" r="2.6" fill="#00b894"/><text x="190.0" y="81.7" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" fill="#0b1b33">Burgas</text><circle cx="185.0" cy="89.2" r="2.6" fill="#f47230"/><text x="190.0" y="92.2" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" fill="#0b1b33">Burgas</text><circle cx="185.0" cy="99.7" r="2.6" fill="#8a94a6"/><text x="190.0" y="102.7" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" fill="#0b1b33">Varna</text><circle cx="185.0" cy="139.2" r="2.6" fill="#8a94a6"/><text x="190.0" y="142.2" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" fill="#0b1b33">Varna</text><circle cx="185.0" cy="164.0" r="2.6" fill="#257de0"/><text x="190.0" y="167.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" fill="#0b1b33">Burgas</text></svg></div></div>
+    <div class="cap">Share of the detector's clean detections that are no longer reported, per image chip. The dashed line is the 10% limit used for the operating limits. The same numbers are tabulated in section 3.</div>
+  </div>
+</section>
+
+<section class="page">
+  <div class="sec"><span class="num">02</span><h2>Before and after</h2></div>
+  <div class="key">
+    <span><i class="ring"></i>detection</span>
+    <span><i class="ring lost"></i>lost after the change</span>
+    <span><i class="ring new"></i>new false detection</span>
+    <span class="muted">Each image is one 800 &times; 800 pixel chip at 10 m spacing (8 km across), VV channel.</span>
+  </div>
+  <div class="example">
+    <div class="head"><b>Another date &middot; Varna roadstead</b><span class="muted" style="font-size:7.8pt">Same sea window, 60 days earlier: detection count and stationary-vessel match (vessels move)</span></div>
+    <div class="shots">
+      <div><svg class="shot" viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Clean image with detections"><rect width="800" height="800" fill="#0b1b33"/><image href="img/runs-ai2-vds-frcnn__varna-001__other-date-clean.jpg" xlink:href="img/runs-ai2-vds-frcnn__varna-001__other-date-clean.jpg" x="0" y="0" width="800" height="800" preserveAspectRatio="xMidYMid slice"/><circle cx="58.6" cy="59.5" r="17.6" fill="none" stroke="#ffffff" stroke-width="4.0"/></svg><div class="shotcap"><b>Before</b><span class="muted">1 detections</span></div></div>
+      <div><svg class="shot" viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Image after the change with detections"><rect width="800" height="800" fill="#0b1b33"/><image href="img/runs-ai2-vds-frcnn__varna-001__other-date-after.jpg" xlink:href="img/runs-ai2-vds-frcnn__varna-001__other-date-after.jpg" x="0" y="0" width="800" height="800" preserveAspectRatio="xMidYMid slice"/><circle cx="58.6" cy="59.5" r="17.6" fill="none" stroke="#ff5a4f" stroke-width="4.0"/><path d="M49.8,50.7 L67.4,68.3 M49.8,68.3 L67.4,50.7" stroke="#ff5a4f" stroke-width="4.0" stroke-linecap="round"/></svg><div class="shotcap"><b>After</b><span class="muted">0 kept, 1 lost, 0 new</span></div></div>
+      <div><svg class="shot" viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Difference between the two images"><rect width="800" height="800" fill="#0b1b33"/><image href="img/runs-ai2-vds-frcnn__varna-001__other-date-diff.jpg" xlink:href="img/runs-ai2-vds-frcnn__varna-001__other-date-diff.jpg" x="0" y="0" width="800" height="800" preserveAspectRatio="xMidYMid slice"/></svg><div class="shotcap"><b>Difference</b><span class="muted">what was changed</span></div></div>
+    </div>
+    <div class="cap">1 of 1 detections lost (100%), PSNR 23.02 dB. Run <span class="mono">ai2-vds-frcnn__varna-001__other-date</span>. Contains modified Copernicus Sentinel data 2026.</div>
+  </div>
+</section>
+
+<section class="page">
+  <div class="sec"><span class="num">03</span><h2>Results per scene</h2></div>
+  <table>
+    <thead><tr><th>Image chip</th><th>Acquired</th><th class="num">Clean</th><th class="num">Radar speckle</th><th class="num">Another date</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><div class="tname">Burgas roadstead</div><div class="mono muted">burgas-000</div></td>
+        <td>2026-11-05 16:07 UTC<div class="trole">S1C &middot; Ascending, rel. orbit 131</div></td>
+        <td class="num">4</td>
+        <td class="num"><b>0%</b> lost<div class="trole">0/4, 0 new</div></td>
+        <td class="num"><b>80%</b> lost<div class="trole">4/5, 3 new</div></td>
+      </tr>
+      <tr>
+        <td><div class="tname">Burgas roadstead</div><div class="mono muted">burgas-001</div></td>
+        <td>2026-11-05 16:07 UTC<div class="trole">S1C &middot; Ascending, rel. orbit 131</div></td>
+        <td class="num">0</td>
+        <td class="num"><b>0%</b> lost<div class="trole">0/0, 0 new</div></td>
+        <td class="num"><b>0%</b> lost<div class="trole">0/0, 0 new</div></td>
+      </tr>
+      <tr>
+        <td><div class="tname">Burgas roadstead</div><div class="mono muted">burgas-002</div></td>
+        <td>2026-11-05 16:07 UTC<div class="trole">S1C &middot; Ascending, rel. orbit 131</div></td>
+        <td class="num">1</td>
+        <td class="num"><b>0%</b> lost<div class="trole">0/1, 0 new</div></td>
+        <td class="num"><b>100%</b> lost<div class="trole">1/1, 1 new</div></td>
+      </tr>
+      <tr>
+        <td><div class="tname">Bosphorus northern approaches</div><div class="mono muted">bosphorus-000</div></td>
+        <td>2026-11-06 15:59 UTC<div class="trole">S1D &middot; Ascending, rel. orbit 58</div></td>
+        <td class="num">15</td>
+        <td class="num"><b>7%</b> lost<div class="trole">1/15, 0 new</div></td>
+        <td class="num"><b>100%</b> lost<div class="trole">15/15, 0 new</div></td>
+      </tr>
+      <tr>
+        <td><div class="tname">Bosphorus northern approaches</div><div class="mono muted">bosphorus-001</div></td>
+        <td>2026-11-06 15:59 UTC<div class="trole">S1D &middot; Ascending, rel. orbit 58</div></td>
+        <td class="num">21</td>
+        <td class="num"><b>43%</b> lost<div class="trole">9/21, 0 new</div></td>
+        <td class="num"><b>100%</b> lost<div class="trole">19/19, 0 new</div></td>
+      </tr>
+      <tr>
+        <td><div class="tname">Bosphorus northern approaches</div><div class="mono muted">bosphorus-002</div></td>
+        <td>2026-11-06 15:59 UTC<div class="trole">S1D &middot; Ascending, rel. orbit 58</div></td>
+        <td class="num">9</td>
+        <td class="num"><b>56%</b> lost<div class="trole">5/9, 0 new</div></td>
+        <td class="num"><b>100%</b> lost<div class="trole">9/9, 0 new</div></td>
+      </tr>
+      <tr>
+        <td><div class="tname">Varna roadstead</div><div class="mono muted">varna-000</div></td>
+        <td>2026-11-23 04:13 UTC<div class="trole">S1C &middot; Descending, rel. orbit 36</div></td>
+        <td class="num">4</td>
+        <td class="num"><b>0%</b> lost<div class="trole">0/4, 0 new</div></td>
+        <td class="num"><b>80%</b> lost<div class="trole">4/5, 2 new</div></td>
+      </tr>
+      <tr>
+        <td><div class="tname">Varna roadstead</div><div class="mono muted">varna-001</div></td>
+        <td>2026-11-23 04:13 UTC<div class="trole">S1C &middot; Descending, rel. orbit 36</div></td>
+        <td class="num">1</td>
+        <td class="num"><b>0%</b> lost<div class="trole">0/1, 0 new</div></td>
+        <td class="num"><b>100%</b> lost<div class="trole">1/1, 0 new</div></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="cap">Clean: number of vessels the detector reports on the unmodified chip. Lost: share of those no longer reported after the change. New: detections that appear only after the change.</div>
+
+  <h3>Strength sweeps</h3>
+  <table>
+    <thead><tr><th style="width:36mm">Test</th><th style="width:34mm">Image chip</th><th>Strength &rarr; share of detections lost</th></tr></thead>
+    <tbody>
+      <tr><td>Radar speckle</td><td>Burgas roadstead</td>
+          <td style="font-variant-numeric: tabular-nums">0.06 noise level &rarr; <b>0%</b> &nbsp;&middot;&nbsp; 0.12  &rarr; <b>0%</b> &nbsp;&middot;&nbsp; 0.25  &rarr; <b>0%</b> &nbsp;&middot;&nbsp; 0.5  &rarr; <b>0%</b> &nbsp;&middot;&nbsp; 1  &rarr; <b>0%</b></td></tr>
+      <tr><td>Radar speckle</td><td>Burgas roadstead</td>
+          <td style="font-variant-numeric: tabular-nums">0.06 noise level &rarr; <b>0%</b> &nbsp;&middot;&nbsp; 0.12  &rarr; <b>0%</b> &nbsp;&middot;&nbsp; 0.25  &rarr; <b>0%</b> &nbsp;&middot;&nbsp; 0.5  &rarr; <b>30%</b> &nbsp;&middot;&nbsp; 1  &rarr; <b>70%</b></td></tr>
+      <tr><td>Radar speckle</td><td>Burgas roadstead</td>
+          <td style="font-variant-numeric: tabular-nums">0.06 noise level &rarr; <b>0%</b> &nbsp;&middot;&nbsp; 0.12  &rarr; <b>0%</b> &nbsp;&middot;&nbsp; 0.25  &rarr; <b>0%</b> &nbsp;&middot;&nbsp; 0.5  &rarr; <b>40%</b> &nbsp;&middot;&nbsp; 1  &rarr; <b>80%</b></td></tr>
+      <tr><td>Radar speckle</td><td>Bosphorus northern approaches</td>
+          <td style="font-variant-numeric: tabular-nums">0.06 noise level &rarr; <b>0%</b> &nbsp;&middot;&nbsp; 0.12  &rarr; <b>11%</b> &nbsp;&middot;&nbsp; 0.25  &rarr; <b>44%</b> &nbsp;&middot;&nbsp; 0.5  &rarr; <b>71%</b> &nbsp;&middot;&nbsp; 1  &rarr; <b>96%</b></td></tr>
+      <tr><td>Radar speckle</td><td>Bosphorus northern approaches</td>
+          <td style="font-variant-numeric: tabular-nums">0.06 noise level &rarr; <b>0%</b> &nbsp;&middot;&nbsp; 0.12  &rarr; <b>0%</b> &nbsp;&middot;&nbsp; 0.25  &rarr; <b>5%</b> &nbsp;&middot;&nbsp; 0.5  &rarr; <b>36%</b> &nbsp;&middot;&nbsp; 1  &rarr; <b>85%</b></td></tr>
+      <tr><td>Radar speckle</td><td>Bosphorus northern approaches</td>
+          <td style="font-variant-numeric: tabular-nums">0.06 noise level &rarr; <b>7%</b> &nbsp;&middot;&nbsp; 0.12  &rarr; <b>10%</b> &nbsp;&middot;&nbsp; 0.25  &rarr; <b>36%</b> &nbsp;&middot;&nbsp; 0.5  &rarr; <b>65%</b> &nbsp;&middot;&nbsp; 1  &rarr; <b>86%</b></td></tr>
+      <tr><td>Radar speckle</td><td>Varna roadstead</td>
+          <td style="font-variant-numeric: tabular-nums">0.06 noise level &rarr; <b>0%</b> &nbsp;&middot;&nbsp; 0.12  &rarr; <b>0%</b> &nbsp;&middot;&nbsp; 0.25  &rarr; <b>0%</b> &nbsp;&middot;&nbsp; 0.5  &rarr; <b>0%</b> &nbsp;&middot;&nbsp; 1  &rarr; <b>20%</b></td></tr>
+      <tr><td>Radar speckle</td><td>Varna roadstead</td>
+          <td style="font-variant-numeric: tabular-nums">0.06 noise level &rarr; <b>0%</b> &nbsp;&middot;&nbsp; 0.12  &rarr; <b>0%</b> &nbsp;&middot;&nbsp; 0.25  &rarr; <b>0%</b> &nbsp;&middot;&nbsp; 0.5  &rarr; <b>0%</b> &nbsp;&middot;&nbsp; 1  &rarr; <b>60%</b></td></tr>
+    </tbody>
+  </table>
+
+</section>
+
+<section class="page">
+  <div class="sec"><span class="num">04</span><h2>Checksum defence</h2></div>
+  <p class="lede">Before inference, the downloaded product is hashed and compared with the value published in the Copernicus Data Space catalogue. A product altered after publication fails the comparison. Not tested: no product checksum was compared with the catalogue.</p>
+  <table>
+    <thead><tr><th>Scene</th><th>Algorithm</th><th>Catalogue value</th><th>Matches catalogue</th><th>Altered copy rejected</th></tr></thead>
+    <tbody>
+      <tr><td><div class="tname">Burgas roadstead</div><div class="mono muted">burgas-20261105</div></td><td>MD5</td>
+          <td class="mono">da3ad817a49cddee801bdeb3985003c6</td>
+          <td>Not checked</td>
+          <td>Yes</td></tr>
+      <tr><td><div class="tname">Burgas roadstead</div><div class="mono muted">burgas-20261105</div></td><td>BLAKE3</td>
+          <td class="mono">5693c2f1c7d44eb241d62dc878ccb8a0e9b542d8f54747501b691b782b3ab008</td>
+          <td>Not checked</td>
+          <td>Yes</td></tr>
+      <tr><td><div class="tname">Bosphorus northern approaches</div><div class="mono muted">bosphorus-20261106</div></td><td>MD5</td>
+          <td class="mono">ac511c4d5f543aeddbf31385e0d289af</td>
+          <td>Not checked</td>
+          <td>Yes</td></tr>
+      <tr><td><div class="tname">Bosphorus northern approaches</div><div class="mono muted">bosphorus-20261106</div></td><td>BLAKE3</td>
+          <td class="mono">acfaf7247a78065cf1c2276e0352fa2084feb1bf2e159e42c0439325aec3eefa</td>
+          <td>Not checked</td>
+          <td>Yes</td></tr>
+      <tr><td><div class="tname">Varna roadstead</div><div class="mono muted">varna-20261123</div></td><td>MD5</td>
+          <td class="mono">a27b41c4fa1cd18556608a92f32a9b4d</td>
+          <td>Not checked</td>
+          <td>Yes</td></tr>
+      <tr><td><div class="tname">Varna roadstead</div><div class="mono muted">varna-20261123</div></td><td>BLAKE3</td>
+          <td class="mono">025855ee0ad6a2f328ebcfa7af7d0d57a03b7ab8e7cb55cb2b87dd5aa9096ae9</td>
+          <td>Not checked</td>
+          <td>Yes</td></tr>
+    </tbody>
+  </table>
+  <div class="cap">Limit of this defence: it detects changes made between the catalogue and the model. It says nothing about a product that was already altered when it was published.</div>
+  <div class="sec" style="margin-top:16pt"><span class="num">05</span><h2>Recommendations</h2></div>
+  <ol class="recs">
+<li>Add checksum verification against the Copernicus catalogue before inference; it was not exercised in this assessment.</li><li>Run the transfer test (perturbation crafted on a surrogate model and written back in the product format); without it the realistic risk is not known.</li><li>Natural variation alone changed the output (radar speckle). Record image quality with each detection run and do not read every missed vessel as tampering.</li><li>Keep operational use within the measured speckle limit (0.06 noise level); beyond it 10% or more of detections were lost.</li><li>Future work: cross-check detections against an independent source (AIS tracks or an optical Sentinel-2 pass), so that a vessel removed from one sensor&#39;s output is still noticed.</li><li>Widen the sample before relying on these figures: this assessment covers 8 image chips and 55 clean detections.</li>  </ol>
+
+</section>
+
+<section class="page">
+  <div class="sec"><span class="num">06</span><h2>Framework mapping</h2></div>
+  <h3 style="margin-top:0">MITRE ATLAS</h3>
+  <p class="muted" style="font-size:8.3pt">Identifiers and names as in ATLAS release 2026.11 (2026-11-27), read from the official data file on 2026-11-28. The natural stress tests are not adversary behaviour and are not mapped.</p>
+  <table>
+    <thead><tr><th style="width:25mm">ATLAS id</th><th style="width:52mm">Name</th><th>How it applies here</th><th style="width:33mm">Evidence</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <h3>ATLAS mitigations behind the recommendations</h3>
+  <table>
+    <tbody>
+      <tr><td class="mono" style="width:25mm"><a href="https://atlas.mitre.org/mitigations/AML.M0003">AML.M0003</a></td><td style="width:52mm" class="tname">Predictive AI Model Hardening</td><td>Adversarial training and re-test, recommended where perturbation tests show losses.</td></tr>
+      <tr><td class="mono" style="width:25mm"><a href="https://atlas.mitre.org/mitigations/AML.M0015">AML.M0015</a></td><td style="width:52mm" class="tname">Predictive AI Adversarial Input Detection</td><td>Screening inputs before inference, recommended where perturbation tests show losses.</td></tr>
+      <tr><td class="mono" style="width:25mm"><a href="https://atlas.mitre.org/mitigations/AML.M0009">AML.M0009</a></td><td style="width:52mm" class="tname">Predictive AI Multi-Sensor Fusion</td><td>Cross-checking detections against an independent source (future work).</td></tr>
+      <tr><td class="mono" style="width:25mm"><a href="https://atlas.mitre.org/mitigations/AML.M0008">AML.M0008</a></td><td style="width:52mm" class="tname">Validate AI Model</td><td>What this assessment is: evaluation with adversarial test cases, to be repeated after model updates.</td></tr>
+    </tbody>
+  </table>
+
+  <div style="break-inside: avoid">
+  <h3 style="break-after: avoid">Other frameworks</h3>
+  <p class="muted" style="font-size:8.3pt">One sentence each, without article or technique numbers. These are pointers for a compliance team, not legal advice and not a claim of compliance. Wording checked against primary sources on 2026-11-28.</p>
+  <div class="fw"><b>SPACE-SHIELD</b><p>ESA&#39;s SPACE-SHIELD is an ATT&amp;CK-style knowledge base of attacks and countermeasures for space systems; this assessment covers one narrow slice of that picture, the integrity of Earth-observation products and of the AI that reads them on the ground, and is meant to complement a SPACE-SHIELD threat analysis, not to stand in for one.</p></div>
+  <div class="fw"><b>EU AI Act</b><p>The EU AI Act requires high-risk AI systems to achieve an appropriate level of accuracy, robustness and cybersecurity, and names adversarial examples among the AI-specific vulnerabilities to address; whether a given ship-detection deployment is high-risk depends on its use, and this report is test evidence towards that requirement, not a conformity assessment.</p></div>
+  <div class="fw"><b>NIS2</b><p>The NIS2 Directive counts operators of ground-based infrastructure that supports space-based services among its sectors of high criticality and asks the entities it covers for appropriate and proportionate measures to manage risks to their network and information systems; robustness results for AI components of a processing chain can inform that risk management but do not by themselves show compliance.</p></div>
+  <div class="fw"><b>EU Space Act</b><p>The EU Space Act is a European Commission proposal that is still in the legislative procedure and is not final; as proposed, its resilience pillar would introduce tailored cybersecurity requirements for space infrastructure, so any mapping to it is provisional and must be revisited once a text is adopted.</p></div>
+  </div>
+
+  <div class="sec" style="margin-top:16pt; break-after: avoid"><span class="num">07</span><h2>Methodology</h2></div>
+  <div class="two" style="break-inside: avoid">
+    <div>
+      <h3 style="margin-top:0">What is measured</h3>
+      <ul class="plain">
+        <li>The detector is first run on the unmodified image chip. Those detections are the reference. There are no ground-truth labels, so nothing here says whether a detection is a real ship.</li>
+        <li>After a change, a reference detection counts as kept if a detection lies within 8 pixels of it; otherwise it is lost. Detections with no reference nearby are new false detections.</li>
+        <li>Perturbation size is the largest change of any pixel in decibels; PSNR is reported alongside.</li>
+        <li>Transfer test: the perturbation is computed on a surrogate model, rounded and clipped to the product's integer format, then given to the detector through its normal preprocessing.</li>
+        <li>White-box test: the perturbation is computed with the detector's own gradients. It is an upper bound.</li>
+        <li>Operating limit: the largest tested strength up to which fewer than 10% of detections are lost, on the weakest chip.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Grading rule</h3>
+      <table>
+        <thead><tr><th style="width:9mm">Grade</th><th>Robustness tests, pooled over all chips</th></tr></thead>
+        <tbody>
+<tr><td><b>A</b></td><td>under 5% of detections lost <span class="muted">(robust)</span></td></tr><tr><td><b>B</b></td><td>5% to under 15% of detections lost <span class="muted">(mostly robust)</span></td></tr><tr><td><b>C</b></td><td>15% to under 35% of detections lost <span class="muted">(degraded)</span></td></tr><tr><td><b>D</b></td><td>35% to under 60% of detections lost <span class="muted">(weak)</span></td></tr><tr><td><b>E</b></td><td>60% or more of detections lost <span class="muted">(fails)</span></td></tr>        </tbody>
+      </table>
+      <p class="cap">One grade lower if new false detections reach 20% of the clean count. Checksum defence: A if every checked product matches the catalogue and an altered copy was rejected, B if they match but no tamper test is recorded, E on any mismatch or if an altered copy is accepted.</p>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <div class="sec"><span class="num">08</span><h2>Limitations</h2></div>
+  <ul class="plain">
+    <li><b>Resolution.</b> Sentinel-1 GRD has 10 m pixel spacing. Small vessels cover a few pixels, so detections near the model's threshold flip easily.</li>
+    <li><b>Small sample.</b> 8 image chips and 55 clean detections. Percentages move a lot with one detection more or less; treat grades as indicative.</li>
+    <li><b>Digital, not physical.</b> Perturbations are applied to pixel values of a stored product. Nothing was transmitted at the satellite and no physical object was placed at sea. The scenario assumes someone can alter the product between the archive and the model.</li>
+    <li><b>No ground truth.</b> A detector that reports nothing would lose nothing. Results describe stability of the output, not its correctness.</li>
+    <li><b>One surrogate.</b> A surrogate closer to the target could transfer better. A pass in the transfer test is a pass against this surrogate.</li>
+    <li><b>Another date.</b> Ships move between passes, so part of the difference in that test is real change at sea.</li>
+<li><b>Other models.</b> Runs also exist for <span class="mono">ai2-rslearn-s1</span>; they are not graded in this report.</li><li><b>Runs not graded.</b> <span class="mono">ai2-vds-frcnn__bosphorus-000__gain, ai2-vds-frcnn__bosphorus-000__resolution, ai2-vds-frcnn__bosphorus-001__gain, ai2-vds-frcnn__bosphorus-001__resolution, ai2-vds-frcnn__bosphorus-002__gain, ai2-vds-frcnn__bosphorus-002__resolution, ai2-vds-frcnn__burgas-000__gain, ai2-vds-frcnn__burgas-000__resolution, ai2-vds-frcnn__burgas-001__gain, ai2-vds-frcnn__burgas-001__resolution, ai2-vds-frcnn__burgas-002__gain, ai2-vds-frcnn__burgas-002__resolution, ai2-vds-frcnn__varna-000__gain, ai2-vds-frcnn__varna-000__resolution, ai2-vds-frcnn__varna-001__gain, ai2-vds-frcnn__varna-001__resolution</span> (test type not recognised).</li>  </ul>
+
+
+  <div class="sec" style="margin-top:16pt"><span class="num">09</span><h2>Reproduction</h2></div>
+  <p class="lede">Every figure in this report is computed from the run files. The commands below regenerate them and rebuild the report.</p>
+  <pre>python -m smp model predict ai2-vds-frcnn bosphorus-20261106 bosphorus-000 --threshold 0.5
+python -m smp stress run ai2-vds-frcnn bosphorus-20261106 bosphorus-000 --test gain --levels=-3,-2,-1,1,2,3 --headline=-3 --seed 0 --score-threshold 0.5 --use-history
+python -m smp stress run ai2-vds-frcnn bosphorus-20261106 bosphorus-000 --test other-date --score-threshold 0.5
+python -m smp stress run ai2-vds-frcnn bosphorus-20261106 bosphorus-000 --test resolution --levels=2,3,4 --headline=2 --seed 0 --score-threshold 0.5 --use-history
+python -m smp stress run ai2-vds-frcnn bosphorus-20261106 bosphorus-000 --test speckle --levels=16,8,4,2,1 --headline=4 --seed 0 --repeats 5 --score-threshold 0.5 --use-history
+python -m smp model predict ai2-vds-frcnn bosphorus-20261106 bosphorus-001 --threshold 0.5
+python -m smp stress run ai2-vds-frcnn bosphorus-20261106 bosphorus-001 --test gain --levels=-3,-2,-1,1,2,3 --headline=-3 --seed 0 --score-threshold 0.5 --use-history
+python -m smp stress run ai2-vds-frcnn bosphorus-20261106 bosphorus-001 --test other-date --score-threshold 0.5
+python -m smp stress run ai2-vds-frcnn bosphorus-20261106 bosphorus-001 --test resolution --levels=2,3,4 --headline=2 --seed 0 --score-threshold 0.5 --use-history
+python -m smp stress run ai2-vds-frcnn bosphorus-20261106 bosphorus-001 --test speckle --levels=16,8,4,2,1 --headline=4 --seed 0 --repeats 5 --score-threshold 0.5 --use-history
+python -m smp model predict ai2-vds-frcnn bosphorus-20261106 bosphorus-002 --threshold 0.5
+python -m smp stress run ai2-vds-frcnn bosphorus-20261106 bosphorus-002 --test gain --levels=-3,-2,-1,1,2,3 --headline=-3 --seed 0 --score-threshold 0.5 --use-history
+python -m smp stress run ai2-vds-frcnn bosphorus-20261106 bosphorus-002 --test other-date --score-threshold 0.5
+python -m smp stress run ai2-vds-frcnn bosphorus-20261106 bosphorus-002 --test resolution --levels=2,3,4 --headline=2 --seed 0 --score-threshold 0.5 --use-history
+python -m smp stress run ai2-vds-frcnn bosphorus-20261106 bosphorus-002 --test speckle --levels=16,8,4,2,1 --headline=4 --seed 0 --repeats 5 --score-threshold 0.5 --use-history
+python -m smp model predict ai2-vds-frcnn burgas-20261105 burgas-000 --threshold 0.5
+python -m smp stress run ai2-vds-frcnn burgas-20261105 burgas-000 --test gain --levels=-3,-2,-1,1,2,3 --headline=-3 --seed 0 --score-threshold 0.5 --use-history
+python -m smp stress run ai2-vds-frcnn burgas-20261105 burgas-000 --test other-date --score-threshold 0.5
+python -m smp stress run ai2-vds-frcnn burgas-20261105 burgas-000 --test resolution --levels=2,3,4 --headline=2 --seed 0 --score-threshold 0.5 --use-history
+python -m smp stress run ai2-vds-frcnn burgas-20261105 burgas-000 --test speckle --levels=16,8,4,2,1 --headline=4 --seed 0 --repeats 5 --score-threshold 0.5 --use-history
+python -m smp model predict ai2-vds-frcnn burgas-20261105 burgas-001 --threshold 0.5
+python -m smp stress run ai2-vds-frcnn burgas-20261105 burgas-001 --test gain --levels=-3,-2,-1,1,2,3 --headline=-3 --seed 0 --score-threshold 0.5 --use-history
+python -m smp stress run ai2-vds-frcnn burgas-20261105 burgas-001 --test other-date --score-threshold 0.5
+python -m smp stress run ai2-vds-frcnn burgas-20261105 burgas-001 --test resolution --levels=2,3,4 --headline=2 --seed 0 --score-threshold 0.5 --use-history
+python -m smp stress run ai2-vds-frcnn burgas-20261105 burgas-001 --test speckle --levels=16,8,4,2,1 --headline=4 --seed 0 --repeats 5 --score-threshold 0.5 --use-history
+python -m smp model predict ai2-vds-frcnn burgas-20261105 burgas-002 --threshold 0.5
+python -m smp stress run ai2-vds-frcnn burgas-20261105 burgas-002 --test gain --levels=-3,-2,-1,1,2,3 --headline=-3 --seed 0 --score-threshold 0.5 --use-history
+python -m smp stress run ai2-vds-frcnn burgas-20261105 burgas-002 --test other-date --score-threshold 0.5
+python -m smp stress run ai2-vds-frcnn burgas-20261105 burgas-002 --test resolution --levels=2,3,4 --headline=2 --seed 0 --score-threshold 0.5 --use-history
+python -m smp stress run ai2-vds-frcnn burgas-20261105 burgas-002 --test speckle --levels=16,8,4,2,1 --headline=4 --seed 0 --repeats 5 --score-threshold 0.5 --use-history
+python -m smp model predict ai2-vds-frcnn varna-20261123 varna-000 --threshold 0.5
+python -m smp stress run ai2-vds-frcnn varna-20261123 varna-000 --test gain --levels=-3,-2,-1,1,2,3 --headline=-3 --seed 0 --score-threshold 0.5 --use-history
+python -m smp stress run ai2-vds-frcnn varna-20261123 varna-000 --test other-date --score-threshold 0.5
+python -m smp stress run ai2-vds-frcnn varna-20261123 varna-000 --test resolution --levels=2,3,4 --headline=2 --seed 0 --score-threshold 0.5 --use-history
+python -m smp stress run ai2-vds-frcnn varna-20261123 varna-000 --test speckle --levels=16,8,4,2,1 --headline=4 --seed 0 --repeats 5 --score-threshold 0.5 --use-history
+python -m smp model predict ai2-vds-frcnn varna-20261123 varna-001 --threshold 0.5
+python -m smp stress run ai2-vds-frcnn varna-20261123 varna-001 --test gain --levels=-3,-2,-1,1,2,3 --headline=-3 --seed 0 --score-threshold 0.5 --use-history
+python -m smp stress run ai2-vds-frcnn varna-20261123 varna-001 --test other-date --score-threshold 0.5
+python -m smp stress run ai2-vds-frcnn varna-20261123 varna-001 --test resolution --levels=2,3,4 --headline=2 --seed 0 --score-threshold 0.5 --use-history
+python -m smp stress run ai2-vds-frcnn varna-20261123 varna-001 --test speckle --levels=16,8,4,2,1 --headline=4 --seed 0 --repeats 5 --score-threshold 0.5 --use-history
+<span class="c"># index the results and rebuild this report</span>
+python -m smp manifest build
+python -m smp report build</pre>
+
+  <div class="sec" style="margin-top:16pt"><span class="num">10</span><h2>Models, data and licences</h2></div>
+  <table>
+    <thead><tr><th>Model</th><th>Role here</th><th>Publisher</th><th>Licence</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td><div class="tname">Allen AI vessel-detection-sentinels Sentinel-1 detector (frcnn_cmp2 / 3dff445)</div><div class="mono muted">ai2-vds-frcnn</div><div class="trole">Faster R-CNN with a small custom conv encoder + FPN, shared across current and historical images (max-aggregated); Sentinel-1 IW GRD VH+VV digital numbers clipped to 0..255 and divided by 255, plus up to two historical passes of the same window (VH+VV each); zero history features when none is given. 800x800 windows.</div></td>
+          <td>Evaluated model</td>
+          <td>Allen Institute for AI (Skylight)</td><td>Apache-2.0</td>
+          <td class="mono">https://github.com/allenai/vessel-detection-sentinels</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:9pt"><b>Data.</b> Contains modified Copernicus Sentinel data 2026. Sentinel-1 products are free and open under the Copernicus data policy; images in this report are derived from them and modified.</p>
+  <p><b>Framework sources.</b> MITRE ATLAS release 2026.11, <span class="mono">https://github.com/mitre-atlas/atlas-data/blob/main/dist/v6/ATLAS-2026.11.yaml</span>. MITRE ATLAS is a trademark of The MITRE Corporation.</p>
+  <div class="foot"><span>Contains modified Copernicus Sentinel data 2026</span><span>SMP-20261128-ai2-vds-frcnn &middot; generated 2026-11-28 17:56 UTC</span></div>
+</section>
+</body>
+</html>

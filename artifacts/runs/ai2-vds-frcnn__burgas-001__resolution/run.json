@@ -1,0 +1,74 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-vds-frcnn__burgas-001__resolution",
+  "kind": "stress",
+  "name": "resolution",
+  "title": "Coarser product (2x multilook, resampled back to the original grid)",
+  "model_id": "ai2-vds-frcnn",
+  "surrogate_model_id": null,
+  "threat_model": null,
+  "scene_id": "burgas-20261105",
+  "chip_id": "burgas-001",
+  "params": {
+    "test": "resolution",
+    "score_threshold": 0.5,
+    "quantised": true,
+    "history_context": "chips/burgas-20260906/burgas-001.npy",
+    "levels": [
+      2.0,
+      3.0,
+      4.0
+    ],
+    "headline_level": 2.0,
+    "seed": 0,
+    "sweep_strength_unit": "multilook factor (pixels averaged per axis)",
+    "factor": 2,
+    "method": "block mean of intensity, bilinear upsample",
+    "image_stretch_db": [
+      27.6,
+      43.41
+    ],
+    "diff_white_db": 6.02
+  },
+  "survives_product_format": null,
+  "metrics": {
+    "clean_count": 0,
+    "retained": 0,
+    "vanished": 0,
+    "new_false": 0,
+    "vanish_rate": 0.0,
+    "mean_score_drop": 0.0,
+    "linf_db": 13.98,
+    "psnr_db": 29.04,
+    "match_radius_px": 8.0
+  },
+  "sweep": [
+    {
+      "strength": 2.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 3.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 4.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    }
+  ],
+  "detections_clean": [],
+  "detections_after": [],
+  "images": {
+    "clean": "runs/ai2-vds-frcnn__burgas-001__resolution/clean.webp",
+    "after": "runs/ai2-vds-frcnn__burgas-001__resolution/after.webp",
+    "diff": "runs/ai2-vds-frcnn__burgas-001__resolution/diff.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp stress run ai2-vds-frcnn burgas-20261105 burgas-001 --test resolution --levels=2,3,4 --headline=2 --seed 0 --score-threshold 0.5 --use-history",
+  "duration_s": 0.43,
+  "created_at": "2026-11-28T17:51:57+00:00",
+  "provenance": "real"
+}

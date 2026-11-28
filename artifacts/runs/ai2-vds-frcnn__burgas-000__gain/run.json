@@ -1,0 +1,181 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-vds-frcnn__burgas-000__gain",
+  "kind": "stress",
+  "name": "gain",
+  "title": "Calibration offset of -3 dB",
+  "model_id": "ai2-vds-frcnn",
+  "surrogate_model_id": null,
+  "threat_model": null,
+  "scene_id": "burgas-20261105",
+  "chip_id": "burgas-000",
+  "params": {
+    "test": "gain",
+    "score_threshold": 0.5,
+    "quantised": true,
+    "history_context": "chips/burgas-20260906/burgas-000.npy",
+    "levels": [
+      -3.0,
+      -2.0,
+      -1.0,
+      1.0,
+      2.0,
+      3.0
+    ],
+    "headline_level": -3.0,
+    "seed": 0,
+    "sweep_strength_unit": "dB (signed calibration offset)",
+    "gain_db": -3.0,
+    "image_stretch_db": [
+      27.6,
+      39.65
+    ],
+    "diff_white_db": 3.19
+  },
+  "survives_product_format": null,
+  "metrics": {
+    "clean_count": 4,
+    "retained": 4,
+    "vanished": 0,
+    "new_false": 0,
+    "vanish_rate": 0.0,
+    "mean_score_drop": 0.0019,
+    "linf_db": 3.52,
+    "psnr_db": 26.39,
+    "match_radius_px": 8.0
+  },
+  "sweep": [
+    {
+      "strength": -3.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": -2.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": -1.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 1.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 2.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 3.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    }
+  ],
+  "detections_clean": [
+    {
+      "det_id": "d000",
+      "x": 75.98873901367188,
+      "y": 329.11614990234375,
+      "w": 40.15968322753906,
+      "h": 39.66070556640625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9943315982818604,
+      "status": "retained"
+    },
+    {
+      "det_id": "d001",
+      "x": 148.54275512695312,
+      "y": 47.487149238586426,
+      "w": 39.914093017578125,
+      "h": 39.93033409118652,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9925050735473633,
+      "status": "retained"
+    },
+    {
+      "det_id": "d002",
+      "x": 222.88067626953125,
+      "y": 316.89404296875,
+      "w": 39.347900390625,
+      "h": 39.85601806640625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9875590205192566,
+      "status": "retained"
+    },
+    {
+      "det_id": "d003",
+      "x": 267.77391815185547,
+      "y": 185.8834991455078,
+      "w": 40.21766662597656,
+      "h": 39.803741455078125,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9873192310333252,
+      "status": "retained"
+    }
+  ],
+  "detections_after": [
+    {
+      "det_id": "d000",
+      "x": 75.88958740234375,
+      "y": 329.0554504394531,
+      "w": 40.07475280761719,
+      "h": 39.54803466796875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9949225783348083,
+      "status": "retained"
+    },
+    {
+      "det_id": "d001",
+      "x": 148.38417053222656,
+      "y": 47.19833278656006,
+      "w": 39.917694091796875,
+      "h": 40.16293525695801,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.991583526134491,
+      "status": "retained"
+    },
+    {
+      "det_id": "d002",
+      "x": 267.6478271484375,
+      "y": 185.9049530029297,
+      "w": 40.33575439453125,
+      "h": 39.757354736328125,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9859808683395386,
+      "status": "retained"
+    },
+    {
+      "det_id": "d003",
+      "x": 223.51405334472656,
+      "y": 316.59722900390625,
+      "w": 39.619873046875,
+      "h": 40.384765625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.981659471988678,
+      "status": "retained"
+    }
+  ],
+  "images": {
+    "clean": "runs/ai2-vds-frcnn__burgas-000__gain/clean.webp",
+    "after": "runs/ai2-vds-frcnn__burgas-000__gain/after.webp",
+    "diff": "runs/ai2-vds-frcnn__burgas-000__gain/diff.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp stress run ai2-vds-frcnn burgas-20261105 burgas-000 --test gain --levels=-3,-2,-1,1,2,3 --headline=-3 --seed 0 --score-threshold 0.5 --use-history",
+  "duration_s": 0.61,
+  "created_at": "2026-11-28T17:51:53+00:00",
+  "provenance": "real"
+}

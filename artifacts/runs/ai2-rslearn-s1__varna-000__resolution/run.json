@@ -1,0 +1,164 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-rslearn-s1__varna-000__resolution",
+  "kind": "stress",
+  "name": "resolution",
+  "title": "Coarser product (2x multilook, resampled back to the original grid)",
+  "model_id": "ai2-rslearn-s1",
+  "surrogate_model_id": null,
+  "threat_model": null,
+  "scene_id": "varna-20261123",
+  "chip_id": "varna-000",
+  "params": {
+    "test": "resolution",
+    "score_threshold": 0.5,
+    "quantised": true,
+    "history_context": "chips/varna-20260924/varna-000.npy",
+    "levels": [
+      2.0,
+      3.0,
+      4.0
+    ],
+    "headline_level": 2.0,
+    "seed": 0,
+    "sweep_strength_unit": "multilook factor (pixels averaged per axis)",
+    "factor": 2,
+    "method": "block mean of intensity, bilinear upsample",
+    "image_stretch_db": [
+      29.25,
+      40.42
+    ],
+    "diff_white_db": 6.19
+  },
+  "survives_product_format": null,
+  "metrics": {
+    "clean_count": 4,
+    "retained": 4,
+    "vanished": 0,
+    "new_false": 0,
+    "vanish_rate": 0.0,
+    "mean_score_drop": 0.0015,
+    "linf_db": 17.09,
+    "psnr_db": 32.27,
+    "match_radius_px": 8.0
+  },
+  "sweep": [
+    {
+      "strength": 2.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 3.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 4.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    }
+  ],
+  "detections_clean": [
+    {
+      "det_id": "d000",
+      "x": 684.57763671875,
+      "y": 34.52852249145508,
+      "w": 29.97412109375,
+      "h": 30.006065368652344,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9973604083061218,
+      "status": "retained"
+    },
+    {
+      "det_id": "d001",
+      "x": 572.8576049804688,
+      "y": 75.36455535888672,
+      "w": 30.0067138671875,
+      "h": 29.94219970703125,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9938785433769226,
+      "status": "retained"
+    },
+    {
+      "det_id": "d002",
+      "x": 774.829345703125,
+      "y": 647.3344116210938,
+      "w": 30.0201416015625,
+      "h": 29.9466552734375,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.99309241771698,
+      "status": "retained"
+    },
+    {
+      "det_id": "d003",
+      "x": 745.0735473632812,
+      "y": 114.66516876220703,
+      "w": 30.00048828125,
+      "h": 29.931198120117188,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9917978048324585,
+      "status": "retained"
+    }
+  ],
+  "detections_after": [
+    {
+      "det_id": "d000",
+      "x": 684.9467163085938,
+      "y": 34.58445739746094,
+      "w": 30.0831298828125,
+      "h": 29.985877990722656,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9954956769943237,
+      "status": "retained"
+    },
+    {
+      "det_id": "d001",
+      "x": 774.9152221679688,
+      "y": 647.5559692382812,
+      "w": 30.0140380859375,
+      "h": 29.952392578125,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9928075075149536,
+      "status": "retained"
+    },
+    {
+      "det_id": "d002",
+      "x": 573.6796264648438,
+      "y": 75.81121635437012,
+      "w": 30.0196533203125,
+      "h": 29.965503692626953,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9923495054244995,
+      "status": "retained"
+    },
+    {
+      "det_id": "d003",
+      "x": 745.0513305664062,
+      "y": 114.72378158569336,
+      "w": 30.0040283203125,
+      "h": 29.93970489501953,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9894134998321533,
+      "status": "retained"
+    }
+  ],
+  "images": {
+    "clean": "runs/ai2-rslearn-s1__varna-000__resolution/clean.webp",
+    "after": "runs/ai2-rslearn-s1__varna-000__resolution/after.webp",
+    "diff": "runs/ai2-rslearn-s1__varna-000__resolution/diff.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp stress run ai2-rslearn-s1 varna-20261123 varna-000 --test resolution --levels=2,3,4 --headline=2 --seed 0 --score-threshold 0.5 --use-history",
+  "duration_s": 1.36,
+  "created_at": "2026-11-28T17:54:18+00:00",
+  "provenance": "real"
+}

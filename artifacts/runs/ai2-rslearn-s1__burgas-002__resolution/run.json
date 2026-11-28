@@ -1,0 +1,98 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-rslearn-s1__burgas-002__resolution",
+  "kind": "stress",
+  "name": "resolution",
+  "title": "Coarser product (2x multilook, resampled back to the original grid)",
+  "model_id": "ai2-rslearn-s1",
+  "surrogate_model_id": null,
+  "threat_model": null,
+  "scene_id": "burgas-20261105",
+  "chip_id": "burgas-002",
+  "params": {
+    "test": "resolution",
+    "score_threshold": 0.5,
+    "quantised": true,
+    "history_context": "chips/burgas-20260906/burgas-002.npy",
+    "levels": [
+      2.0,
+      3.0,
+      4.0
+    ],
+    "headline_level": 2.0,
+    "seed": 0,
+    "sweep_strength_unit": "multilook factor (pixels averaged per axis)",
+    "factor": 2,
+    "method": "block mean of intensity, bilinear upsample",
+    "image_stretch_db": [
+      27.23,
+      38.06
+    ],
+    "diff_white_db": 6.02
+  },
+  "survives_product_format": null,
+  "metrics": {
+    "clean_count": 1,
+    "retained": 1,
+    "vanished": 0,
+    "new_false": 0,
+    "vanish_rate": 0.0,
+    "mean_score_drop": 0.0074,
+    "linf_db": 16.12,
+    "psnr_db": 31.43,
+    "match_radius_px": 8.0
+  },
+  "sweep": [
+    {
+      "strength": 2.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 3.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 4.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    }
+  ],
+  "detections_clean": [
+    {
+      "det_id": "d000",
+      "x": 192.3500213623047,
+      "y": 63.18134880065918,
+      "w": 30.01409912109375,
+      "h": 29.997394561767578,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9944940209388733,
+      "status": "retained"
+    }
+  ],
+  "detections_after": [
+    {
+      "det_id": "d000",
+      "x": 192.65658569335938,
+      "y": 62.76131820678711,
+      "w": 30.01031494140625,
+      "h": 29.987693786621094,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.987128496170044,
+      "status": "retained"
+    }
+  ],
+  "images": {
+    "clean": "runs/ai2-rslearn-s1__burgas-002__resolution/clean.webp",
+    "after": "runs/ai2-rslearn-s1__burgas-002__resolution/after.webp",
+    "diff": "runs/ai2-rslearn-s1__burgas-002__resolution/diff.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp stress run ai2-rslearn-s1 burgas-20261105 burgas-002 --test resolution --levels=2,3,4 --headline=2 --seed 0 --score-threshold 0.5 --use-history",
+  "duration_s": 1.39,
+  "created_at": "2026-11-28T17:54:05+00:00",
+  "provenance": "real"
+}

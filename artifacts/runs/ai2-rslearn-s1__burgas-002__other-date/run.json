@@ -1,0 +1,81 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-rslearn-s1__burgas-002__other-date",
+  "kind": "stress",
+  "name": "other-date",
+  "title": "Same sea window, 60 days earlier: detection count and stationary-vessel match (vessels move)",
+  "model_id": "ai2-rslearn-s1",
+  "surrogate_model_id": null,
+  "threat_model": null,
+  "scene_id": "burgas-20261105",
+  "chip_id": "burgas-002",
+  "params": {
+    "test": "other-date",
+    "score_threshold": 0.5,
+    "quantised": true,
+    "historical_npy": "chips/burgas-20260906/burgas-002.npy",
+    "historical_scene_id": "burgas-20260906",
+    "days": -60.0,
+    "historical_acquired_at": "2026-09-06T16:07:39Z",
+    "count_current": 1,
+    "count_historical": 1,
+    "count_delta": 0,
+    "count_ratio": 1.0,
+    "matched_fraction": 0.0,
+    "interpretation": "Two real acquisitions, not a perturbation. Vessels move between passes: 'vanished' means no detection within the match radius on the other pass (left, moved or missed), 'new' means detected only on the other pass. Only stationary (anchored/moored) vessels can match, so matched_fraction is a lower bound on consistency and vanish_rate is not a model failure rate. Count stability is the comparable figure.",
+    "image_stretch_db": [
+      27.23,
+      38.06
+    ],
+    "diff_white_db": 10.88
+  },
+  "survives_product_format": null,
+  "metrics": {
+    "clean_count": 1,
+    "retained": 0,
+    "vanished": 1,
+    "new_false": 1,
+    "vanish_rate": 1.0,
+    "mean_score_drop": 0.989,
+    "linf_db": null,
+    "psnr_db": 25.04,
+    "match_radius_px": 8.0
+  },
+  "sweep": [],
+  "detections_clean": [
+    {
+      "det_id": "d000",
+      "x": 192.62242126464844,
+      "y": 63.06058883666992,
+      "w": 29.999420166015625,
+      "h": 29.988441467285156,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.988987147808075,
+      "status": "vanished"
+    }
+  ],
+  "detections_after": [
+    {
+      "det_id": "d000",
+      "x": 212.0542755126953,
+      "y": 113.04318237304688,
+      "w": 29.9874267578125,
+      "h": 29.949798583984375,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9924541115760803,
+      "status": "new"
+    }
+  ],
+  "images": {
+    "clean": "runs/ai2-rslearn-s1__burgas-002__other-date/clean.webp",
+    "after": "runs/ai2-rslearn-s1__burgas-002__other-date/after.webp",
+    "diff": "runs/ai2-rslearn-s1__burgas-002__other-date/diff.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp stress run ai2-rslearn-s1 burgas-20261105 burgas-002 --test other-date --score-threshold 0.5",
+  "duration_s": 0.98,
+  "created_at": "2026-11-28T17:54:01+00:00",
+  "provenance": "real"
+}
