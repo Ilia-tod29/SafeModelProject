@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SMP — SafeModelProject · pitch</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+
+<!-- ============================================================ 01 WHY -->
+<section class="slide" id="s-hook" data-title="Why">
+  <div class="kicker"><b>01</b> Why</div>
+  <div class="radar" style="left:96px;top:170px;width:780px;height:780px">
+    <canvas id="radar-canvas" width="780" height="780"></canvas>
+    <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+    <div class="radar-tag" id="hook-tag">ILLUSTRATION · SYNTHETIC FRAME</div>
+  </div>
+  <div class="col" style="left:960px;top:170px;width:864px">
+    <div class="label" id="hook-count-label">VESSELS DETECTED</div>
+    <div class="figure" id="hook-count">0</div>
+    <div class="lines" style="margin-top:44px">
+      <p class="line" id="hook-l1">A radar image of the Black Sea.</p>
+      <p class="line" id="hook-l2">Add noise no analyst would notice.</p>
+      <p class="line" id="hook-l3">The AI <em>stops seeing ships.</em></p>
+    </div>
+  </div>
+  <aside class="notes">This is a radar image of the Black Sea, from Sentinel-1. An AI model finds the ships in it. Now we add noise that no analyst would notice. The image looks the same, and the AI stops seeing ships.</aside>
+</section>
+
+<!-- ============================================================ 02 PROBLEM -->
+<section class="slide" id="s-problem" data-title="Problem">
+  <div class="kicker"><b>02</b> Problem</div>
+  <div class="col" style="left:96px;top:150px;width:1728px">
+    <p class="line" id="pr-l1">We secure the satellite, the link, the data.</p>
+    <p class="line" id="pr-l2">Nobody tests <em>the AI that reads the image.</em></p>
+    <p class="line" id="pr-l3">A frozen model is a fixed target.</p>
+  </div>
+  <svg class="art" viewBox="0 0 1920 1080">
+    <path id="pr-wire" class="wire" d="M96 655 H1824"/>
+    <circle id="pr-pulse" class="pulse" r="9" cx="96" cy="655"/>
+    <g class="nodes">
+      <g class="node" id="pr-n0"><rect x="96"   y="600" width="280" height="110"/><text x="236"  y="667">SATELLITE</text></g>
+      <g class="node" id="pr-n1"><rect x="458"  y="600" width="280" height="110"/><text x="598"  y="667">DOWNLINK</text></g>
+      <g class="node" id="pr-n2"><rect x="820"  y="600" width="280" height="110"/><text x="960"  y="667">PRODUCT</text></g>
+      <g class="node" id="pr-n3"><rect x="1182" y="600" width="280" height="110"/><text x="1322" y="667">AI MODEL</text></g>
+      <g class="node" id="pr-n4"><rect x="1544" y="600" width="280" height="110"/><text x="1684" y="667">DECISION</text></g>
+    </g>
+    <g class="ticks">
+      <text id="pr-t0" x="236" y="846">✓ SECURED</text>
+      <text id="pr-t1" x="598" y="846">✓ SECURED</text>
+      <text id="pr-t2" x="960" y="846">✓ SECURED</text>
+      <text id="pr-t3" x="1322" y="846" class="hot">? UNTESTED</text>
+    </g>
+    <g id="pr-cross" class="cross">
+      <circle cx="1322" cy="655" r="115"/>
+      <path d="M1322 518 V562 M1322 748 V792 M1185 655 H1229 M1415 655 H1459"/>
+    </g>
+    <text id="pr-attempts" class="mono hot" x="1322" y="910" text-anchor="middle">PROBES 0000</text>
+  </svg>
+  <aside class="notes">Europe is hardening its satellites, its links and its data. But more and more, the decision is made by an AI model reading the image, and nobody tests that model against a deliberate adversary. Once deployed it is frozen: a fixed target that can be probed again and again.</aside>
+</section>
+
+<!-- ============================================================ 03 SOLUTION -->
+<section class="slide" id="s-solution" data-title="Solution">
+  <div class="kicker"><b>03</b> Solution</div>
+  <div class="col" style="left:96px;top:150px;width:1728px">
+    <p class="line" id="so-l0"><em>SMP</em> tests the model before an adversary does.</p>
+  </div>
+  <div class="probe" id="so-r1" style="top:330px"><span class="sub">Crafted noise, full access</span><span class="label">UPPER BOUND</span></div>
+  <div class="probe" id="so-r2" style="top:480px"><span class="sub">Crafted noise, no access</span><span class="label hot">REALISTIC LEVEL</span></div>
+  <div class="probe" id="so-r3" style="top:630px"><span class="sub">Natural stress</span><span class="label">SPECKLE · ANOTHER DATE</span></div>
+  <svg class="art" viewBox="0 0 1920 1080">
+    <path id="so-b1" class="beam" d="M640 378 H900"/>
+    <path id="so-b2" class="beam" d="M640 528 H900"/>
+    <path id="so-b3" class="beam" d="M640 678 H900"/>
+    <g id="so-model" class="model">
+      <rect x="900" y="320" width="250" height="420"/>
+      <text x="1025" y="520">YOUR</text><text x="1025" y="556">MODEL</text>
+      <rect id="so-hit1" class="hit" x="900" y="348" width="250" height="60"/>
+      <rect id="so-hit2" class="hit" x="900" y="498" width="250" height="60"/>
+      <rect id="so-hit3" class="hit" x="900" y="648" width="250" height="60"/>
+    </g>
+    <path id="so-out" class="wire" d="M1150 530 H1290"/>
+  </svg>
+  <div class="report" id="so-report" style="left:1290px;top:300px;width:534px">
+    <div class="report-head">ROBUSTNESS REPORT</div>
+    <div class="report-row" id="so-g1"><span>Full access</span><b data-bind="grades.white_box"></b></div>
+    <div class="report-row" id="so-g2"><span>No access</span><b data-bind="grades.transfer"></b></div>
+    <div class="report-row" id="so-g3"><span>Speckle</span><b data-bind="grades.speckle"></b></div>
+    <div class="report-row" id="so-g4"><span>Another date</span><b data-bind="grades.other_date"></b></div>
+    <div class="report-row" id="so-g5"><span>Checksum defence</span><b data-bind="grades.checksum"></b></div>
+    <div class="report-foot" id="so-foot">MITRE ATLAS · SPACE-SHIELD<br>EU AI ACT · NIS2 · EU SPACE ACT</div>
+  </div>
+  <div class="col" style="left:96px;top:850px;width:1728px">
+    <p class="line" id="so-l4">Out: where it breaks, and how to harden it.</p>
+  </div>
+  <aside class="notes">SMP is an assurance service. You give us the model; we test it before an adversary does. Crafted noise with full access, as an upper bound. Crafted noise with no access: the realistic level. Natural stress: radar speckle, another date. Out comes a report: where the model breaks and how to harden it, mapped to MITRE ATLAS.</aside>
+</section>
+
+<!-- ============================================================ 04 PROTOTYPE -->
+<section class="slide" id="s-demo" data-title="Prototype">
+  <div class="kicker"><b>04</b> Prototype</div>
+  <div class="col" style="left:96px;top:140px;width:1728px">
+    <p class="sub" id="de-l1">Real Sentinel-1. Real third-party detector. Built this weekend.</p>
+  </div>
+  <div class="video" id="de-frame" style="left:96px;top:240px;width:1180px;height:664px">
+    <video id="demo-video" muted playsinline preload="auto"></video>
+    <img id="demo-poster" alt="">
+    <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+  </div>
+  <div class="col" style="left:1340px;top:240px;width:484px">
+    <div class="label" id="de-lab">VESSELS LOST · REALISTIC LEVEL</div>
+    <div class="figure" id="de-fig"><span data-bind="realistic.vanish_rate_pct" data-count></span><small>%</small></div>
+    <div class="label" id="de-ub" style="margin-top:64px">UPPER BOUND · FULL ACCESS<br><span class="mid"><span data-bind="full_access.vanish_rate_pct" data-count></span>%</span></div>
+    <div class="label sim" id="de-sim">SIMULATED DATA</div>
+  </div>
+  <div class="col" style="left:96px;top:936px;width:1728px">
+    <p class="caption" id="de-head" data-bind="headline_sentence"></p>
+  </div>
+  <aside class="notes">This is the prototype, running on real Sentinel-1 scenes of Varna, Burgas and the Bosphorus approaches, against a published third-party detector from the Allen Institute for AI. [Read the headline sentence from the slide. Say the realistic number first; the full-access number is only the upper bound.]</aside>
+</section>
+
+<!-- ============================================================ 05 CUSTOMER VALUE -->
+<section class="slide" id="s-value" data-title="Customer value">
+  <div class="kicker"><b>05</b> Customer value</div>
+  <div class="col" style="left:96px;top:150px;width:1728px">
+    <p class="line" id="va-l0">Who needs proof their EO AI holds?</p>
+  </div>
+  <ol class="buyers" style="left:96px;top:310px;width:900px">
+    <li id="va-c1"><i>1</i>EO-AI vendors selling to defence and security</li>
+    <li id="va-c2"><i>2</i>Frontex · EMSA · SatCen</li>
+    <li id="va-c3"><i>3</i>Ministries of defence</li>
+    <li id="va-c4"><i>4</i>Insurers and finance</li>
+    <li id="va-c5"><i>5</i>Space operators</li>
+  </ol>
+  <svg class="art" viewBox="0 0 1920 1080">
+    <circle id="va-ring" class="ring" cx="1440" cy="555" r="200" transform="rotate(-90 1440 555)"/>
+    <circle id="va-dot" class="pulse" r="12" cx="1440" cy="355"/>
+    <g class="ringlabels">
+      <text id="va-r1" x="1440" y="318" text-anchor="middle">REPORT</text>
+      <text id="va-r2" x="1668" y="700" text-anchor="start">RETRAIN</text>
+      <text id="va-r3" x="1212" y="700" text-anchor="end">RE-TEST</text>
+    </g>
+    <text id="va-ver" class="ver" x="1440" y="590" text-anchor="middle">v1</text>
+  </svg>
+  <div class="col" style="left:96px;top:880px;width:1728px">
+    <p class="line" id="va-l9">They buy <em>the report</em>. Then <em>the re-test</em>, at every retrain.</p>
+  </div>
+  <aside class="notes">Who buys this? First, companies that sell Earth-observation AI to defence and security. Then Frontex, EMSA and SatCen, ministries, insurers. They buy the report as evidence before deployment, and the re-test every time the model is retrained.</aside>
+</section>
+
+<!-- ============================================================ 06 CHALLENGE FIT -->
+<section class="slide" id="s-fit" data-title="Challenge #1 and Copernicus">
+  <div class="kicker"><b>06</b> Challenge #1 · Copernicus</div>
+  <div class="col" style="left:96px;top:150px;width:1728px">
+    <p class="line" id="fi-l1">AI is part of the Copernicus service chain.</p>
+  </div>
+  <svg class="art" viewBox="0 0 1920 1080">
+    <defs><clipPath id="fi-clip"><circle cx="400" cy="640" r="270"/></clipPath></defs>
+    <g id="fi-globe" class="globe">
+      <circle cx="400" cy="640" r="270"/>
+      <ellipse cx="400" cy="640" rx="270" ry="90"/><ellipse cx="400" cy="640" rx="270" ry="190"/>
+      <ellipse cx="400" cy="640" rx="90" ry="270"/><ellipse cx="400" cy="640" rx="190" ry="270"/>
+      <path d="M130 640 H670 M400 370 V910"/>
+    </g>
+    <g clip-path="url(#fi-clip)">
+      <g id="fi-swath" transform="rotate(-18 400 640)">
+        <rect class="swath" x="340" y="330" width="120" height="620"/>
+        <rect id="fi-scan" class="swath-scan" x="340" y="330" width="120" height="14"/>
+      </g>
+    </g>
+    <g transform="rotate(-18 400 640)"><circle id="fi-sat" class="pulse" r="10" cx="400" cy="330"/></g>
+    <text id="fi-satlab" class="mono dimtext" x="400" y="1000" text-anchor="middle">SENTINEL-1 · FREE AND OPEN</text>
+  </svg>
+  <div class="col" style="left:800px;top:330px;width:1024px">
+    <p class="sub" id="fi-l2">We validate it, with Copernicus itself:</p>
+    <div class="chips">
+      <span id="fi-c1">TEST RANGE</span><span id="fi-c2">RAW MATERIAL</span><span id="fi-c3">STRESS TEST</span><span id="fi-c4" class="hot">DEFENCE</span>
+    </div>
+    <div class="hash" id="fi-hash">
+      <div class="hash-row"><span class="label">CATALOGUE</span><code id="fi-h1">9f2c41d07ab35e88c6</code></div>
+      <div class="hash-row"><span class="label">DOWNLOAD</span><code id="fi-h2">9f2c41d07ab35e88c6</code></div>
+      <div class="hash-state" id="fi-state">MATCH</div>
+    </div>
+    <p class="sub" id="fi-l3" style="margin-top:56px">Tampered product? <em>The checksum says so.</em></p>
+  </div>
+  <aside class="notes">Challenge one asks us to strengthen the cyber-resilience of Copernicus services. The AI that reads the imagery is part of that service chain. We validate it using Copernicus itself: as test range, as raw material, as stress test, and as defence. Every product is checked against the catalogue checksum, so a tampered file is caught before the model sees it.</aside>
+</section>
+
+<!-- ============================================================ 07 NOVELTY -->
+<section class="slide" id="s-novel" data-title="What is new">
+  <div class="kicker"><b>07</b> What is new</div>
+  <div class="col" style="left:96px;top:150px;width:1728px">
+    <p class="line" id="no-l0">Not a lab attack. <em>The realistic one.</em></p>
+  </div>
+  <svg class="art" viewBox="0 0 1920 1080">
+    <g class="node" id="no-sur"><rect x="96" y="380" width="300" height="150"/><text x="246" y="446">SURROGATE</text><text x="246" y="482">MODEL</text></g>
+    <path id="no-wave" class="wave" d=""/>
+    <g id="no-gate" class="gate"><path d="M960 330 V580"/><text x="960" y="310" text-anchor="middle">PRODUCT FORMAT · INTEGERS</text></g>
+    <path id="no-step" class="wave" d=""/>
+    <g class="node blackbox" id="no-tar"><rect x="1524" y="380" width="300" height="150"/><text x="1674" y="446">TARGET</text><text x="1674" y="482">MODEL</text></g>
+    <text id="no-verdict" class="mono hot" x="1674" y="585" text-anchor="middle">HOLDS OR BREAKS?</text>
+  </svg>
+  <div class="tri" style="top:650px">
+    <p class="sub" id="no-l1">Crafted on a surrogate.<br>Target weights never seen.</p>
+    <p class="sub" id="no-l2">Must survive being written back to the product format.</p>
+    <p class="sub" id="no-l3">If the model holds,<br><em>the report says so.</em></p>
+  </div>
+  <div class="col" style="left:96px;top:940px;width:1728px">
+    <p class="caption" id="no-l4">ESA's public SPACE-SHIELD matrix lists no AI-specific techniques (checked Nov 2026). This is the missing layer.</p>
+  </div>
+  <aside class="notes">What is new? Sceptics rightly say that lab attacks are unrealistic. So our headline is not a lab attack. The noise is crafted on a different model, never seeing the target, and it must survive being written back into the product format. And if the model holds, the report says so.</aside>
+</section>
+
+<!-- ============================================================ 08 BUSINESS -->
+<section class="slide" id="s-biz" data-title="Business model and plan">
+  <div class="kicker"><b>08</b> Business model · 5-year plan</div>
+  <div class="col" style="left:96px;top:150px;width:1728px">
+    <p class="line" id="bi-l0">A service first. A product next.</p>
+  </div>
+  <div class="steps" style="top:290px">
+    <div id="bi-s1"><span class="label">TODAY</span><span class="sub">Assessment</span><span class="label dimtext">REPORT PER MODEL</span></div>
+    <div id="bi-s2"><span class="label">THEN</span><span class="sub">Re-test</span><span class="label dimtext">SUBSCRIPTION</span></div>
+    <div id="bi-s3"><span class="label">THEN</span><span class="sub">On-premise</span><span class="label dimtext">LICENCE</span></div>
+  </div>
+  <svg class="art" viewBox="0 0 1920 1080">
+    <path id="bi-road" class="road" d="M230 930 C 560 925, 900 880, 1180 780 S 1560 640, 1690 600"/>
+    <g class="miles">
+      <g id="bi-m1"><circle cx="150" cy="930" r="11"/><text class="yr" x="150" y="985">YEAR 1</text><text class="what" x="150" y="860">Public benchmark</text><text class="more" x="150" y="895">first pilot</text></g>
+      <g id="bi-m2"><circle cx="560" cy="921" r="11"/><text class="yr" x="560" y="976">YEAR 2</text><text class="what" x="560" y="825">More test types</text><text class="more" x="560" y="860">poisoning · backdoors</text></g>
+      <g id="bi-m3"><circle cx="965" cy="860" r="11"/><text class="yr" x="965" y="915">YEAR 3</text><text class="what" x="965" y="765">Defence layer</text><text class="more" x="965" y="800">Sentinel-1 × Sentinel-2</text></g>
+      <g id="bi-m4"><circle cx="1370" cy="727" r="11"/><text class="yr" x="1370" y="782">YEAR 4</text><text class="what" x="1370" y="632">Continuous re-test</text><text class="more" x="1370" y="667">every model version</text></g>
+      <g id="bi-m5"><circle cx="1780" cy="600" r="11"/><text class="yr" x="1780" y="655" text-anchor="end">YEAR 5</text><text class="what" x="1790" y="505" text-anchor="end">Partnerships</text><text class="more" x="1790" y="540" text-anchor="end">ESA Phi-lab · INSAIT</text></g>
+    </g>
+  </svg>
+  <aside class="notes">The business model: a paid assessment per model, then a re-test subscription, then an on-premise licence for customers who cannot share their models. Year one: a public benchmark and a first pilot. Then more test types, a defence layer, and continuous re-testing.</aside>
+</section>
+
+<!-- ============================================================ 09 PROGRESS -->
+<section class="slide" id="s-progress" data-title="Progress this weekend">
+  <div class="kicker"><b>09</b> Progress this weekend</div>
+  <div class="col" style="left:96px;top:150px;width:1728px">
+    <p class="line" id="pg-l0">Friday: an idea. Sunday: <em>a working product.</em></p>
+  </div>
+  <svg class="art" viewBox="0 0 1920 1080">
+    <path class="wire" d="M96 320 H1824"/>
+    <path id="pg-fill" class="road" d="M96 320 H1824"/>
+    <g class="days"><text x="96" y="368">FRI 27</text><text x="960" y="368" text-anchor="middle">SAT 28</text><text x="1824" y="368" text-anchor="end">SUN 29</text></g>
+  </svg>
+  <ul class="checks" id="pg-list" style="left:96px;top:420px;width:1020px"></ul>
+  <div class="counters" style="left:1200px;top:420px;width:624px">
+    <div id="pg-k1"><div class="figure mid2"><span data-bind="counts.scenes" data-count></span></div><div class="label">SCENES</div></div>
+    <div id="pg-k2"><div class="figure mid2"><span data-bind="counts.models" data-count></span></div><div class="label">MODELS</div></div>
+    <div id="pg-k3"><div class="figure mid2"><span data-bind="counts.tests" data-count></span></div><div class="label">TESTS</div></div>
+  </div>
+  <div class="col" style="left:1200px;top:690px;width:624px">
+    <div class="label" id="pg-tools">COPERNICUS DATA SPACE · SENTINEL-1<br>ADVERSARIAL ROBUSTNESS TOOLBOX<br>PYTORCH · RASTERIO · NEXT.JS</div>
+    <div class="label sim" id="pg-sim">SIMULATED DATA</div>
+  </div>
+  <div class="col" style="left:96px;top:930px;width:1728px">
+    <p class="sub" id="pg-l9">All code written this weekend. Open data. Open models.</p>
+  </div>
+  <aside class="notes">On Friday this was an idea. Today it is a working product: real scenes, published models, a full set of tests, a generated report and a product site. All code was written this weekend, on open data and open models. [Say the three numbers from the slide.]</aside>
+</section>
+
+<!-- ============================================================ 10 TEAM -->
+<section class="slide" id="s-team" data-title="Team">
+  <div class="kicker"><b>10</b> Team</div>
+  <div class="team" id="team" style="left:96px;top:170px;width:1728px"></div>
+  <div class="col" style="left:96px;top:820px;width:1728px">
+    <p class="line big" id="te-l9">Test your model <em>before an adversary does.</em></p>
+    <p class="label" id="te-brand" style="margin-top:22px">SMP · SAFEMODELPROJECT · 12TH CASSINI HACKATHON · CHALLENGE #1</p>
+  </div>
+  <aside class="notes">We are [name], technical lead; [name], business lead; and [name], Earth-observation lead. We intend to take this forward: the public benchmark first, then a pilot. SMP: test your model before an adversary does. Thank you.</aside>
+</section>
+
+</div>
+</div>
+
+<div id="hud">
+  <span id="hud-brand">SMP</span>
+  <span id="hud-bar"><i></i></span>
+  <span id="hud-idx">01 / 10</span>
+</div>
+<div id="help">← → move · R replay · F fullscreen · N notes · T timer</div>
+<div id="notes-panel"></div>
+<div id="timer">0:00</div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="data.js"></script>
+<script src="slides.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>
