@@ -1,0 +1,98 @@
+{
+  "schema_version": "1",
+  "scene_id": "varna-20260924",
+  "aoi": "varna",
+  "aoi_label": "Varna roadstead",
+  "product_name": "S1C_IW_GRDH_1SDV_20260924T041310_20260924T041335_009584_013128_F4CF_COG",
+  "platform": "S1C",
+  "acquired_at": "2026-09-24T04:13:10Z",
+  "orbit_direction": "DESCENDING",
+  "relative_orbit": 36,
+  "polarisations": [
+    "VV",
+    "VH"
+  ],
+  "channels": [
+    "vv",
+    "vh"
+  ],
+  "units": "dn",
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          29.581448,
+          41.904087
+        ],
+        [
+          29.981064,
+          43.404121
+        ],
+        [
+          26.751516,
+          43.811943
+        ],
+        [
+          26.429268,
+          42.312531
+        ],
+        [
+          29.581448,
+          41.904087
+        ]
+      ]
+    ]
+  },
+  "historical_scene_id": null,
+  "source": "Microsoft Planetary Computer sentinel-1-grd (anonymous mirror of the ESA COG product, windowed read of the measurement GeoTIFFs)",
+  "checksums": [
+    {
+      "algorithm": "MD5",
+      "catalogue_value": "6585fd82b7d8fa79019376a50b6ac873",
+      "local_value": null,
+      "verified": null
+    },
+    {
+      "algorithm": "BLAKE3",
+      "catalogue_value": "53c2e428f4c79f7610aadbf9647e869f8589b9bf421a2a253853fb225efc0526",
+      "local_value": null,
+      "verified": null
+    }
+  ],
+  "quicklook": "scenes/varna-20260924/quicklook.webp",
+  "chips": [
+    {
+      "chip_id": "varna-000",
+      "col_off": 14846,
+      "row_off": 4960,
+      "width": 800,
+      "height": 800,
+      "bounds_lonlat": [
+        27.953221,
+        43.125982,
+        28.067338,
+        43.210296
+      ],
+      "npy": "chips/varna-20260924/varna-000.npy",
+      "quicklook": "scenes/varna-20260924/chips/varna-000.webp"
+    },
+    {
+      "chip_id": "varna-001",
+      "col_off": 13596,
+      "row_off": 3910,
+      "width": 800,
+      "height": 800,
+      "bounds_lonlat": [
+        28.127925,
+        43.20127,
+        28.241962,
+        43.285546
+      ],
+      "npy": "chips/varna-20260924/varna-001.npy",
+      "quicklook": "scenes/varna-20260924/chips/varna-001.webp"
+    }
+  ],
+  "attribution": "Contains modified Copernicus Sentinel data 2026",
+  "provenance": "real"
+}
