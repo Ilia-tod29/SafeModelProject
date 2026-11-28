@@ -19,8 +19,9 @@ def _chip_geo(scene_id: str, chip_id: str) -> tuple[Optional[Scene], Optional[li
     """(scene, chip bounds [w,s,e,n], historical npy path relative to DATA_DIR) from scene.json,
     falling back to DATA_DIR/chips/index.json for what it can provide."""
     scene, bounds, hist = None, None, None
-    sp = scene_path(scene_id)
-    if sp.exists():
+    # artifacts scene.json first, then stream A's copy next to the chips
+    sp = next((p for p in (scene_path(scene_id), DATA_DIR / "chips" / scene_id / "scene.json") if p.exists()), None)
+    if sp is not None:
         scene = Scene.model_validate_json(sp.read_text())
         for c in scene.chips:
             if c.chip_id == chip_id:
@@ -41,9 +42,25 @@ def _chip_geo(scene_id: str, chip_id: str) -> tuple[Optional[Scene], Optional[li
     return scene, bounds, hist
 
 
-def _georef(dets: list[Detection], bounds: Optional[list[float]], width: int, height: int) -> list[Detection]:
-    """Linear interpolation inside the chip's lon/lat bounding box (x east, y south). This is
-    approximate when the chip is in native GRD (radar) geometry."""
+def _chip_affine(scene_id: str, chip_id: str) -> Optional[dict]:
+    """Stream A's per-chip affine fit (DATA_DIR/chips/<scene_id>/geo.json):
+    {"lon": [c, per_x, per_y], "lat": [c, per_x, per_y]}. Chips are in radar geometry."""
+    try:
+        aff = json.loads((DATA_DIR / "chips" / scene_id / "geo.json").read_text())["chips"][chip_id]["affine"]
+        return aff if len(aff["lon"]) == 3 and len(aff["lat"]) == 3 else None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def _georef(dets: list[Detection], bounds: Optional[list[float]], width: int, height: int,
+            affine: Optional[dict] = None) -> list[Detection]:
+    """Chip pixel -> lon/lat with the affine fit when available; otherwise linear interpolation
+    inside the chip's lon/lat bounding box (x east, y south), which is only approximate when
+    the chip is in native GRD (radar) geometry."""
+    if affine:
+        lo, la = affine["lon"], affine["lat"]
+        return [d.model_copy(update={"lon": lo[0] + lo[1] * d.x + lo[2] * d.y,
+                                     "lat": la[0] + la[1] * d.x + la[2] * d.y}) for d in dets]
     if not bounds:
         return dets
     w, s, e, n = bounds
@@ -73,8 +90,10 @@ def predict(model_id: str, scene_id: str, chip_id: str,
     t1 = time.time()
     dets = det.predict(torch.from_numpy(chip)[None], threshold)[0]
     params["inference_s"] = round(time.time() - t1, 3)
-    dets = _georef(dets, bounds, chip.shape[-1], chip.shape[-2])
-    if bounds is None:
+    affine = _chip_affine(scene_id, chip_id)
+    dets = _georef(dets, bounds, chip.shape[-1], chip.shape[-2], affine)
+    params["georeference"] = "affine" if affine else "bounds" if bounds else None
+    if not params["georeference"]:
         typer.echo("warning: no chip bounds found (scene.json / index.json); lon/lat left at 0.0", err=True)
 
     run_id = f"{model_id}__{chip_id}__clean"
