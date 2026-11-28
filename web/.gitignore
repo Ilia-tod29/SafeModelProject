@@ -1,0 +1,13 @@
+/node_modules
+/.next/
+/out/
+/build
+.DS_Store
+*.pem
+npm-debug.log*
+.env*
+*.tsbuildinfo
+next-env.d.ts
+
+# pipeline results copied by `npm run sync-data`
+/public/data
