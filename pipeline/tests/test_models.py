@@ -154,3 +154,58 @@ def test_cli_predict_writes_clean_run(tmp_path, monkeypatch):
     assert run.kind == "clean" and run.metrics is None and run.detections_after == []
     assert run.images == {"clean": "runs/smp-toy__c-000__clean/clean.webp"}
     assert (arts / run.images["clean"]).exists()
+
+
+# ---------- ai2-rslearn-s1 ----------
+
+RSL_WEIGHTS = c.DATA_DIR / "weights" / "ai2-rslearn-s1" / "best.ckpt"
+needs_rsl = pytest.mark.skipif(not RSL_WEIGHTS.exists(), reason="ai2-rslearn-s1 weights not downloaded")
+
+
+@pytest.fixture(scope="module")
+def rsl():
+    return load_detector("ai2-rslearn-s1", device="cpu")
+
+
+@needs_rsl
+def test_rslearn_protocol_and_card(rsl):
+    assert isinstance(rsl, c.Detector)
+    assert rsl.channels == ["vv", "vh"] and rsl.units == "dn" and rsl.device == "cpu"
+    assert rsl.card.model_id == "ai2-rslearn-s1" and rsl.card.third_party and rsl.card.provenance == "real"
+    c.ModelCard.model_validate_json(rsl.card.model_dump_json())
+
+
+@needs_rsl
+def test_rslearn_predict_deterministic_and_context(rsl):
+    chip, pts = synth_chip()
+    x = torch.from_numpy(chip)[None]
+    try:
+        rsl.set_context(torch.from_numpy(synth_chip(1, 0)[0]))  # historical pass: empty sea
+        a, b = rsl.predict(x, 0.5)[0], rsl.predict(x, 0.5)[0]
+        assert [d.model_dump() for d in a] == [d.model_dump() for d in b]
+        for px, py in pts:
+            assert any(np.hypot(d.x - px, d.y - py) <= 8 for d in a), (px, py, a)
+        assert len(a) == len(pts)
+        rsl.set_context(torch.from_numpy(chip))                 # targets also present in history
+        same = rsl.predict(x, 0.05)[0]
+        assert sum(d.score for d in same) < sum(d.score for d in a)
+        with pytest.raises(ValueError):
+            rsl.set_context(torch.zeros(3, 8, 8))
+    finally:
+        rsl.set_context(None)
+    assert rsl.predict(torch.from_numpy(synth_chip(2, 0)[0])[None], 0.5) == [[]]
+
+
+@needs_rsl
+def test_rslearn_gradient_reaches_input(rsl):
+    chip, _ = synth_chip(size=256, n=1)
+    rsl.set_context(None)
+    x = torch.from_numpy(chip)[None].requires_grad_(True)
+    targets = rsl.predict(x.detach(), 0.5)
+    loss = rsl.detection_loss(x, targets)
+    assert loss.dim() == 0 and torch.isfinite(loss)
+    loss.backward()
+    assert x.grad.shape == x.shape and float(x.grad.abs().sum()) > 0
+    assert float(x.grad[:, 0].abs().sum()) > 0 and float(x.grad[:, 1].abs().sum()) > 0
+    assert float(x.grad[x.detach() > 1000].abs().sum()) == 0   # saturated by valid_range [0, 4]
+    assert not rsl.model.training and not rsl.model.rpn.training

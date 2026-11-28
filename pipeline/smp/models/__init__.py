@@ -15,4 +15,8 @@ def load_detector(model_id: str, **kwargs) -> Detector:
         from smp.models.ai2_vds import Ai2VdsDetector
 
         return Ai2VdsDetector(**kwargs)
+    if model_id == "ai2-rslearn-s1":
+        from smp.models.ai2_rslearn import Ai2RslearnS1Detector
+
+        return Ai2RslearnS1Detector(**kwargs)
     raise KeyError(f"unknown model_id {model_id!r}")
