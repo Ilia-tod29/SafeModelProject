@@ -1,0 +1,46 @@
+/*
+ * SMP deck design tokens. The ONLY place colours, fonts and base sizes are defined.
+ * To align the deck with the product site, change values here and nothing else.
+ * Sizes are in px on a fixed 1920x1080 stage (the stage is scaled to the window).
+ */
+
+@font-face { font-family: "Plex Sans"; font-weight: 400; font-display: block;
+  src: url("vendor/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Plex Sans"; font-weight: 500; font-display: block;
+  src: url("vendor/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Plex Sans"; font-weight: 600; font-display: block;
+  src: url("vendor/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Plex Mono"; font-weight: 400; font-display: block;
+  src: url("vendor/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Plex Mono"; font-weight: 500; font-display: block;
+  src: url("vendor/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
+
+:root {
+  /* surfaces */
+  --bg: #06080b;          /* stage background */
+  --panel: #0c1016;       /* raised instrument panel */
+  --rule: #222a34;        /* hairlines, frames */
+  --rule-strong: #3a4654;
+
+  /* ink */
+  --text: #e9edf2;        /* primary text */
+  --dim: #7d8997;         /* labels, secondary */
+  --faint: #47515d;       /* inactive marks */
+
+  /* the one accent: used only for what SMP finds or flags */
+  --accent: #ffb020;
+  --accent-soft: rgba(255, 176, 32, 0.14);
+
+  /* type */
+  --font-sans: "Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Plex Mono", "SF Mono", Menlo, monospace;
+  --size-line: 60px;      /* statement lines */
+  --size-sub: 38px;       /* secondary lines */
+  --size-label: 24px;     /* mono labels: smallest text on any slide */
+  --size-figure: 200px;   /* headline numbers */
+
+  /* geometry */
+  --margin: 96px;         /* stage side margin */
+  --hair: 2px;            /* line weight */
+  --radius: 4px;
+}

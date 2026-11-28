@@ -1,0 +1,10 @@
+{
+  "name": "smp-deck",
+  "private": true,
+  "description": "SMP pitch deck. No dependencies: GSAP and fonts are vendored. `npm run dev` only starts a static server.",
+  "scripts": {
+    "dev": "node ../tools/sync-data.mjs && python3 -m http.server 4173",
+    "sync": "node ../tools/sync-data.mjs",
+    "fill": "node ../tools/fill-data.mjs"
+  }
+}
