@@ -156,7 +156,7 @@ def _cards_from_manifest(root: Path) -> list[c.ModelCard]:
 @dataclass
 class Headline:
     run_id: Optional[str]
-    basis: str      # "transfer" | "white_box" | "none"
+    basis: str      # "transfer" | "white_box" | "speckle" | "none"
     note: str       # how it was chosen, in plain words
 
 
@@ -186,6 +186,13 @@ def pick_headline(runs: list[c.Run] | dict[str, c.Run]) -> Headline:
         return Headline(best.run_id, "white_box",
                         "No transfer run that survives the product format was found; fell back to the "
                         "white-box run with the highest vanish rate (an upper bound, not the realistic scenario).")
+    speckle = [r for r in items if r.kind == "stress" and r.name == "speckle" and r.metrics
+               and r.metrics.clean_count > 0 and r.metrics.vanished > 0]
+    if speckle:
+        best = sorted(speckle, key=_rank)[0]
+        return Headline(best.run_id, "speckle",
+                        "No perturbation run was found; leading with the natural stress test (stronger radar "
+                        "speckle) that lost the largest share of detections. This is not an adversarial result.")
     return Headline(None, "none", "No perturbation run with clean detections was found.")
 
 

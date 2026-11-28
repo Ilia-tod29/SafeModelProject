@@ -1,10 +1,10 @@
 {
   "schema_version": "1",
-  "generated_at": "2026-11-28T17:57:14+00:00",
+  "generated_at": "2026-11-28T18:05:58+00:00",
   "provenance": "real",
   "headline": {
-    "run_id": null,
-    "sentence": "No perturbation run with clean detections is available, so no robustness finding can be stated."
+    "run_id": "ai2-vds-frcnn__bosphorus-002__speckle",
+    "sentence": "No adversarial perturbation test was run. Under stronger radar speckle alone (added noise equivalent to 4 looks), with no attacker involved, the detector lost 5 of 9 detected vessels (56%) at Bosphorus northern approaches; across all 8 image chips tested the loss was 27%."
   },
   "scores": [
     {

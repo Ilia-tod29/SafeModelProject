@@ -144,7 +144,11 @@ export function SceneLabels({ model }: { model: StoryModel }) {
           className={`mono absolute left-6 top-[-6px] whitespace-nowrap text-[10px] uppercase tracking-[0.12em] ${SHADOW}`}
           style={{ color: tone }}
         >
-          {tamper ? "Checksum mismatch · rejected" : "Checksum matches · accepted"}
+          {tamper
+            ? "Checksum mismatch · rejected"
+            : model.report?.defense?.checksum?.verified === true
+              ? "Checksum matches · accepted"
+              : "Checksum check · not run in this prototype"}
         </p>
       </Pin>
     </div>

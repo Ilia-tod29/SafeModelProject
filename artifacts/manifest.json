@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "generated_at": "2026-11-28T17:56:44+00:00",
+  "generated_at": "2026-11-28T18:05:56+00:00",
   "scenes": [
     "burgas-20260906",
     "bosphorus-20260907",
@@ -122,6 +122,6 @@
     "ai2-vds-frcnn__varna-001__resolution",
     "ai2-vds-frcnn__varna-001__speckle"
   ],
-  "headline_run_id": null,
+  "headline_run_id": "ai2-vds-frcnn__bosphorus-002__speckle",
   "report": "report/report.json"
 }

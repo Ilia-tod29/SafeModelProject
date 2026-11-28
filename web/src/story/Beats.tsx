@@ -178,7 +178,11 @@ export function TestText({ model, live }: { model: StoryModel; live: boolean }) 
     <div className="max-w-[31rem]">
       <Kicker n="03">The test</Kicker>
       <h2 className="display mt-5 text-[clamp(2.1rem,4.1vw,3.6rem)]">
-        {m?.linf_db != null ? (
+        {run?.kind === "stress" ? (
+          <>
+            Then the radar noise gets <span className="text-signal">heavier</span>. Nothing else.
+          </>
+        ) : m?.linf_db != null ? (
           <>
             Then every pixel shifts by <span className="text-signal">{+m.linf_db.toFixed(1)} dB</span> at most.
           </>
@@ -187,7 +191,9 @@ export function TestText({ model, live }: { model: StoryModel; live: boolean }) 
         )}
       </h2>
       <p className="prose-smp mt-6 text-[17px]">
-        {transfer
+        {run?.kind === "stress"
+          ? "No adversary and no crafted pattern: only stronger speckle, the grain every radar image already carries. The vessels are still there. The model stops reporting them."
+          : transfer
           ? "The noise is crafted on a different, public model. SMP never touches the target's weights. To the eye the image is the same."
           : run?.threat_model === "white_box"
             ? "The noise is computed from the model's own gradients: the worst case. To the eye the image is the same."

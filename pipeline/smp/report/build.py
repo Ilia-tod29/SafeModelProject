@@ -295,6 +295,11 @@ def headline_sentence(run: c.Run, scene: Optional[c.Scene], basis: str, pooled: 
         if m.vanish_rate < grading.SAFE_VANISH_RATE:
             return f"{lead} removed only {lost} at {place}: the detector held up{tail}."
         return f"{lead} removed {lost} at {place}{tail}."
+    if basis == "speckle":
+        looks = run.params.get("looks") or run.params.get("headline") or run.params.get("level")
+        how = f" (added noise equivalent to {fmt_num(float(looks))} looks)" if looks else ""
+        return (f"No adversarial perturbation test was run. Under stronger radar speckle alone{how}, with no "
+                f"attacker involved, the detector lost {lost} at {place}{tail}.")
     lead = (f"No transfer result is available, so this is an upper bound and not a realistic scenario: with full "
             f"access to the detector's weights, a perturbation{size_txt}")
     if m.vanished == 0:
