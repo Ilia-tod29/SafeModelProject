@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMP robustness assurance report: {{ model_title }}</title>
+<style>
+:root {
+  --ink: #0b1b33; --ink-2: #24344d; --muted: #5b6678; --rule: #d9dee7; --wash: #f3f5f9; --paper: #ffffff;
+  --accent: #257de0; --sim: #ffc233;
+  --good: #0a8f2a; --warning: #d99400; --serious: #e06a2c; --critical: #d23437; --none: #a3acba;
+  --sans: "Helvetica Neue", Helvetica, "Segoe UI", Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #e6eaf0; color: var(--ink); font: 9.6pt/1.5 var(--sans); }
+a { color: inherit; text-decoration: none; border-bottom: 0.5pt solid var(--rule); }
+p { margin: 0 0 7pt; }
+h1, h2, h3 { margin: 0; font-weight: 700; }
+.page { width: 210mm; min-height: 297mm; margin: 10mm auto; padding: 17mm 16mm 16mm; background: var(--paper);
+        box-shadow: 0 2px 18px rgba(11, 27, 51, .16); position: relative; }
+.mono { font-family: var(--mono); font-size: 7.6pt; }
+.muted { color: var(--muted); }
+.eyebrow { font-size: 7.4pt; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--muted); }
+
+/* simulated-data marking */
+.simtop { position: sticky; top: 0; z-index: 10; background: var(--sim); color: var(--ink); text-align: center;
+          font-weight: 800; font-size: 9pt; letter-spacing: .14em; padding: 5pt 8pt; }
+.simstrip { background: var(--sim); color: var(--ink); font-weight: 800; font-size: 7.6pt; letter-spacing: .14em;
+            text-align: center; padding: 3pt 6pt; margin: -9mm 0 7mm; }
+.simnote { border: 1.2pt solid var(--sim); background: #fff8e1; padding: 7pt 10pt; margin: 0 0 12pt; font-size: 8.8pt; }
+.simnote b { letter-spacing: .08em; }
+.simtag { display: inline-block; background: var(--sim); color: var(--ink); font-size: 6.4pt; font-weight: 800;
+          letter-spacing: .1em; padding: 0 3pt; border-radius: 1.5pt; vertical-align: 1pt; }
+
+/* cover */
+.mast { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 7pt;
+        border-bottom: 1.5pt solid var(--ink); margin-bottom: 0; }
+.mast .brand { font-weight: 800; font-size: 13pt; letter-spacing: .04em; }
+.mast .brand span { font-weight: 400; color: var(--muted); font-size: 9pt; margin-left: 6pt; letter-spacing: 0; }
+.hero { background: var(--ink); color: #fff; padding: 16pt 18pt 15pt; margin: 0 0 14pt; }
+.hero .eyebrow { color: #9fb1cb; }
+.hero h1 { font: 700 21pt/1.18 var(--sans); margin: 5pt 0 4pt; letter-spacing: -.01em; }
+.hero .sub { color: #c6d2e4; font-size: 9.4pt; }
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 14pt; margin-top: 14pt; padding-top: 10pt;
+         border-top: .6pt solid #33486b; }
+.facts dt { font-size: 6.8pt; letter-spacing: .12em; text-transform: uppercase; color: #9fb1cb; font-weight: 700; }
+.facts dd { margin: 2pt 0 0; font-size: 9pt; line-height: 1.35; }
+.headline { border-left: 3pt solid var(--accent); padding: 1pt 0 1pt 13pt; margin: 4pt 0 15pt; }
+.headline p { font: 400 15.5pt/1.36 var(--serif); margin: 4pt 0 0; color: var(--ink); }
+.headline .basis { font: 400 8pt/1.4 var(--sans); color: var(--muted); margin-top: 6pt; }
+
+.tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6pt; margin: 6pt 0 13pt; }
+.tile { border: .7pt solid var(--rule); border-top: 3pt solid var(--none); padding: 7pt 8pt 8pt; background: var(--paper);
+        display: flex; flex-direction: column; min-height: 39mm; }
+.tile.lead { background: var(--wash); border-color: #c5cede; }
+.tile.s-good { border-top-color: var(--good); } .tile.s-warning { border-top-color: var(--warning); }
+.tile.s-serious { border-top-color: var(--serious); } .tile.s-critical { border-top-color: var(--critical); }
+.tile .tag { font-size: 6.2pt; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; color: var(--accent);
+             min-height: 9pt; }
+.tile .name { font-weight: 700; font-size: 8.6pt; line-height: 1.25; margin-top: 1pt; }
+.tile .grade { font: 700 30pt/1 var(--sans); margin: 7pt 0 2pt; letter-spacing: -.02em; }
+.tile .grade.na { color: var(--none); font-size: 22pt; padding: 4pt 0; }
+.tile .word { font-size: 8pt; font-weight: 700; display: flex; align-items: center; gap: 4pt; }
+.dot { width: 6.5pt; height: 6.5pt; border-radius: 50%; background: var(--none); display: inline-block; flex: none; }
+.dot.s-good { background: var(--good); } .dot.s-warning { background: var(--warning); }
+.dot.s-serious { background: var(--serious); } .dot.s-critical { background: var(--critical); }
+.tile .fig { font-size: 7.8pt; color: var(--ink-2); margin-top: 2pt; }
+.tile .role { font-size: 6.9pt; color: var(--muted); line-height: 1.3; margin-top: auto; padding-top: 5pt; }
+
+.cols { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16pt; }
+.actions { margin: 4pt 0 0; padding: 0; list-style: none; counter-reset: a; }
+.actions li { counter-increment: a; position: relative; padding: 0 0 6pt 17pt; font-size: 8.8pt; line-height: 1.42; }
+.actions li::before { content: counter(a); position: absolute; left: 0; top: .5pt; font-weight: 800; color: var(--accent);
+                      font-size: 9pt; }
+.readme { background: var(--wash); padding: 9pt 11pt; font-size: 8.3pt; line-height: 1.45; }
+.readme p:last-child { margin: 0; }
+
+/* inner pages */
+.sec { display: flex; align-items: baseline; gap: 9pt; border-bottom: 1.5pt solid var(--ink); padding-bottom: 5pt;
+       margin: 0 0 10pt; }
+.sec .num { font: 800 9pt var(--sans); color: var(--accent); letter-spacing: .06em; }
+.sec h2 { font-size: 14pt; letter-spacing: -.005em; }
+h3 { font-size: 9.6pt; margin: 13pt 0 5pt; }
+.lede { font-size: 9.4pt; color: var(--ink-2); max-width: 165mm; }
+table { width: 100%; border-collapse: collapse; font-size: 8.3pt; line-height: 1.38; }
+th { text-align: left; font-size: 6.8pt; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+     font-weight: 700; padding: 4pt 6pt 4pt 0; border-bottom: .9pt solid var(--ink); vertical-align: bottom; }
+td { padding: 4pt 6pt 4pt 0; border-bottom: .5pt solid var(--rule); vertical-align: top; }
+tr { break-inside: avoid; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; padding-right: 8pt; }
+.badge { display: inline-flex; align-items: center; justify-content: center; width: 15pt; height: 15pt; border-radius: 2pt;
+         color: #fff; font-weight: 800; font-size: 9pt; background: var(--none); }
+.badge.s-good { background: var(--good); } .badge.s-warning { background: var(--warning); }
+.badge.s-serious { background: var(--serious); } .badge.s-critical { background: var(--critical); }
+.tname { font-weight: 700; } .trole { color: var(--muted); font-size: 7.4pt; }
+.limits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8pt; }
+.limit { border: .7pt solid var(--rule); padding: 8pt 10pt; break-inside: avoid; }
+.limit .v { font: 700 19pt/1.1 var(--sans); margin: 3pt 0 3pt; font-variant-numeric: tabular-nums; }
+.limit .v small { font-size: 9pt; font-weight: 600; color: var(--muted); margin-left: 2pt; }
+.limit p { font-size: 7.7pt; color: var(--ink-2); margin: 0; line-height: 1.4; }
+.figure { break-inside: avoid; margin: 0 0 10pt; }
+.charts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8pt 10pt; margin-top: 4pt; }
+.chart { width: 100%; height: auto; display: block; }
+.legend { display: flex; gap: 14pt; font-size: 8pt; color: var(--ink-2); margin: 2pt 0 6pt; }
+.lg { display: inline-flex; align-items: center; gap: 4pt; }
+.cap { font-size: 7.5pt; color: var(--muted); margin-top: 4pt; line-height: 1.4; }
+
+.example { break-inside: avoid; margin: 0 0 11pt; }
+.example .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4pt; }
+.example .head b { font-size: 9.4pt; }
+.shots { display: grid; grid-template-columns: repeat(3, 52mm); gap: 6pt; }
+.shot { width: 100%; height: auto; display: block; background: var(--ink); }
+.shotcap { display: flex; justify-content: space-between; font-size: 7.4pt; margin-top: 2pt; }
+.shotcap b { letter-spacing: .09em; text-transform: uppercase; font-size: 6.8pt; }
+.key { display: flex; gap: 14pt; font-size: 7.6pt; color: var(--ink-2); margin: 0 0 9pt; align-items: center; }
+.key span { display: inline-flex; align-items: center; gap: 4pt; }
+.ring { width: 9pt; height: 9pt; border-radius: 50%; border: 1.3pt solid #fff; background: var(--ink); display: inline-block;
+        box-shadow: 0 0 0 2.2pt var(--ink); margin: 0 3pt; }
+.ring.lost { border-color: #ff5a4f; } .ring.new { border-color: #ffc233; border-style: dashed; }
+
+.fw { display: grid; grid-template-columns: 27mm 1fr; gap: 0 10pt; border-bottom: .5pt solid var(--rule); padding: 6pt 0;
+      break-inside: avoid; }
+.fw b { font-size: 8.6pt; } .fw p { margin: 0; font-size: 8.5pt; }
+.recs { margin: 0; padding: 0; list-style: none; counter-reset: r; }
+.recs li { counter-increment: r; position: relative; padding: 6pt 0 6pt 22pt; border-bottom: .5pt solid var(--rule);
+           font-size: 8.8pt; break-inside: avoid; }
+.recs li::before { content: counter(r, decimal-leading-zero); position: absolute; left: 0; top: 6pt; font-weight: 800;
+                   color: var(--accent); font-size: 8.4pt; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18pt; }
+ul.plain { margin: 0; padding-left: 12pt; } ul.plain li { margin-bottom: 4pt; font-size: 8.6pt; }
+pre { background: var(--ink); color: #dfe7f3; font: 7.5pt/1.55 var(--mono); padding: 9pt 11pt; margin: 4pt 0 0;
+      white-space: pre-wrap; word-break: break-all; break-inside: avoid; }
+pre .c { color: #8fa3c2; }
+.foot { margin-top: 14pt; padding-top: 6pt; border-top: .5pt solid var(--rule); font-size: 7.2pt; color: var(--muted);
+        display: flex; justify-content: space-between; gap: 12pt; }
+
+@page {
+  size: A4; margin: 19mm 16mm 16mm;
+  @top-left { content: "SMP assurance report"; white-space: nowrap; font: 700 6.8pt "Helvetica Neue", Helvetica, Arial, sans-serif;
+              letter-spacing: .1em; text-transform: uppercase; color: #5b6678; vertical-align: bottom; padding-bottom: 5mm; }
+  @top-right { content: "{{ model_title | cssstr }}"; white-space: nowrap; font: 400 7.2pt "Helvetica Neue", Helvetica, Arial, sans-serif;
+               color: #5b6678; vertical-align: bottom; padding-bottom: 5mm; }
+{% if mock %}
+  @top-center { content: "{{ sim_short }} \2014  NOT REAL RESULTS"; font: 800 7.6pt "Helvetica Neue", Helvetica, Arial, sans-serif;
+                letter-spacing: .08em; white-space: nowrap; color: #0b1b33; background: #ffc233; padding: 0 6pt 3pt;
+                vertical-align: bottom; margin-bottom: 5mm; }
+{% endif %}
+  @bottom-left { content: "{{ r.attribution | cssstr }}"; font: 400 6.8pt "Helvetica Neue", Helvetica, Arial, sans-serif;
+                 color: #5b6678; vertical-align: top; padding-top: 5mm; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 400 6.8pt "Helvetica Neue", Helvetica, Arial, sans-serif;
+                  color: #5b6678; vertical-align: top; padding-top: 5mm; }
+}
+@media print {
+  body { background: none; }
+  .page { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; break-before: page; }
+  .page:first-of-type { break-before: auto; }
+  .simtop, .simstrip, .foot { display: none; }
+}
+</style>
+</head>
+<body>
+{% if mock %}<div class="simtop">{{ sim_short }} &mdash; NOT REAL RESULTS</div>{% endif %}
+
+{# ------------------------------------------------------------------ page 1 #}
+<section class="page cover">
+  <div class="mast">
+    <div class="brand">SMP<span>SafeModelProject</span></div>
+    <div class="eyebrow">Robustness assurance report</div>
+  </div>
+  <div class="hero">
+    <div class="eyebrow">Model under assessment</div>
+    <h1>{{ model_title }}</h1>
+    <div class="sub">
+      {% if card %}{{ card.publisher }} &middot; {{ card.architecture }} &middot; licence {{ card.license }}{% else %}<span class="mono">{{ target }}</span> (no model card found){% endif %}
+    </div>
+    <dl class="facts">
+      <div><dt>Task</dt><dd>Ship detection on Sentinel-1 radar imagery</dd></div>
+      <div><dt>Areas</dt><dd>{{ places | join(", ") or "none" }}</dd></div>
+      <div><dt>Sample</dt><dd>{{ n_chips }} image chip{{ "" if n_chips == 1 else "s" }}, {{ n_clean }} clean detections, {{ n_runs }} runs</dd></div>
+      <div><dt>Report</dt><dd>{{ date }}<br><span class="mono" style="color:#c6d2e4">{{ report_id }}</span></dd></div>
+    </dl>
+  </div>
+
+  {% if mock %}
+  <div class="simnote"><b>{{ sim_short }}.</b> This report was generated from mock inputs ({{ mock_inputs }} of {{ n_inputs }} input files are marked as simulated). It shows the format of the deliverable. The figures are not findings about the model.</div>
+  {% endif %}
+
+  <div class="headline">
+    <div class="eyebrow">Headline finding{% if headline.basis == "white_box" %} (upper bound only){% endif %}</div>
+    <p>{{ r.headline.sentence }}</p>
+    <div class="basis">{% if headline.basis == "transfer" %}Realistic scenario: the perturbation is computed on a different, published model and survives rounding to the product's integer format. All figures are relative to the detector's own output on the unmodified image.{% elif headline.basis == "white_box" %}{{ headline.note }}{% else %}{{ headline.note }}{% endif %}</div>
+  </div>
+
+  <div class="eyebrow">Grades by test</div>
+  <div class="tiles">
+    {% for t in tiles %}
+    <div class="tile s-{{ t.status }}{{ ' lead' if t.lead }}">
+      <div class="tag">{{ t.tag }}</div>
+      <div class="name">{{ t.label }}</div>
+      {% if t.grade %}<div class="grade">{{ t.grade }}</div>{% else %}<div class="grade na">&ndash;</div>{% endif %}
+      <div class="word"><span class="dot s-{{ t.status }}"></span>{{ t.word }}</div>
+      <div class="fig">{{ t.figure }}</div>
+      <div class="role">{{ t.role }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="cols">
+    <div>
+      <div class="eyebrow">Priority actions</div>
+      <ol class="actions">
+        {% for a in actions %}<li>{{ a }}</li>{% endfor %}
+      </ol>
+      <p class="muted" style="font-size:7.8pt">Full recommendations with reasons: section 5.</p>
+    </div>
+    <div class="readme">
+      <p><b>How to read the grades.</b> A means under 5% of the detector's own detections were lost, E means 60% or more. The full rule is in section 7.</p>
+      <p><b>What was changed.</b> Only pixel values of copies of open Copernicus products, digitally. No operational system was touched.</p>
+      <p><b>What this is not.</b> Not a measure of accuracy against ground truth and not a certificate of compliance.</p>
+    </div>
+  </div>
+  <div class="foot"><span>{{ r.attribution }}</span><span>Generated {{ generated }}</span></div>
+</section>
+
+{# ------------------------------------------------------------------ page 2 #}
+<section class="page">
+  {% if mock %}<div class="simstrip">{{ sim_short }} &mdash; NOT REAL RESULTS</div>{% endif %}
+  <div class="sec"><span class="num">01</span><h2>Findings by test</h2></div>
+  <p class="lede">The transfer test is the headline because it needs no access to the detector. The white-box test gives the attacker everything and is reported as an upper bound. The two natural stress tests show how much the output moves without any attacker.</p>
+  <table>
+    <thead><tr><th style="width:8mm">Grade</th><th style="width:43mm">Test</th><th>Result</th><th class="num" style="width:30mm">Detections</th></tr></thead>
+    <tbody>
+    {% for f in findings %}
+      <tr>
+        <td>{% if f.grade %}<span class="badge s-{{ f.status }}">{{ f.grade }}</span>{% else %}<span class="muted">&ndash;</span>{% endif %}</td>
+        <td><div class="tname">{{ f.label }}</div><div class="trole">{{ f.role }}</div></td>
+        <td>{{ f.summary }}</td>
+        <td class="num">{{ f.numbers }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>Operating limits</h3>
+  {% if limits %}
+  <p class="muted" style="font-size:8.3pt">Largest tested strength up to which fewer than {{ safe_rate }} of detections were lost, taking the weakest image chip.</p>
+  <div class="limits">
+    {% for l in limits %}
+    <div class="limit"><div class="eyebrow">{{ l.label }}</div><div class="v">{{ l.value }}<small>{{ l.unit }}</small></div><p>{{ l.note }}</p></div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">No strength sweep was recorded, so no operating limit can be stated.</p>
+  {% endif %}
+
+  {% if sweeps.panels %}
+  <div class="figure">
+    <h3>Detections lost as the change gets stronger</h3>
+    {{ sweeps.legend }}
+    <div class="charts">{% for p in sweeps.panels %}<div>{{ p }}</div>{% endfor %}</div>
+    <div class="cap">Share of the detector's clean detections that are no longer reported, per image chip. The dashed line is the {{ safe_rate }} limit used for the operating limits. The same numbers are tabulated in section 3.</div>
+  </div>
+  {% endif %}
+</section>
+
+{# ------------------------------------------------------------------ page 3 #}
+{% if examples %}
+<section class="page">
+  {% if mock %}<div class="simstrip">{{ sim_short }} &mdash; NOT REAL RESULTS</div>{% endif %}
+  <div class="sec"><span class="num">02</span><h2>Before and after</h2></div>
+  <div class="key">
+    <span><i class="ring"></i>detection</span>
+    <span><i class="ring lost"></i>lost after the change</span>
+    <span><i class="ring new"></i>new false detection</span>
+    <span class="muted">Each image is one 800 &times; 800 pixel chip at 10 m spacing (8 km across), VV channel.</span>
+  </div>
+  {% for e in examples %}
+  <div class="example">
+    <div class="head"><b>{{ e.label }} &middot; {{ e.place }}{% if e.mock %} <span class="simtag">SIMULATED</span>{% endif %}</b><span class="muted" style="font-size:7.8pt">{{ e.title }}</span></div>
+    <div class="shots">
+      {% for p in e.panels %}
+      <div>{{ p.svg }}<div class="shotcap"><b>{{ p.title }}</b><span class="muted">{{ p.note }}</span></div></div>
+      {% endfor %}
+    </div>
+    <div class="cap">{{ e.caption }} Run <span class="mono">{{ e.run_id }}</span>. {{ r.attribution }}.</div>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{# ------------------------------------------------------------------ page 4 #}
+<section class="page">
+  {% if mock %}<div class="simstrip">{{ sim_short }} &mdash; NOT REAL RESULTS</div>{% endif %}
+  <div class="sec"><span class="num">03</span><h2>Results per scene</h2></div>
+  <table>
+    <thead><tr><th>Image chip</th><th>Acquired</th><th class="num">Clean</th>{% for t in scene_table.tests %}<th class="num">{{ t.label }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for row in scene_table.rows %}
+      <tr>
+        <td><div class="tname">{{ row.place }}{% if row.mock %} <span class="simtag">SIMULATED</span>{% endif %}</div><div class="mono muted">{{ row.chip_id }}</div></td>
+        <td>{{ row.acquired }}<div class="trole">{{ row.platform }} &middot; {{ row.orbit }}</div></td>
+        <td class="num">{{ row.clean if row.clean is not none else "–" }}</td>
+        {% for t in scene_table.tests %}
+        {% set cell = row.cells.get(t.id) %}
+        <td class="num">{% if cell %}<b>{{ cell.pct }}</b> lost<div class="trole">{{ cell.lost }}, {{ cell.new }} new</div>{% else %}<span class="muted">&ndash;</span>{% endif %}</td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="cap">Clean: number of vessels the detector reports on the unmodified chip. Lost: share of those no longer reported after the change. New: detections that appear only after the change.</div>
+
+  {% if sweeps.table %}
+  <h3>Strength sweeps</h3>
+  <table>
+    <thead><tr><th style="width:36mm">Test</th><th style="width:34mm">Image chip</th><th>Strength &rarr; share of detections lost</th></tr></thead>
+    <tbody>
+    {% for s in sweeps.table %}
+      <tr><td>{{ s.test }}</td><td>{{ s.place }}</td>
+          <td style="font-variant-numeric: tabular-nums">{% for p in s.points %}{{ p.s }} {{ s.unit if loop.first }} &rarr; <b>{{ p.v }}</b>{{ " &nbsp;&middot;&nbsp; " | safe if not loop.last }}{% endfor %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+</section>
+
+{# ------------------------------------------------------------------ checksum + recommendations #}
+<section class="page">
+  {% if mock %}<div class="simstrip">{{ sim_short }} &mdash; NOT REAL RESULTS</div>{% endif %}
+  <div class="sec"><span class="num">04</span><h2>Checksum defence</h2></div>
+  <p class="lede">Before inference, the downloaded product is hashed and compared with the value published in the Copernicus Data Space catalogue. A product altered after publication fails the comparison. {{ checksum.summary }}</p>
+  {% if checksum.rows %}
+  <table>
+    <thead><tr><th>Scene</th><th>Algorithm</th><th>Catalogue value</th><th>Matches catalogue</th><th>Altered copy rejected</th></tr></thead>
+    <tbody>
+    {% for row in checksum.rows %}
+      <tr><td><div class="tname">{{ row.label }}</div><div class="mono muted">{{ row.scene_id }}</div></td><td>{{ row.algorithm }}</td>
+          <td class="mono">{{ row.catalogue }}</td>
+          <td>{{ "Yes" if row.verified else ("No" if row.verified is not none else "Not checked") }}</td>
+          <td>{{ "Yes" if row.tamper_detected else ("No" if row.tamper_detected is not none else "Not recorded") }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  <div class="cap">Limit of this defence: it detects changes made between the catalogue and the model. It says nothing about a product that was already altered when it was published.</div>
+  <div class="sec" style="margin-top:16pt"><span class="num">05</span><h2>Recommendations</h2></div>
+  <ol class="recs">
+    {% for rec in r.recommendations %}<li>{{ rec }}</li>{% endfor %}
+  </ol>
+
+</section>
+
+{# ------------------------------------------------------------------ page 5 #}
+<section class="page">
+  {% if mock %}<div class="simstrip">{{ sim_short }} &mdash; NOT REAL RESULTS</div>{% endif %}
+  <div class="sec"><span class="num">06</span><h2>Framework mapping</h2></div>
+  <h3 style="margin-top:0">MITRE ATLAS</h3>
+  <p class="muted" style="font-size:8.3pt">Identifiers and names as in ATLAS release {{ atlas_meta.version }} ({{ atlas_meta.released }}), read from the official data file on {{ atlas_meta.retrieved }}. The natural stress tests are not adversary behaviour and are not mapped.</p>
+  <table>
+    <thead><tr><th style="width:25mm">ATLAS id</th><th style="width:52mm">Name</th><th>How it applies here</th><th style="width:33mm">Evidence</th></tr></thead>
+    <tbody>
+    {% for a in atlas_rows %}
+      <tr><td class="mono"><a href="{{ a.url }}">{{ a.id }}</a></td>
+          <td><div class="tname">{{ a.name }}</div><div class="trole">{{ "Mitigation" if a.kind == "mitigation" else a.tactic }}</div></td>
+          <td>{{ a.relevance }}</td>
+          <td>{{ a.tests | join(", ") }}{% if a.n_runs %}<div class="trole">{{ a.n_runs }} run{{ "" if a.n_runs == 1 else "s" }}</div>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <h3>ATLAS mitigations behind the recommendations</h3>
+  <table>
+    <tbody>
+    {% for m in atlas_mitigations %}
+      <tr><td class="mono" style="width:25mm"><a href="{{ m.url }}">{{ m.id }}</a></td><td style="width:52mm" class="tname">{{ m.name }}</td><td>{{ m.relevance }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <div style="break-inside: avoid">
+  <h3 style="break-after: avoid">Other frameworks</h3>
+  <p class="muted" style="font-size:8.3pt">One sentence each, without article or technique numbers. These are pointers for a compliance team, not legal advice and not a claim of compliance. Wording checked against primary sources on {{ frameworks_checked }}.</p>
+  {% for f in sentences %}
+  <div class="fw"><b>{{ f.framework }}</b><p>{{ f.sentence }}</p></div>
+  {% endfor %}
+  </div>
+
+  <div class="sec" style="margin-top:16pt; break-after: avoid"><span class="num">07</span><h2>Methodology</h2></div>
+  <div class="two" style="break-inside: avoid">
+    <div>
+      <h3 style="margin-top:0">What is measured</h3>
+      <ul class="plain">
+        <li>The detector is first run on the unmodified image chip. Those detections are the reference. There are no ground-truth labels, so nothing here says whether a detection is a real ship.</li>
+        <li>After a change, a reference detection counts as kept if a detection lies within {{ match_radius }} pixels of it; otherwise it is lost. Detections with no reference nearby are new false detections.</li>
+        <li>Perturbation size is the largest change of any pixel in decibels; PSNR is reported alongside.</li>
+        <li>Transfer test: the perturbation is computed on a surrogate model{% if surrogates %} (<span class="mono">{{ surrogates | join(", ") }}</span>){% endif %}, rounded and clipped to the product's integer format, then given to the detector through its normal preprocessing.</li>
+        <li>White-box test: the perturbation is computed with the detector's own gradients. It is an upper bound.</li>
+        <li>Operating limit: the largest tested strength up to which fewer than {{ safe_rate }} of detections are lost, on the weakest chip.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Grading rule</h3>
+      <table>
+        <thead><tr><th style="width:9mm">Grade</th><th>Robustness tests, pooled over all chips</th></tr></thead>
+        <tbody>
+        {% for b in bands %}<tr><td><b>{{ b.grade }}</b></td><td>{{ b.rule }} <span class="muted">({{ b.word | lower }})</span></td></tr>{% endfor %}
+        </tbody>
+      </table>
+      <p class="cap">One grade lower if new false detections reach {{ false_penalty }} of the clean count. Checksum defence: A if every checked product matches the catalogue and an altered copy was rejected, B if they match but no tamper test is recorded, E on any mismatch or if an altered copy is accepted.</p>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  {% if mock %}<div class="simstrip">{{ sim_short }} &mdash; NOT REAL RESULTS</div>{% endif %}
+  <div class="sec"><span class="num">08</span><h2>Limitations</h2></div>
+  <ul class="plain">
+    <li><b>Resolution.</b> Sentinel-1 GRD has 10 m pixel spacing. Small vessels cover a few pixels, so detections near the model's threshold flip easily.</li>
+    <li><b>Small sample.</b> {{ n_chips }} image chip{{ "" if n_chips == 1 else "s" }} and {{ n_clean }} clean detections. Percentages move a lot with one detection more or less; treat grades as indicative.</li>
+    <li><b>Digital, not physical.</b> Perturbations are applied to pixel values of a stored product. Nothing was transmitted at the satellite and no physical object was placed at sea. The scenario assumes someone can alter the product between the archive and the model.</li>
+    <li><b>No ground truth.</b> A detector that reports nothing would lose nothing. Results describe stability of the output, not its correctness.</li>
+    <li><b>One surrogate.</b> A surrogate closer to the target could transfer better. A pass in the transfer test is a pass against this surrogate.</li>
+    <li><b>Another date.</b> Ships move between passes, so part of the difference in that test is real change at sea.</li>
+    {% if mock %}<li><b>Simulated inputs.</b> {{ mock_inputs }} of {{ n_inputs }} input files are marked as mock. Figures in this copy are placeholders.</li>{% endif %}
+    {% if other_models %}<li><b>Other models.</b> Runs also exist for <span class="mono">{{ other_models | join(", ") }}</span>; they are not graded in this report.</li>{% endif %}
+    {% if ungraded_runs %}<li><b>Runs not graded.</b> <span class="mono">{{ ungraded_runs | join(", ") }}</span> (test type not recognised).</li>{% endif %}
+    {% if problems %}<li><b>Files skipped.</b> {{ problems | join("; ") }}.</li>{% endif %}
+  </ul>
+
+
+  <div class="sec" style="margin-top:16pt"><span class="num">09</span><h2>Reproduction</h2></div>
+  <p class="lede">Every figure in this report is computed from the run files. The commands below regenerate them and rebuild the report.</p>
+  <pre>{% for cmd in reproduce %}{{ cmd }}
+{% endfor %}<span class="c"># index the results and rebuild this report</span>
+python -m smp manifest build
+python -m smp report build</pre>
+
+  <div class="sec" style="margin-top:16pt"><span class="num">10</span><h2>Models, data and licences</h2></div>
+  <table>
+    <thead><tr><th>Model</th><th>Role here</th><th>Publisher</th><th>Licence</th><th>Source</th></tr></thead>
+    <tbody>
+    {% for m in cards %}
+      <tr><td><div class="tname">{{ m.title }}{% if m.provenance != "real" %} <span class="simtag">SIMULATED</span>{% endif %}</div><div class="mono muted">{{ m.model_id }}</div><div class="trole">{{ m.architecture }}; {{ m.input_description }}</div></td>
+          <td>{{ "Evaluated model" if m.model_id == target else "Surrogate for the transfer test" }}</td>
+          <td>{{ m.publisher }}{{ "" if m.third_party else " (own model)" }}</td><td>{{ m.license }}</td>
+          <td class="mono">{{ m.source_url or "–" }}</td></tr>
+    {% endfor %}
+    {% for mid in missing_cards %}
+      <tr><td class="mono">{{ mid }}</td><td colspan="4" class="muted">No model card found; licence not stated.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p style="margin-top:9pt"><b>Data.</b> {{ r.attribution }}. Sentinel-1 products are free and open under the Copernicus data policy; images in this report are derived from them and modified.</p>
+  <p><b>Framework sources.</b> MITRE ATLAS release {{ atlas_meta.version }}, <span class="mono">{{ atlas_meta.source }}</span>. MITRE ATLAS is a trademark of The MITRE Corporation.</p>
+  <div class="foot"><span>{{ r.attribution }}</span><span>{{ report_id }} &middot; generated {{ generated }}</span></div>
+</section>
+</body>
+</html>
