@@ -1,0 +1,77 @@
+{
+  "schema_version": "1",
+  "scene_id": "varna-20261122",
+  "aoi": "varna",
+  "aoi_label": "Varna roadstead",
+  "product_name": "S1A_IW_GRDH_1SDV_20261122T041431_MOCK_000036_000000_0000",
+  "platform": "S1A",
+  "acquired_at": "2026-11-22T04:14:31Z",
+  "orbit_direction": "DESCENDING",
+  "relative_orbit": 36,
+  "polarisations": [
+    "VV",
+    "VH"
+  ],
+  "channels": [
+    "vv",
+    "vh"
+  ],
+  "units": "dn",
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          26.75,
+          42.300000000000004
+        ],
+        [
+          29.65,
+          42.300000000000004
+        ],
+        [
+          29.65,
+          44.199999999999996
+        ],
+        [
+          26.75,
+          44.199999999999996
+        ],
+        [
+          26.75,
+          42.300000000000004
+        ]
+      ]
+    ]
+  },
+  "historical_scene_id": null,
+  "source": "mock fixture",
+  "checksums": [
+    {
+      "algorithm": "MD5",
+      "catalogue_value": "00000000000000000000000000000000",
+      "local_value": "00000000000000000000000000000000",
+      "verified": true
+    }
+  ],
+  "quicklook": "scenes/varna-20261122/quicklook.webp",
+  "chips": [
+    {
+      "chip_id": "varna-000",
+      "col_off": 9000,
+      "row_off": 6000,
+      "width": 800,
+      "height": 800,
+      "bounds_lonlat": [
+        27.95,
+        43.1,
+        28.25,
+        43.3
+      ],
+      "npy": "chips/varna-20261122/varna-000.npy",
+      "quicklook": "scenes/varna-20261122/chips/varna-000.webp"
+    }
+  ],
+  "attribution": "Contains modified Copernicus Sentinel data 2026",
+  "provenance": "mock"
+}

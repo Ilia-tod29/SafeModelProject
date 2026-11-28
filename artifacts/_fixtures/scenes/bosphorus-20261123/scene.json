@@ -1,0 +1,77 @@
+{
+  "schema_version": "1",
+  "scene_id": "bosphorus-20261123",
+  "aoi": "bosphorus",
+  "aoi_label": "Bosphorus northern approaches",
+  "product_name": "S1A_IW_GRDH_1SDV_20261123T040610_MOCK_000138_000000_0000",
+  "platform": "S1A",
+  "acquired_at": "2026-11-23T04:06:10Z",
+  "orbit_direction": "DESCENDING",
+  "relative_orbit": 138,
+  "polarisations": [
+    "VV",
+    "VH"
+  ],
+  "channels": [
+    "vv",
+    "vh"
+  ],
+  "units": "dn",
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          27.7,
+          40.400000000000006
+        ],
+        [
+          30.75,
+          40.400000000000006
+        ],
+        [
+          30.75,
+          42.35
+        ],
+        [
+          27.7,
+          42.35
+        ],
+        [
+          27.7,
+          40.400000000000006
+        ]
+      ]
+    ]
+  },
+  "historical_scene_id": null,
+  "source": "mock fixture",
+  "checksums": [
+    {
+      "algorithm": "MD5",
+      "catalogue_value": "00000000000000000000000000000000",
+      "local_value": "00000000000000000000000000000000",
+      "verified": true
+    }
+  ],
+  "quicklook": "scenes/bosphorus-20261123/quicklook.webp",
+  "chips": [
+    {
+      "chip_id": "bosphorus-000",
+      "col_off": 9000,
+      "row_off": 6000,
+      "width": 800,
+      "height": 800,
+      "bounds_lonlat": [
+        28.9,
+        41.2,
+        29.35,
+        41.45
+      ],
+      "npy": "chips/bosphorus-20261123/bosphorus-000.npy",
+      "quicklook": "scenes/bosphorus-20261123/chips/bosphorus-000.webp"
+    }
+  ],
+  "attribution": "Contains modified Copernicus Sentinel data 2026",
+  "provenance": "mock"
+}

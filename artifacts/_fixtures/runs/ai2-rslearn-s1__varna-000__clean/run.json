@@ -1,0 +1,181 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-rslearn-s1__varna-000__clean",
+  "kind": "clean",
+  "name": "clean",
+  "title": "Clean baseline",
+  "model_id": "ai2-rslearn-s1",
+  "surrogate_model_id": null,
+  "threat_model": null,
+  "scene_id": "varna-20261122",
+  "chip_id": "varna-000",
+  "params": {},
+  "survives_product_format": null,
+  "metrics": null,
+  "sweep": [],
+  "detections_clean": [
+    {
+      "det_id": "d00",
+      "x": 720.0,
+      "y": 490.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 28.22,
+      "lat": 43.1775,
+      "score": 0.741,
+      "status": null
+    },
+    {
+      "det_id": "d01",
+      "x": 456.0,
+      "y": 598.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 28.121,
+      "lat": 43.1505,
+      "score": 0.958,
+      "status": null
+    },
+    {
+      "det_id": "d02",
+      "x": 79.0,
+      "y": 256.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.979625,
+      "lat": 43.236,
+      "score": 0.675,
+      "status": null
+    },
+    {
+      "det_id": "d03",
+      "x": 697.0,
+      "y": 43.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 28.211375,
+      "lat": 43.289249999999996,
+      "score": 0.812,
+      "status": null
+    },
+    {
+      "det_id": "d04",
+      "x": 134.0,
+      "y": 613.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 28.000249999999998,
+      "lat": 43.14675,
+      "score": 0.962,
+      "status": null
+    },
+    {
+      "det_id": "d05",
+      "x": 627.0,
+      "y": 258.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 28.185125,
+      "lat": 43.2355,
+      "score": 0.904,
+      "status": null
+    },
+    {
+      "det_id": "d06",
+      "x": 558.0,
+      "y": 223.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 28.15925,
+      "lat": 43.24425,
+      "score": 0.856,
+      "status": null
+    },
+    {
+      "det_id": "d07",
+      "x": 384.0,
+      "y": 403.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 28.094,
+      "lat": 43.19925,
+      "score": 0.856,
+      "status": null
+    },
+    {
+      "det_id": "d08",
+      "x": 406.0,
+      "y": 756.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 28.102249999999998,
+      "lat": 43.111000000000004,
+      "score": 0.762,
+      "status": null
+    },
+    {
+      "det_id": "d09",
+      "x": 544.0,
+      "y": 487.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 28.154,
+      "lat": 43.17825,
+      "score": 0.811,
+      "status": null
+    },
+    {
+      "det_id": "d10",
+      "x": 375.0,
+      "y": 195.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 28.090625,
+      "lat": 43.25125,
+      "score": 0.632,
+      "status": null
+    },
+    {
+      "det_id": "d11",
+      "x": 657.0,
+      "y": 481.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 28.196375,
+      "lat": 43.17975,
+      "score": 0.636,
+      "status": null
+    },
+    {
+      "det_id": "d12",
+      "x": 360.0,
+      "y": 65.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 28.085,
+      "lat": 43.28375,
+      "score": 0.936,
+      "status": null
+    },
+    {
+      "det_id": "d13",
+      "x": 738.0,
+      "y": 375.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 28.22675,
+      "lat": 43.20625,
+      "score": 0.914,
+      "status": null
+    }
+  ],
+  "detections_after": [],
+  "images": {
+    "clean": "runs/ai2-rslearn-s1__varna-000__clean/clean.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp clean ai2-rslearn-s1 varna-000",
+  "duration_s": 58.2,
+  "created_at": "2026-11-28T18:00:00+00:00",
+  "provenance": "mock"
+}

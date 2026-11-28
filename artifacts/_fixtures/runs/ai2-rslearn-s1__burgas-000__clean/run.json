@@ -1,0 +1,126 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-rslearn-s1__burgas-000__clean",
+  "kind": "clean",
+  "name": "clean",
+  "title": "Clean baseline",
+  "model_id": "ai2-rslearn-s1",
+  "surrogate_model_id": null,
+  "threat_model": null,
+  "scene_id": "burgas-20261121",
+  "chip_id": "burgas-000",
+  "params": {},
+  "survives_product_format": null,
+  "metrics": null,
+  "sweep": [],
+  "detections_clean": [
+    {
+      "det_id": "d00",
+      "x": 745.0,
+      "y": 100.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.825937500000002,
+      "lat": 42.575,
+      "score": 0.741,
+      "status": null
+    },
+    {
+      "det_id": "d01",
+      "x": 144.0,
+      "y": 621.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.563,
+      "lat": 42.44475,
+      "score": 0.986,
+      "status": null
+    },
+    {
+      "det_id": "d02",
+      "x": 604.0,
+      "y": 661.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.76425,
+      "lat": 42.43475,
+      "score": 0.843,
+      "status": null
+    },
+    {
+      "det_id": "d03",
+      "x": 344.0,
+      "y": 177.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.6505,
+      "lat": 42.55575,
+      "score": 0.659,
+      "status": null
+    },
+    {
+      "det_id": "d04",
+      "x": 111.0,
+      "y": 373.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.5485625,
+      "lat": 42.50675,
+      "score": 0.837,
+      "status": null
+    },
+    {
+      "det_id": "d05",
+      "x": 359.0,
+      "y": 145.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.657062500000002,
+      "lat": 42.56375,
+      "score": 0.886,
+      "status": null
+    },
+    {
+      "det_id": "d06",
+      "x": 369.0,
+      "y": 373.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.6614375,
+      "lat": 42.50675,
+      "score": 0.745,
+      "status": null
+    },
+    {
+      "det_id": "d07",
+      "x": 207.0,
+      "y": 289.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.5905625,
+      "lat": 42.52775,
+      "score": 0.759,
+      "status": null
+    },
+    {
+      "det_id": "d08",
+      "x": 500.0,
+      "y": 655.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.71875,
+      "lat": 42.43625,
+      "score": 0.641,
+      "status": null
+    }
+  ],
+  "detections_after": [],
+  "images": {
+    "clean": "runs/ai2-rslearn-s1__burgas-000__clean/clean.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp clean ai2-rslearn-s1 burgas-000",
+  "duration_s": 59.4,
+  "created_at": "2026-11-28T18:00:00+00:00",
+  "provenance": "mock"
+}

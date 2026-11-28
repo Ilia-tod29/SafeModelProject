@@ -1,0 +1,10 @@
+data/
+.env
+.env.*
+node_modules/
+.next/
+__pycache__/
+*.pyc
+.DS_Store
+.claude/
+*.egg-info/

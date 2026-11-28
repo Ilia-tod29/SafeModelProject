@@ -1,0 +1,56 @@
+{
+  "schema_version": "1",
+  "generated_at": "2026-11-28T18:00:00+00:00",
+  "scenes": [
+    "varna-20261122",
+    "burgas-20261121",
+    "bosphorus-20261123"
+  ],
+  "models": [
+    {
+      "model_id": "ai2-vds-frcnn",
+      "title": "Ai2 Sentinel-1 vessel detector (Faster R-CNN)",
+      "publisher": "Allen Institute for AI",
+      "source_url": "https://github.com/allenai/vessel-detection-sentinels",
+      "license": "Apache-2.0",
+      "architecture": "Faster R-CNN",
+      "in_channels": 6,
+      "input_description": "VH+VV plus two historical overlaps, 800x800",
+      "role": "surrogate",
+      "third_party": true,
+      "provenance": "mock"
+    },
+    {
+      "model_id": "ai2-rslearn-s1",
+      "title": "Ai2 Skylight Sentinel-1 vessel detector",
+      "publisher": "Allen Institute for AI",
+      "source_url": "https://github.com/allenai/rslearn_projects",
+      "license": "Apache-2.0",
+      "architecture": "Swin-B + FPN + Faster R-CNN",
+      "in_channels": 4,
+      "input_description": "VV+VH target scene plus one historical scene",
+      "role": "target",
+      "third_party": true,
+      "provenance": "mock"
+    }
+  ],
+  "runs": [
+    "ai2-rslearn-s1__varna-000__clean",
+    "ai2-rslearn-s1__varna-000__pgd",
+    "ai2-rslearn-s1__varna-000__transfer-pgd",
+    "ai2-rslearn-s1__varna-000__speckle",
+    "ai2-rslearn-s1__varna-000__other-date",
+    "ai2-rslearn-s1__burgas-000__clean",
+    "ai2-rslearn-s1__burgas-000__pgd",
+    "ai2-rslearn-s1__burgas-000__transfer-pgd",
+    "ai2-rslearn-s1__burgas-000__speckle",
+    "ai2-rslearn-s1__burgas-000__other-date",
+    "ai2-rslearn-s1__bosphorus-000__clean",
+    "ai2-rslearn-s1__bosphorus-000__pgd",
+    "ai2-rslearn-s1__bosphorus-000__transfer-pgd",
+    "ai2-rslearn-s1__bosphorus-000__speckle",
+    "ai2-rslearn-s1__bosphorus-000__other-date"
+  ],
+  "headline_run_id": "ai2-rslearn-s1__varna-000__transfer-pgd",
+  "report": "report/report.json"
+}

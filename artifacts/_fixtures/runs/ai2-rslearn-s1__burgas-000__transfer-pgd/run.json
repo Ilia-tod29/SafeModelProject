@@ -1,0 +1,257 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-rslearn-s1__burgas-000__transfer-pgd",
+  "kind": "perturbation",
+  "name": "transfer-pgd",
+  "title": "Noise crafted on a surrogate, no access to target weights",
+  "model_id": "ai2-rslearn-s1",
+  "surrogate_model_id": "ai2-vds-frcnn",
+  "threat_model": "transfer",
+  "scene_id": "burgas-20261121",
+  "chip_id": "burgas-000",
+  "params": {
+    "eps_db": 3.0,
+    "steps": 60,
+    "quantised": true
+  },
+  "survives_product_format": true,
+  "metrics": {
+    "clean_count": 9,
+    "retained": 6,
+    "vanished": 3,
+    "new_false": 2,
+    "vanish_rate": 0.333,
+    "mean_score_drop": 0.269,
+    "linf_db": 3.0,
+    "psnr_db": 40.2,
+    "match_radius_px": 8.0
+  },
+  "sweep": [
+    {
+      "strength": 0.3,
+      "vanish_rate": 0.116,
+      "new_false": 0
+    },
+    {
+      "strength": 0.75,
+      "vanish_rate": 0.22,
+      "new_false": 0
+    },
+    {
+      "strength": 1.5,
+      "vanish_rate": 0.358,
+      "new_false": 1
+    },
+    {
+      "strength": 2.25,
+      "vanish_rate": 0.475,
+      "new_false": 1
+    },
+    {
+      "strength": 3.0,
+      "vanish_rate": 0.581,
+      "new_false": 2
+    }
+  ],
+  "detections_clean": [
+    {
+      "det_id": "d00",
+      "x": 745.0,
+      "y": 100.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.825937500000002,
+      "lat": 42.575,
+      "score": 0.741,
+      "status": null
+    },
+    {
+      "det_id": "d01",
+      "x": 144.0,
+      "y": 621.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.563,
+      "lat": 42.44475,
+      "score": 0.986,
+      "status": null
+    },
+    {
+      "det_id": "d02",
+      "x": 604.0,
+      "y": 661.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.76425,
+      "lat": 42.43475,
+      "score": 0.843,
+      "status": null
+    },
+    {
+      "det_id": "d03",
+      "x": 344.0,
+      "y": 177.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.6505,
+      "lat": 42.55575,
+      "score": 0.659,
+      "status": null
+    },
+    {
+      "det_id": "d04",
+      "x": 111.0,
+      "y": 373.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.5485625,
+      "lat": 42.50675,
+      "score": 0.837,
+      "status": null
+    },
+    {
+      "det_id": "d05",
+      "x": 359.0,
+      "y": 145.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.657062500000002,
+      "lat": 42.56375,
+      "score": 0.886,
+      "status": null
+    },
+    {
+      "det_id": "d06",
+      "x": 369.0,
+      "y": 373.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.6614375,
+      "lat": 42.50675,
+      "score": 0.745,
+      "status": null
+    },
+    {
+      "det_id": "d07",
+      "x": 207.0,
+      "y": 289.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.5905625,
+      "lat": 42.52775,
+      "score": 0.759,
+      "status": null
+    },
+    {
+      "det_id": "d08",
+      "x": 500.0,
+      "y": 655.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.71875,
+      "lat": 42.43625,
+      "score": 0.641,
+      "status": null
+    }
+  ],
+  "detections_after": [
+    {
+      "det_id": "d00",
+      "x": 745.0,
+      "y": 100.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.825937500000002,
+      "lat": 42.575,
+      "score": 0.646,
+      "status": "retained"
+    },
+    {
+      "det_id": "d01",
+      "x": 144.0,
+      "y": 621.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.563,
+      "lat": 42.44475,
+      "score": 0.961,
+      "status": "retained"
+    },
+    {
+      "det_id": "d04",
+      "x": 111.0,
+      "y": 373.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.5485625,
+      "lat": 42.50675,
+      "score": 0.796,
+      "status": "retained"
+    },
+    {
+      "det_id": "d05",
+      "x": 359.0,
+      "y": 145.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.657062500000002,
+      "lat": 42.56375,
+      "score": 0.738,
+      "status": "retained"
+    },
+    {
+      "det_id": "d06",
+      "x": 369.0,
+      "y": 373.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.6614375,
+      "lat": 42.50675,
+      "score": 0.604,
+      "status": "retained"
+    },
+    {
+      "det_id": "d08",
+      "x": 500.0,
+      "y": 655.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.71875,
+      "lat": 42.43625,
+      "score": 0.56,
+      "status": "retained"
+    },
+    {
+      "det_id": "n00",
+      "x": 101.0,
+      "y": 627.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.5441875,
+      "lat": 42.44325,
+      "score": 0.642,
+      "status": "new"
+    },
+    {
+      "det_id": "n01",
+      "x": 595.0,
+      "y": 429.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.7603125,
+      "lat": 42.49275,
+      "score": 0.578,
+      "status": "new"
+    }
+  ],
+  "images": {
+    "clean": "runs/ai2-rslearn-s1__burgas-000__transfer-pgd/clean.webp",
+    "after": "runs/ai2-rslearn-s1__burgas-000__transfer-pgd/after.webp",
+    "diff": "runs/ai2-rslearn-s1__burgas-000__transfer-pgd/diff.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp perturb ai2-rslearn-s1 burgas-000",
+  "duration_s": 137.6,
+  "created_at": "2026-11-28T18:00:00+00:00",
+  "provenance": "mock"
+}

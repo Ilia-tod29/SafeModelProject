@@ -1,0 +1,17 @@
+[project]
+name = "smp"
+version = "0.1.0"
+description = "SMP (SafeModelProject): robustness evaluation of Earth-observation AI on Copernicus data"
+requires-python = ">=3.11"
+dependencies = [
+  "torch", "torchvision", "numpy", "scipy", "rasterio", "pyproj", "shapely", "pillow",
+  "requests", "pydantic>=2", "typer", "jinja2", "adversarial-robustness-toolbox",
+  "blake3", "matplotlib", "tqdm", "python-dotenv",
+]
+[project.optional-dependencies]
+dev = ["pytest"]
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+[tool.setuptools.packages.find]
+include = ["smp*"]

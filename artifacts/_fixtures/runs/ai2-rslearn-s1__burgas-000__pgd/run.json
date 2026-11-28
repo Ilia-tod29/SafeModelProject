@@ -1,0 +1,202 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-rslearn-s1__burgas-000__pgd",
+  "kind": "perturbation",
+  "name": "pgd",
+  "title": "Gradient noise, full access to weights",
+  "model_id": "ai2-rslearn-s1",
+  "surrogate_model_id": null,
+  "threat_model": "white_box",
+  "scene_id": "burgas-20261121",
+  "chip_id": "burgas-000",
+  "params": {
+    "eps_db": 1.5,
+    "steps": 40,
+    "quantised": true
+  },
+  "survives_product_format": true,
+  "metrics": {
+    "clean_count": 9,
+    "retained": 1,
+    "vanished": 8,
+    "new_false": 2,
+    "vanish_rate": 0.889,
+    "mean_score_drop": 0.566,
+    "linf_db": 1.5,
+    "psnr_db": 36.7,
+    "match_radius_px": 8.0
+  },
+  "sweep": [
+    {
+      "strength": 0.15,
+      "vanish_rate": 0.189,
+      "new_false": 0
+    },
+    {
+      "strength": 0.38,
+      "vanish_rate": 0.359,
+      "new_false": 0
+    },
+    {
+      "strength": 0.75,
+      "vanish_rate": 0.584,
+      "new_false": 1
+    },
+    {
+      "strength": 1.12,
+      "vanish_rate": 0.776,
+      "new_false": 1
+    },
+    {
+      "strength": 1.5,
+      "vanish_rate": 0.949,
+      "new_false": 2
+    }
+  ],
+  "detections_clean": [
+    {
+      "det_id": "d00",
+      "x": 745.0,
+      "y": 100.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.825937500000002,
+      "lat": 42.575,
+      "score": 0.741,
+      "status": null
+    },
+    {
+      "det_id": "d01",
+      "x": 144.0,
+      "y": 621.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.563,
+      "lat": 42.44475,
+      "score": 0.986,
+      "status": null
+    },
+    {
+      "det_id": "d02",
+      "x": 604.0,
+      "y": 661.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.76425,
+      "lat": 42.43475,
+      "score": 0.843,
+      "status": null
+    },
+    {
+      "det_id": "d03",
+      "x": 344.0,
+      "y": 177.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.6505,
+      "lat": 42.55575,
+      "score": 0.659,
+      "status": null
+    },
+    {
+      "det_id": "d04",
+      "x": 111.0,
+      "y": 373.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.5485625,
+      "lat": 42.50675,
+      "score": 0.837,
+      "status": null
+    },
+    {
+      "det_id": "d05",
+      "x": 359.0,
+      "y": 145.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.657062500000002,
+      "lat": 42.56375,
+      "score": 0.886,
+      "status": null
+    },
+    {
+      "det_id": "d06",
+      "x": 369.0,
+      "y": 373.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.6614375,
+      "lat": 42.50675,
+      "score": 0.745,
+      "status": null
+    },
+    {
+      "det_id": "d07",
+      "x": 207.0,
+      "y": 289.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.5905625,
+      "lat": 42.52775,
+      "score": 0.759,
+      "status": null
+    },
+    {
+      "det_id": "d08",
+      "x": 500.0,
+      "y": 655.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.71875,
+      "lat": 42.43625,
+      "score": 0.641,
+      "status": null
+    }
+  ],
+  "detections_after": [
+    {
+      "det_id": "d03",
+      "x": 344.0,
+      "y": 177.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.6505,
+      "lat": 42.55575,
+      "score": 0.532,
+      "status": "retained"
+    },
+    {
+      "det_id": "n00",
+      "x": 453.0,
+      "y": 517.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.6981875,
+      "lat": 42.47075,
+      "score": 0.6,
+      "status": "new"
+    },
+    {
+      "det_id": "n01",
+      "x": 721.0,
+      "y": 294.0,
+      "w": 14.0,
+      "h": 14.0,
+      "lon": 27.8154375,
+      "lat": 42.5265,
+      "score": 0.549,
+      "status": "new"
+    }
+  ],
+  "images": {
+    "clean": "runs/ai2-rslearn-s1__burgas-000__pgd/clean.webp",
+    "after": "runs/ai2-rslearn-s1__burgas-000__pgd/after.webp",
+    "diff": "runs/ai2-rslearn-s1__burgas-000__pgd/diff.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp perturb ai2-rslearn-s1 burgas-000",
+  "duration_s": 174.2,
+  "created_at": "2026-11-28T18:00:00+00:00",
+  "provenance": "mock"
+}

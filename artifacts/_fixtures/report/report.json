@@ -1,0 +1,108 @@
+{
+  "schema_version": "1",
+  "generated_at": "2026-11-28T18:00:00+00:00",
+  "provenance": "mock",
+  "headline": {
+    "run_id": "ai2-rslearn-s1__varna-000__transfer-pgd",
+    "sentence": "With no access to the detector's weights, noise below 3 dB removed 57% of detected vessels off Varna."
+  },
+  "scores": [
+    {
+      "test": "white_box",
+      "grade": "E",
+      "summary": "Upper bound: almost all detections lost.",
+      "run_ids": [
+        "ai2-rslearn-s1__varna-000__pgd",
+        "ai2-rslearn-s1__burgas-000__pgd",
+        "ai2-rslearn-s1__bosphorus-000__pgd"
+      ]
+    },
+    {
+      "test": "transfer",
+      "grade": "D",
+      "summary": "Realistic scenario: more than half of detections lost.",
+      "run_ids": [
+        "ai2-rslearn-s1__varna-000__transfer-pgd",
+        "ai2-rslearn-s1__burgas-000__transfer-pgd",
+        "ai2-rslearn-s1__bosphorus-000__transfer-pgd"
+      ]
+    },
+    {
+      "test": "speckle",
+      "grade": "B",
+      "summary": "Mostly stable under stronger speckle.",
+      "run_ids": [
+        "ai2-rslearn-s1__varna-000__speckle",
+        "ai2-rslearn-s1__burgas-000__speckle",
+        "ai2-rslearn-s1__bosphorus-000__speckle"
+      ]
+    },
+    {
+      "test": "other_date",
+      "grade": "B",
+      "summary": "Stable across dates and sea state.",
+      "run_ids": [
+        "ai2-rslearn-s1__varna-000__other-date",
+        "ai2-rslearn-s1__burgas-000__other-date",
+        "ai2-rslearn-s1__bosphorus-000__other-date"
+      ]
+    },
+    {
+      "test": "checksum",
+      "grade": "A",
+      "summary": "Product tampering in transit is detected.",
+      "run_ids": []
+    }
+  ],
+  "operating_limits": [
+    {
+      "test": "transfer",
+      "safe_up_to": 0.75,
+      "unit": "dB",
+      "note": "Below this strength fewer than 10% of detections are lost."
+    }
+  ],
+  "frameworks": [
+    {
+      "framework": "MITRE ATLAS",
+      "items": [
+        {
+          "id": "TO-BE-VERIFIED",
+          "name": "placeholder until verified against atlas.mitre.org",
+          "url": "https://atlas.mitre.org",
+          "evidence_run_ids": [
+            "ai2-rslearn-s1__varna-000__transfer-pgd"
+          ]
+        }
+      ]
+    },
+    {
+      "framework": "SPACE-SHIELD",
+      "sentence": "Placeholder sentence."
+    },
+    {
+      "framework": "EU AI Act",
+      "sentence": "Placeholder sentence."
+    },
+    {
+      "framework": "NIS2",
+      "sentence": "Placeholder sentence."
+    },
+    {
+      "framework": "EU Space Act",
+      "sentence": "Placeholder sentence (proposal, not final)."
+    }
+  ],
+  "defense": {
+    "checksum": {
+      "scene_id": "varna-20261122",
+      "verified": true,
+      "tamper_detected": true
+    }
+  },
+  "recommendations": [
+    "Verify product checksums against the Copernicus catalogue before inference.",
+    "Retrain with perturbed examples and re-test."
+  ],
+  "attribution": "Contains modified Copernicus Sentinel data 2026"
+}
