@@ -6,7 +6,7 @@ from smp.contract import ModelCard
 VDS_CARD = ModelCard(
     model_id="ai2-vds-frcnn",
     title="Allen AI vessel-detection-sentinels Sentinel-1 detector (frcnn_cmp2 / 3dff445)",
-    publisher="Allen Institute for AI (Skylight)",
+    publisher="Allen Institute for AI",
     source_url="https://github.com/allenai/vessel-detection-sentinels",
     license="Apache-2.0",
     architecture="Faster R-CNN with a small custom conv encoder + FPN, shared across "
@@ -20,7 +20,7 @@ VDS_CARD = ModelCard(
 RSLEARN_CARD = ModelCard(
     model_id="ai2-rslearn-s1",
     title="Allen AI rslearn_projects Sentinel-1 vessel detector (20261103 static labels, 1hist randhist)",
-    publisher="Allen Institute for AI (Skylight)",
+    publisher="Allen Institute for AI",
     source_url="https://github.com/allenai/rslearn_projects/blob/master/docs/sentinel1_vessels.md",
     license="Apache-2.0",
     architecture="Swin-v2-B (SatlasPretrain) on target and historical image, concatenated "

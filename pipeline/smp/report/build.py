@@ -176,7 +176,7 @@ def safe_strength(sweep: list[c.SweepPoint]) -> tuple[float, bool]:
 
 def sweep_unit(test: str, runs: list[c.Run]) -> str:
     for r in runs:
-        for key in ("strength_unit", "sweep_unit", "unit"):
+        for key in ("strength_unit", "sweep_strength_unit", "sweep_unit", "unit"):
             if isinstance(r.params.get(key), str):
                 return r.params[key]
     return "dB" if test in ("white_box", "transfer") else "noise level"
