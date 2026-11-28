@@ -29,7 +29,7 @@ TITLES = {
     "resolution": "Coarser product ({lvl:g}x multilook, resampled back to the original grid)",
 }
 STRENGTH_UNIT = {
-    "speckle": "1/looks = intensity variance of the added multiplicative speckle",
+    "speckle": "1/looks",
     "gain": "dB (signed calibration offset)",
     "resolution": "multilook factor (pixels averaged per axis)",
 }

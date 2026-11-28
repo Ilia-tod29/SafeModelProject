@@ -23,7 +23,7 @@
     ],
     "headline_level": 4.0,
     "seed": 0,
-    "sweep_strength_unit": "1/looks = intensity variance of the added multiplicative speckle",
+    "sweep_strength_unit": "1/looks",
     "looks": 4.0,
     "repeats": 5,
     "noise_model": "intensity (DN^2) multiplied by Gamma(L, 1/L), independent per pixel and channel",

@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "generated_at": "2026-11-28T17:56:46+00:00",
+  "generated_at": "2026-11-28T17:57:14+00:00",
   "provenance": "real",
   "headline": {
     "run_id": null,
@@ -27,7 +27,7 @@
     {
       "test": "speckle",
       "safe_up_to": 0.0625,
-      "unit": "1/looks = intensity variance of the added multiplicative speckle",
+      "unit": "1/looks",
       "note": "Up to this strength fewer than 10% of detections were lost on every chip; lowest value over 8 image chips."
     }
   ],
@@ -64,7 +64,7 @@
     "Add checksum verification against the Copernicus catalogue before inference; it was not exercised in this assessment.",
     "Run the transfer test (perturbation crafted on a surrogate model and written back in the product format); without it the realistic risk is not known.",
     "Natural variation alone changed the output (radar speckle). Record image quality with each detection run and do not read every missed vessel as tampering.",
-    "Keep operational use within the measured speckle limit (0.06 1/looks = intensity variance of the added multiplicative speckle); beyond it 10% or more of detections were lost.",
+    "Keep operational use within the measured speckle limit (0.06 1/looks); beyond it 10% or more of detections were lost.",
     "Future work: cross-check detections against an independent source (AIS tracks or an optical Sentinel-2 pass), so that a vessel removed from one sensor's output is still noticed.",
     "Widen the sample before relying on these figures: this assessment covers 8 image chips and 55 clean detections."
   ],
