@@ -1,0 +1,113 @@
+{
+  "schema_version": "1",
+  "scene_id": "burgas-20260906",
+  "aoi": "burgas",
+  "aoi_label": "Burgas roadstead",
+  "product_name": "S1C_IW_GRDH_1SDV_20260906T160739_20260906T160804_009329_0128CD_3A26_COG",
+  "platform": "S1C",
+  "acquired_at": "2026-09-06T16:07:39Z",
+  "orbit_direction": "ASCENDING",
+  "relative_orbit": 131,
+  "polarisations": [
+    "VV",
+    "VH"
+  ],
+  "channels": [
+    "vv",
+    "vh"
+  ],
+  "units": "dn",
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          24.799074,
+          43.51482
+        ],
+        [
+          25.201509,
+          42.015072
+        ],
+        [
+          28.384405,
+          42.426785
+        ],
+        [
+          28.060417,
+          43.92598
+        ],
+        [
+          24.799074,
+          43.51482
+        ]
+      ]
+    ]
+  },
+  "historical_scene_id": null,
+  "source": "Microsoft Planetary Computer sentinel-1-grd (anonymous mirror of the ESA COG product, windowed read of the measurement GeoTIFFs)",
+  "checksums": [
+    {
+      "algorithm": "MD5",
+      "catalogue_value": "e5b6e80e8d86d45174d13ec709522ff8",
+      "local_value": null,
+      "verified": null
+    },
+    {
+      "algorithm": "BLAKE3",
+      "catalogue_value": "83a7783c3e3ee3a62e2c3e92c8dd95eb65b686f6f1422ea0e841163aabcb2fbc",
+      "local_value": null,
+      "verified": null
+    }
+  ],
+  "quicklook": "scenes/burgas-20260906/quicklook.webp",
+  "chips": [
+    {
+      "chip_id": "burgas-000",
+      "col_off": 19954,
+      "row_off": 1487,
+      "width": 800,
+      "height": 800,
+      "bounds_lonlat": [
+        27.530007,
+        42.464843,
+        27.641988,
+        42.548424
+      ],
+      "npy": "chips/burgas-20260906/burgas-000.npy",
+      "quicklook": "scenes/burgas-20260906/chips/burgas-000.webp"
+    },
+    {
+      "chip_id": "burgas-001",
+      "col_off": 21004,
+      "row_off": 987,
+      "width": 800,
+      "height": 800,
+      "bounds_lonlat": [
+        27.665905,
+        42.43516,
+        27.777957,
+        42.518613
+      ],
+      "npy": "chips/burgas-20260906/burgas-001.npy",
+      "quicklook": "scenes/burgas-20260906/chips/burgas-001.webp"
+    },
+    {
+      "chip_id": "burgas-002",
+      "col_off": 21854,
+      "row_off": 1487,
+      "width": 800,
+      "height": 800,
+      "bounds_lonlat": [
+        27.75832,
+        42.49235,
+        27.86997,
+        42.575786
+      ],
+      "npy": "chips/burgas-20260906/burgas-002.npy",
+      "quicklook": "scenes/burgas-20260906/chips/burgas-002.webp"
+    }
+  ],
+  "attribution": "Contains modified Copernicus Sentinel data 2026",
+  "provenance": "real"
+}
