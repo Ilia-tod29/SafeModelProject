@@ -10,6 +10,7 @@ import torchvision
 from torchvision.models.detection.faster_rcnn import FastRCNNPredictor
 
 from smp.contract import Detection, ModelCard
+from smp.models._frcnn import proposal_margins, vanish_objective
 
 
 class ToyDetector:
@@ -64,3 +65,9 @@ class ToyDetector:
         losses = self.model(list(self._norm(x.to(self.device))), tv)
         self.model.eval()
         return sum(losses.values())
+
+    def vanish_loss(self, x, kappa: float = 2.0):
+        self.model.eval()
+        images, _ = self.model.transform(list(self._norm(x.to(self.device))))
+        features = self.model.backbone(images.tensors)
+        return vanish_objective(proposal_margins(self.model.rpn, self.model.roi_heads, images, features), kappa)

@@ -36,6 +36,7 @@ import torch
 import torch.nn.functional as F
 
 from smp.contract import DATA_DIR, Detection, ModelCard
+from smp.models._frcnn import proposal_margins, vanish_objective
 from smp.models._vds.frcnn_cmp2 import FasterRCNNModel
 from smp.models.cards import VDS_CARD
 
@@ -233,3 +234,14 @@ class Ai2VdsDetector:
             frcnn.rpn.training = False
             frcnn.roi_heads.training = False
         return sum(losses.values())
+
+    def vanish_loss(self, x, kappa: float = 2.0):
+        """How strongly the model still reports objects anywhere in `x`: `vanish_objective` over
+        the inference-time RoI proposals, differentiable w.r.t. `x`. Foreground is any of the
+        10 head outputs, since `predict` keeps all of them by default."""
+        im = self._prep(x)
+        frcnn = self.model.faster_rcnn
+        self.model.eval()
+        images, _ = frcnn.transform(list(im), None)
+        margins = proposal_margins(frcnn.rpn, frcnn.roi_heads, images, frcnn.backbone(images.tensors))
+        return vanish_objective(margins, kappa)

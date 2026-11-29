@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { Report, SmpData } from "@/lib/types";
+import type { Audience, Recommendation, Report, SmpData } from "@/lib/types";
 import { dataUrl, useSmpData } from "@/lib/data";
 import { chipOf, fates, fmtDate, newDetections, pct, runOf, sceneOf, testLabel } from "@/lib/derive";
 import { ChipFigure, type Mark, StatusLegend } from "../Detections";
@@ -43,6 +43,28 @@ function Section({ n, title, children }: { n: string; title: string; children: R
       <Reveal delay={80}>{children}</Reveal>
     </section>
   );
+}
+
+const AUDIENCES: { key: Audience; label: string; role: string }[] = [
+  { key: "operator", label: "Model operator", role: "Runs the model in service: input checks, operating limits, procedures." },
+  { key: "developer", label: "Model developer", role: "Trains and releases the model." },
+  { key: "assessor", label: "Assessment team", role: "Gaps in this assessment, to close before relying on its figures." },
+];
+
+/** Recommendations grouped by audience and numbered in display order. Entries without a known audience
+ *  (plain strings from reports built before audiences existed) go last, without a heading. */
+function recommendationGroups(recs: Report["recommendations"]) {
+  const audienceOf = (r: Recommendation | string) =>
+    typeof r === "string" ? undefined : AUDIENCES.find((a) => a.key === r.audience);
+  let n = 0;
+  return [...AUDIENCES, undefined]
+    .map((audience) => ({
+      audience,
+      items: recs
+        .filter((r) => audienceOf(r) === audience)
+        .map((r) => ({ n: ++n, text: typeof r === "string" ? r : r.text })),
+    }))
+    .filter((g) => g.items.length > 0);
 }
 
 function Doc({ data, report }: { data: SmpData; report: Report }) {
@@ -266,14 +288,26 @@ function Doc({ data, report }: { data: SmpData; report: Report }) {
 
       {report.recommendations.length > 0 && (
         <Section n="06" title="Recommendations">
-          <ol className="space-y-5">
-            {report.recommendations.map((r, i) => (
-              <li key={i} className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-baseline">
-                <span className="mono text-sm text-signal">{String(i + 1).padStart(2, "0")}</span>
-                <span className="title text-xl font-normal leading-snug md:text-2xl">{r}</span>
-              </li>
+          <div className="space-y-12">
+            {recommendationGroups(report.recommendations).map(({ audience, items }) => (
+              <div key={audience?.key ?? "other"}>
+                {audience && (
+                  <div className="mb-5">
+                    <p className="label">{audience.label}</p>
+                    <p className="mt-1 text-sm text-fg-mute">{audience.role}</p>
+                  </div>
+                )}
+                <ol className="space-y-5">
+                  {items.map(({ n, text }) => (
+                    <li key={n} className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-baseline">
+                      <span className="mono text-sm text-signal">{String(n).padStart(2, "0")}</span>
+                      <span className="title text-xl font-normal leading-snug md:text-2xl">{text}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             ))}
-          </ol>
+          </div>
         </Section>
       )}
 

@@ -20,6 +20,8 @@ import {
   TestText,
 } from "./Beats";
 import { SceneLabels } from "./SceneLabels";
+import { smoothstep } from "./geo";
+import { ProductSections } from "./Product";
 import { GlobeStill, RegionStill } from "./Stills";
 import { BEATS, type StoryModel, buildStory, story } from "./model";
 
@@ -66,7 +68,7 @@ function Loaded({ data, mode, onFail }: { data: Parameters<typeof buildStory>[0]
 
 // ---------------------------------------------------------------- scroll-driven 3D story
 
-const LABELS = ["Intro", "Exposure", "Baseline", "Test", "Variation", "Defence", "Report", "Start"];
+const LABELS = ["Intro", "Exposure", "Baseline", "Test", "Scale", "Defence", "Report", "Beyond"];
 
 function Story3D({ model, onFail }: { model: StoryModel; onFail: () => void }) {
   const root = useRef<HTMLDivElement>(null);
@@ -75,7 +77,7 @@ function Story3D({ model, onFail }: { model: StoryModel; onFail: () => void }) {
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
-    const lenis = new Lenis({ lerp: 0.12, wheelMultiplier: 0.9 });
+    const lenis = new Lenis({ lerp: 0.12, wheelMultiplier: 0.9, anchors: true });
     lenis.on("scroll", ScrollTrigger.update);
     const raf = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(raf);
@@ -89,6 +91,12 @@ function Story3D({ model, onFail }: { model: StoryModel; onFail: () => void }) {
       let t = 0;
       for (let i = 0; i < story.p.length; i++) t += story.p[i];
       story.t = t;
+      // the section rail belongs to the story; hide it once the product sections cover the scene
+      if (rail.current) {
+        const o = 1 - smoothstep(7.35, 7.55, t);
+        rail.current.style.opacity = String(o);
+        rail.current.style.visibility = o < 0.01 ? "hidden" : "";
+      }
       const now = Math.min(BEATS.length - 1, Math.floor(t + 0.06));
       if (now !== active && rail.current) {
         active = now;
@@ -181,9 +189,11 @@ function Story3D({ model, onFail }: { model: StoryModel; onFail: () => void }) {
         );
       })}
 
+      <ProductSections model={model} />
+
       <ol
         ref={rail}
-        className="no-print fixed right-5 top-1/2 z-20 hidden -translate-y-1/2 flex-col items-end gap-2.5 lg:flex"
+        className="no-print fixed right-5 top-1/2 z-20 hidden -translate-y-1/2 flex-col items-end gap-2.5 transition-opacity duration-300 lg:flex"
         aria-label="Story sections"
       >
         {LABELS.map((l, i) => (
@@ -352,6 +362,8 @@ function StoryStatic({ model }: { model: StoryModel }) {
           <ClosingText />
         </Reveal>
       </section>
+
+      <ProductSections model={model} />
     </div>
   );
 }

@@ -191,8 +191,10 @@ def main():
             {"framework": "EU Space Act", "sentence": "Placeholder sentence (proposal, not final)."},
         ],
         "defense": {"checksum": {"scene_id": scene_ids[0], "verified": True, "tamper_detected": True}},
-        "recommendations": ["Verify product checksums against the Copernicus catalogue before inference.",
-                            "Retrain with perturbed examples and re-test."],
+        "recommendations": [
+            {"audience": "operator", "text": "Verify product checksums against the Copernicus catalogue before inference."},
+            {"audience": "developer", "text": "Retrain with perturbed examples and re-test."},
+        ],
         "attribution": c.ATTRIBUTION,
     }
     (OUT / "report").mkdir(parents=True, exist_ok=True)

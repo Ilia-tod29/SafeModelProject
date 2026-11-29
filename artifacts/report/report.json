@@ -1,12 +1,42 @@
 {
   "schema_version": "1",
-  "generated_at": "2026-11-29T01:29:20+00:00",
+  "generated_at": "2026-11-29T03:12:51+00:00",
   "provenance": "real",
   "headline": {
-    "run_id": "ai2-vds-frcnn__bosphorus-002__speckle",
-    "sentence": "No adversarial perturbation test was run. Under stronger radar speckle alone (added noise equivalent to 4 looks), with no attacker involved, the detector lost 5 of 9 detected vessels (56%) at Bosphorus northern approaches; across all 8 image chips tested the loss was 27%."
+    "run_id": "ai2-vds-frcnn__bosphorus-001__transfer-pgd",
+    "sentence": "With no access to the detector's weights, a perturbation of at most 2 dB crafted on a surrogate model and written back in the product format removed 12 of 21 detected vessels (57%) at Bosphorus northern approaches; across all 8 image chips tested the loss was 33%."
   },
   "scores": [
+    {
+      "test": "white_box",
+      "grade": "E",
+      "summary": "Upper bound: most detections lost with full access to the weights. Perturbation at most 2 dB: 55 of 55 detections lost (100%) across 8 image chips, 0 new false detections.",
+      "run_ids": [
+        "ai2-vds-frcnn__bosphorus-000__pgd",
+        "ai2-vds-frcnn__bosphorus-001__pgd",
+        "ai2-vds-frcnn__bosphorus-002__pgd",
+        "ai2-vds-frcnn__burgas-000__pgd",
+        "ai2-vds-frcnn__burgas-001__pgd",
+        "ai2-vds-frcnn__burgas-002__pgd",
+        "ai2-vds-frcnn__varna-000__pgd",
+        "ai2-vds-frcnn__varna-001__pgd"
+      ]
+    },
+    {
+      "test": "transfer",
+      "grade": "C",
+      "summary": "Realistic scenario: a noticeable share of detections was lost. Perturbation crafted on a surrogate model, at most 2 dB: 18 of 55 detections lost (33%) across 8 image chips, 0 new false detections.",
+      "run_ids": [
+        "ai2-vds-frcnn__bosphorus-000__transfer-pgd",
+        "ai2-vds-frcnn__bosphorus-001__transfer-pgd",
+        "ai2-vds-frcnn__bosphorus-002__transfer-pgd",
+        "ai2-vds-frcnn__burgas-000__transfer-pgd",
+        "ai2-vds-frcnn__burgas-001__transfer-pgd",
+        "ai2-vds-frcnn__burgas-002__transfer-pgd",
+        "ai2-vds-frcnn__varna-000__transfer-pgd",
+        "ai2-vds-frcnn__varna-001__transfer-pgd"
+      ]
+    },
     {
       "test": "speckle",
       "grade": "C",
@@ -31,6 +61,18 @@
   ],
   "operating_limits": [
     {
+      "test": "transfer",
+      "safe_up_to": 1.0,
+      "unit": "dB",
+      "note": "Up to this strength fewer than 10% of detections were lost on every chip; lowest value over 8 image chips."
+    },
+    {
+      "test": "white_box",
+      "safe_up_to": 0.0,
+      "unit": "dB",
+      "note": "No safe margin measured: 10% or more of detections were already lost at the weakest strength tested (0.25 dB). Lowest value over 8 image chips."
+    },
+    {
       "test": "speckle",
       "safe_up_to": 0.0625,
       "unit": "1/looks",
@@ -41,6 +83,112 @@
     {
       "framework": "MITRE ATLAS",
       "items": [
+        {
+          "id": "AML.T0002.001",
+          "name": "Acquire Public AI Artifacts: Models",
+          "url": "https://atlas.mitre.org/techniques/AML.T0002.001",
+          "evidence_run_ids": [
+            "ai2-vds-frcnn__bosphorus-000__transfer-pgd",
+            "ai2-vds-frcnn__bosphorus-001__transfer-pgd",
+            "ai2-vds-frcnn__bosphorus-002__transfer-pgd",
+            "ai2-vds-frcnn__burgas-000__transfer-pgd",
+            "ai2-vds-frcnn__burgas-001__transfer-pgd",
+            "ai2-vds-frcnn__burgas-002__transfer-pgd",
+            "ai2-vds-frcnn__varna-000__transfer-pgd",
+            "ai2-vds-frcnn__varna-001__transfer-pgd"
+          ]
+        },
+        {
+          "id": "AML.T0043.002",
+          "name": "Craft Adversarial Data: Black-Box Transfer",
+          "url": "https://atlas.mitre.org/techniques/AML.T0043.002",
+          "evidence_run_ids": [
+            "ai2-vds-frcnn__bosphorus-000__transfer-pgd",
+            "ai2-vds-frcnn__bosphorus-001__transfer-pgd",
+            "ai2-vds-frcnn__bosphorus-002__transfer-pgd",
+            "ai2-vds-frcnn__burgas-000__transfer-pgd",
+            "ai2-vds-frcnn__burgas-001__transfer-pgd",
+            "ai2-vds-frcnn__burgas-002__transfer-pgd",
+            "ai2-vds-frcnn__varna-000__transfer-pgd",
+            "ai2-vds-frcnn__varna-001__transfer-pgd"
+          ]
+        },
+        {
+          "id": "AML.T0043",
+          "name": "Craft Adversarial Data",
+          "url": "https://atlas.mitre.org/techniques/AML.T0043",
+          "evidence_run_ids": [
+            "ai2-vds-frcnn__bosphorus-000__pgd",
+            "ai2-vds-frcnn__bosphorus-001__pgd",
+            "ai2-vds-frcnn__bosphorus-002__pgd",
+            "ai2-vds-frcnn__burgas-000__pgd",
+            "ai2-vds-frcnn__burgas-001__pgd",
+            "ai2-vds-frcnn__burgas-002__pgd",
+            "ai2-vds-frcnn__varna-000__pgd",
+            "ai2-vds-frcnn__varna-001__pgd",
+            "ai2-vds-frcnn__bosphorus-000__transfer-pgd",
+            "ai2-vds-frcnn__bosphorus-001__transfer-pgd",
+            "ai2-vds-frcnn__bosphorus-002__transfer-pgd",
+            "ai2-vds-frcnn__burgas-000__transfer-pgd",
+            "ai2-vds-frcnn__burgas-001__transfer-pgd",
+            "ai2-vds-frcnn__burgas-002__transfer-pgd",
+            "ai2-vds-frcnn__varna-000__transfer-pgd",
+            "ai2-vds-frcnn__varna-001__transfer-pgd"
+          ]
+        },
+        {
+          "id": "AML.T0015",
+          "name": "Evade AI Model",
+          "url": "https://atlas.mitre.org/techniques/AML.T0015",
+          "evidence_run_ids": [
+            "ai2-vds-frcnn__bosphorus-000__pgd",
+            "ai2-vds-frcnn__bosphorus-001__pgd",
+            "ai2-vds-frcnn__bosphorus-002__pgd",
+            "ai2-vds-frcnn__burgas-000__pgd",
+            "ai2-vds-frcnn__burgas-001__pgd",
+            "ai2-vds-frcnn__burgas-002__pgd",
+            "ai2-vds-frcnn__varna-000__pgd",
+            "ai2-vds-frcnn__varna-001__pgd",
+            "ai2-vds-frcnn__bosphorus-000__transfer-pgd",
+            "ai2-vds-frcnn__bosphorus-001__transfer-pgd",
+            "ai2-vds-frcnn__bosphorus-002__transfer-pgd",
+            "ai2-vds-frcnn__burgas-000__transfer-pgd",
+            "ai2-vds-frcnn__burgas-001__transfer-pgd",
+            "ai2-vds-frcnn__burgas-002__transfer-pgd",
+            "ai2-vds-frcnn__varna-000__transfer-pgd",
+            "ai2-vds-frcnn__varna-001__transfer-pgd"
+          ]
+        },
+        {
+          "id": "AML.T0044",
+          "name": "Full AI Model Access",
+          "url": "https://atlas.mitre.org/techniques/AML.T0044",
+          "evidence_run_ids": [
+            "ai2-vds-frcnn__bosphorus-000__pgd",
+            "ai2-vds-frcnn__bosphorus-001__pgd",
+            "ai2-vds-frcnn__bosphorus-002__pgd",
+            "ai2-vds-frcnn__burgas-000__pgd",
+            "ai2-vds-frcnn__burgas-001__pgd",
+            "ai2-vds-frcnn__burgas-002__pgd",
+            "ai2-vds-frcnn__varna-000__pgd",
+            "ai2-vds-frcnn__varna-001__pgd"
+          ]
+        },
+        {
+          "id": "AML.T0043.000",
+          "name": "Craft Adversarial Data: White-Box Optimization",
+          "url": "https://atlas.mitre.org/techniques/AML.T0043.000",
+          "evidence_run_ids": [
+            "ai2-vds-frcnn__bosphorus-000__pgd",
+            "ai2-vds-frcnn__bosphorus-001__pgd",
+            "ai2-vds-frcnn__bosphorus-002__pgd",
+            "ai2-vds-frcnn__burgas-000__pgd",
+            "ai2-vds-frcnn__burgas-001__pgd",
+            "ai2-vds-frcnn__burgas-002__pgd",
+            "ai2-vds-frcnn__varna-000__pgd",
+            "ai2-vds-frcnn__varna-001__pgd"
+          ]
+        },
         {
           "id": "AML.M0014",
           "name": "Verify AI Artifacts",
@@ -74,12 +222,34 @@
     }
   },
   "recommendations": [
-    "Verify every product's checksum against the Copernicus catalogue before inference and reject mismatches; the check passed here and an altered copy was rejected. A checksum only catches changes made after the product was published, not changes made before it reached the catalogue.",
-    "Run the transfer test (perturbation crafted on a surrogate model and written back in the product format); without it the realistic risk is not known.",
-    "Natural variation alone changed the output (radar speckle). Record image quality with each detection run and do not read every missed vessel as tampering.",
-    "Keep operational use within the measured speckle limit (0.06 1/looks); beyond it 10% or more of detections were lost.",
-    "Future work: cross-check detections against an independent source (AIS tracks or an optical Sentinel-2 pass), so that a vessel removed from one sensor's output is still noticed.",
-    "Widen the sample before relying on these figures: this assessment covers 8 image chips and 55 clean detections."
+    {
+      "audience": "operator",
+      "text": "Verify every product's checksum against the Copernicus catalogue before inference and reject mismatches; the check passed here and an altered copy was rejected. A checksum only catches changes made after the product was published, not changes made before it reached the catalogue."
+    },
+    {
+      "audience": "developer",
+      "text": "Harden the detector against transferable perturbations: retrain with examples crafted on the surrogate model, then repeat this assessment. A reasonable target is fewer than 10% of detections lost at the strength tested here (at most 2 dB)."
+    },
+    {
+      "audience": "operator",
+      "text": "Until the model is hardened, screen inputs before inference (for example a statistical check of the image against the expected speckle distribution) and flag scenes that fail it."
+    },
+    {
+      "audience": "operator",
+      "text": "Natural variation alone changed the output (radar speckle). Record image quality with each detection run and do not read every missed vessel as tampering."
+    },
+    {
+      "audience": "operator",
+      "text": "Keep operational use within the measured speckle limit (0.06 1/looks); beyond it 10% or more of detections were lost."
+    },
+    {
+      "audience": "operator",
+      "text": "Future work: cross-check detections against an independent source (AIS tracks or an optical Sentinel-2 pass), so that a vessel removed from one sensor's output is still noticed."
+    },
+    {
+      "audience": "assessor",
+      "text": "Widen the sample before relying on these figures: this assessment covers 8 image chips and 55 clean detections."
+    }
   ],
   "attribution": "Contains modified Copernicus Sentinel data 2026"
 }

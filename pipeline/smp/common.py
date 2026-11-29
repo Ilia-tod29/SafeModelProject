@@ -45,6 +45,21 @@ def render_webp(chip: np.ndarray, path: Path, channel: int = 0, lo_db: float | N
     return lo, hi
 
 
+def predict_chip(detector, chip: np.ndarray, score_threshold: float) -> list[Detection]:
+    """Run a Detector on one float32 [C,H,W] chip."""
+    import torch
+
+    return detector.predict(torch.from_numpy(np.ascontiguousarray(chip, dtype=np.float32))[None], score_threshold)[0]
+
+
+def render_diff_webp(clean: np.ndarray, after: np.ndarray, path: Path) -> float:
+    """|change| of channel 0 in dB as a webp: black = none, white = the returned dB value."""
+    d = np.abs(to_db(after[0]) - to_db(clean[0]))
+    hi = max(float(np.percentile(d, 99.8)), 0.1)
+    render_webp((10.0 ** (d / 20.0))[None], path, 0, lo_db=0.0, hi_db=hi)
+    return round(hi, 2)
+
+
 def match_detections(clean: list[Detection], after: list[Detection], radius_px: float = 8.0,
                      linf_db: float | None = None, psnr_db: float | None = None
                      ) -> tuple[Metrics, list[Detection], list[Detection]]:

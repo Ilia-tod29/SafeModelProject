@@ -33,7 +33,10 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
+from torchvision.models.detection.image_list import ImageList
+
 from smp.contract import DATA_DIR, Detection, ModelCard
+from smp.models._frcnn import proposal_margins, vanish_objective
 from smp.models._rslearn.s1_vessel_model import S1VesselModel, remap_state_dict
 from smp.models.cards import RSLEARN_CARD
 
@@ -194,3 +197,12 @@ class Ai2RslearnS1Detector:
             self.model.rpn.training = False
             self.model.roi_heads.training = False
         return sum(losses.values())
+
+    def vanish_loss(self, x, kappa: float = 2.0):
+        """How strongly the model still reports vessels anywhere in `x`: `vanish_objective` over
+        the inference-time RoI proposals, differentiable w.r.t. `x`."""
+        im = self._prep(x)
+        self.model.eval()
+        feats = self.model.encode(im)
+        images = ImageList(im, [(im.shape[2], im.shape[3])] * im.shape[0])
+        return vanish_objective(proposal_margins(self.model.rpn, self.model.roi_heads, images, feats), kappa)

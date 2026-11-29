@@ -3,9 +3,10 @@
 import gsap from "gsap";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { fmtDate, pct } from "@/lib/derive";
+import { fmtDate, pct, testLabel } from "@/lib/derive";
 import { FrameworkChips, GradeTiles } from "@/components/report/Grades";
 import { SimBadge } from "@/components/ui";
+import type { ThreatModel } from "@/lib/types";
 import { type StoryModel, beatIndex, lostAt, story, sweepAt } from "./model";
 
 const step = (at: number) => ({ ["--at" as string]: at }) as React.CSSProperties;
@@ -38,21 +39,22 @@ export function HeroText({ model }: { model: StoryModel }) {
     <div className="max-w-[50rem]">
       <p className="label rise flex items-center gap-3" style={{ ["--i" as string]: 0 }}>
         <span className="h-2 w-2 bg-signal" />
-        SMP (SafeModelProject) · assurance for Earth-observation AI
+        SMP (SafeModelProject) · robustness assurance for Earth-observation AI
       </p>
       <h1 className="display rise mt-7 text-[clamp(2.5rem,5.3vw,5rem)]" style={{ ["--i" as string]: 1 }}>
         Test your Earth-observation AI <span className="glow-signal text-signal">before an adversary does.</span>
       </h1>
-      <p className="prose-smp rise mt-7 max-w-[34rem] text-lg" style={{ ["--i" as string]: 3 }}>
-        SMP measures how easily a model that reads satellite imagery can be made to miss what it is looking for, and
-        reports what to harden.
+      <p className="prose-smp rise mt-7 max-w-[36rem] text-lg" style={{ ["--i" as string]: 3 }}>
+        Bring the model that reads your satellite imagery. SMP stress-tests it on free Copernicus data, against the
+        natural variation of the imagery and against noise crafted to make it miss. You get a report: where it breaks,
+        how far it can be trusted, and what to harden.
       </p>
       <div className="rise mt-10 flex flex-wrap items-center gap-3" style={{ ["--i" as string]: 5 }}>
-        <Link href="/dashboard" className="btn btn-primary">
-          Open the dashboard <Arrow />
+        <Link href="/connect" className="btn btn-primary">
+          Connect your model <Arrow />
         </Link>
         <Link href="/report" className="btn">
-          Read the report
+          See a sample report
         </Link>
       </div>
       {feats.length > 0 && (
@@ -60,8 +62,8 @@ export function HeroText({ model }: { model: StoryModel }) {
           <span className="flex items-center gap-2.5">
             <span className="h-2.5 w-4 border border-signal bg-signal/20" />
             <span className="mono text-[11px] text-fg-soft">
-              <span className="text-fg">{feats.length}</span> Sentinel-1 acquisition footprints
-              {first && last ? ` · ${fmtDate(first)} – ${fmtDate(last)}` : ""}
+              <span className="text-fg">{feats.length}</span> Sentinel-1 acquisitions
+              {first && last ? `, ${fmtDate(first)} – ${fmtDate(last)}` : ""} · the open test range SMP runs on
             </span>
           </span>
           {model.anyMock && <SimBadge provenance="mock" />}
@@ -79,12 +81,16 @@ export function ExposureText({ model }: { model: StoryModel }) {
       <Kicker n="01">The exposure</Kicker>
       <h2 className="display mt-5 text-[clamp(2.1rem,4.1vw,3.6rem)]">Models are frozen targets.</h2>
       <p className="prose-smp mt-6 text-[17px]">
-        A deployed detector does not change between releases. The imagery it reads is free, public and arrives on a
-        known schedule. Anyone can rehearse against it for as long as they like.
+        AI now reads the satellite imagery: the model finds the ships, the operator acts on what it reports. Once
+        deployed the model stays the same, while the imagery is public and arrives on a known schedule. Nobody checks
+        when it quietly stops seeing.
       </p>
-      <ul className="beat-step mt-9 border-t border-line" style={step(0.3)}>
+      <p className="label beat-step mt-7" style={step(0.3)}>
+        Where the prototype ran · {model.pins.length} Sentinel-1 scenes
+      </p>
+      <ul className="beat-step mt-3 border-t border-line" style={step(0.3)}>
         {model.pins.map((p) => (
-          <li key={p.scene.scene_id} className="flex items-baseline justify-between gap-4 border-b border-line py-3">
+          <li key={p.scene.scene_id} className="flex items-baseline justify-between gap-4 border-b border-line py-2.5">
             <span className="flex items-baseline gap-3">
               <span className="h-2 w-2 translate-y-[-1px] border border-signal bg-signal/30" />
               <span className="title text-[15px]">{p.scene.aoi_label}</span>
@@ -108,13 +114,14 @@ export function BaselineText({ model }: { model: StoryModel }) {
   const mean = n ? model.marks.filter((m) => !m.isNew).reduce((s, m) => s + m.det.score, 0) / n : 0;
   return (
     <div className="max-w-[31rem]">
-      <Kicker n="02">Baseline</Kicker>
+      <Kicker n="02">How it works · Baseline</Kicker>
       <h2 className="display mt-5 text-[clamp(2.1rem,4.1vw,3.6rem)]">
         One radar image. <span className="text-signal">{n}</span> vessel{n === 1 ? "" : "s"}.
       </h2>
       <p className="prose-smp mt-6 text-[17px]">
-        {model.scene?.aoi_label ?? "The area of interest"}, {fmtDate(model.scene?.acquired_at)}. On the untouched
-        Sentinel-1 product, {card?.title ?? "the detector"} finds every ship marked here. This is the picture an
+        SMP first runs your model on the untouched Copernicus product. No labels are needed: every test after this is
+        measured against this run. Here, {model.scene?.aoi_label ?? "the area of interest"},{" "}
+        {fmtDate(model.scene?.acquired_at)}: {card?.title ?? "the detector"} finds every ship marked, the picture an
         operator relies on.
       </p>
       <dl className="beat-step mt-9 grid grid-cols-3 gap-4 border-t border-line pt-5" style={step(0.5)}>
@@ -174,9 +181,13 @@ export function TestText({ model, live }: { model: StoryModel; live: boolean }) 
   }, [model, live, total, cells, m]);
 
   const transfer = run?.threat_model === "transfer";
+  // The image is one noise draw; the sweep point at the same strength averages several.
+  const repeats = Number(run?.params.repeats) || 0;
+  const looks = Number(run?.params.looks) || 0;
+  const mean = looks ? run?.sweep.find((s) => Math.abs(s.strength - 1 / looks) < 1e-6) : undefined;
   return (
     <div className="max-w-[31rem]">
-      <Kicker n="03">The test</Kicker>
+      <Kicker n="03">How it works · Stress test</Kicker>
       <h2 className="display mt-5 text-[clamp(2.1rem,4.1vw,3.6rem)]">
         {run?.kind === "stress" ? (
           <>
@@ -192,7 +203,7 @@ export function TestText({ model, live }: { model: StoryModel; live: boolean }) 
       </h2>
       <p className="prose-smp mt-6 text-[17px]">
         {run?.kind === "stress"
-          ? "No adversary and no crafted pattern: only stronger speckle, the grain every radar image already carries. The vessels are still there. The model stops reporting them."
+          ? "No adversary and no crafted pattern: only stronger speckle, the grain every radar image already carries. The vessels are still visible to the eye. The model stops reporting them."
           : transfer
           ? "The noise is crafted on a different, public model. SMP never touches the target's weights. To the eye the image is the same."
           : run?.threat_model === "white_box"
@@ -241,42 +252,96 @@ export function TestText({ model, live }: { model: StoryModel; live: boolean }) 
           The change survives rounding back to the product&apos;s own number format, so it would survive delivery.
         </p>
       )}
+      {repeats > 1 && mean && (
+        <p className="beat-step mt-5 text-sm text-fg-soft" style={step(0.72)}>
+          A real result from the prototype, shown for one noise draw. Averaged over {repeats} draws at this strength
+          the loss is {pct(mean.vanish_rate)}.
+        </p>
+      )}
     </div>
   );
 }
 
 // ------------------------------------------------------------ e. natural stress
 
+/**
+ * Crafted-noise tests on the same scale. Shown with their result once the data has such a run for the
+ * headline chip and model, and as "next module" until then.
+ */
+const CRAFTED: { threat: ThreatModel; title: string; note: string }[] = [
+  { threat: "transfer", title: "Crafted noise, no access to your model", note: "Computed on a stand-in model, then tried on yours" },
+  { threat: "white_box", title: "Crafted noise, full access", note: "From the model's own gradients: the upper bound of the risk" },
+];
+
 export function StressText({ model }: { model: StoryModel }) {
+  const head = model.run;
+  const crafted = CRAFTED.filter((c) => !(head?.kind === "perturbation" && head.threat_model === c.threat)).map((c) => ({
+    ...c,
+    run: model.data.runs.find(
+      (r) =>
+        r.kind === "perturbation" &&
+        r.threat_model === c.threat &&
+        r.chip_id === head?.chip_id &&
+        r.model_id === head?.model_id,
+    ),
+  }));
+  const holds = model.stress.length > 0 && model.stress.every((r) => (r.metrics?.vanish_rate ?? 1) < 0.1);
+  const weakness = head?.kind === "stress" && typeof head.params.test === "string" ? testLabel(head.params.test).toLowerCase() : null;
   return (
     <div className="max-w-[31rem]">
-      <Kicker n="04">Natural variation</Kicker>
-      <h2 className="display mt-5 text-[clamp(2.1rem,4.1vw,3.6rem)]">Not every failure needs an adversary.</h2>
+      <Kicker n="04">How it works · One scale</Kicker>
+      <h2 className="display mt-5 text-[clamp(2.1rem,4.1vw,3.6rem)]">Which change breaks it?</h2>
       <p className="prose-smp mt-6 text-[17px]">
-        The same measurement with nobody attacking: heavier radar speckle, and the same water on another date. It
-        separates ordinary fragility from deliberate interference.
+        SMP repeats the same measurement for every kind of change a model meets in service, so ordinary fragility and
+        deliberate interference end up on one scale.
+        {holds && weakness
+          ? ` On this image the detector holds against the other natural changes below: its weakness is ${weakness}, and that is what the report tells you to watch.`
+          : ""}
       </p>
-      {model.stress.length > 0 && (
-        <ul className="mt-9 border-t border-line">
-          {model.stress.map((r, i) => (
-            <li key={r.run_id} className="beat-step border-b border-line py-4" style={step(0.16 + i * 0.38)}>
-              <div className="flex items-baseline justify-between gap-4">
-                <span className="title text-[15px]">{r.title}</span>
-                <span className="mono text-2xl">{pct(r.metrics?.vanish_rate)}</span>
-              </div>
-              <div className="mt-1 flex items-center justify-between gap-4">
-                <span className="mono text-[11px] text-fg-mute">
-                  {r.metrics ? `${r.metrics.retained} of ${r.metrics.clean_count} retained` : r.name}
+      <ul className="mt-8 border-t border-line">
+        {model.stress.map((r, i) => (
+          <li key={r.run_id} className="beat-step border-b border-line py-3.5" style={step(0.16 + i * 0.38)}>
+            <div className="flex items-baseline justify-between gap-4">
+              <span className="title text-[15px]">{r.title}</span>
+              <span className="mono text-2xl">{pct(r.metrics?.vanish_rate)}</span>
+            </div>
+            <div className="mt-1 flex items-center justify-between gap-4">
+              <span className="mono text-[11px] text-fg-mute">
+                {r.metrics ? `${r.metrics.retained} of ${r.metrics.clean_count} retained` : r.name}
+              </span>
+              <span className="flex items-center gap-3">
+                <SimBadge provenance={r.provenance} />
+                <span className="label">vanish rate</span>
+              </span>
+            </div>
+          </li>
+        ))}
+        {crafted.map((c) => (
+          <li key={c.threat} className="beat-step border-b border-line py-3.5" style={step(0.74)}>
+            <div className="flex items-baseline justify-between gap-4">
+              <span className={`title text-[15px] ${c.run ? "" : "text-fg-soft"}`}>{c.title}</span>
+              {c.run ? (
+                <span className="mono text-2xl">{pct(c.run.metrics?.vanish_rate)}</span>
+              ) : (
+                <span className="mono shrink-0 border border-dashed border-line-strong px-2 py-1 text-[10px] uppercase tracking-[0.12em] text-fg-soft">
+                  Next module
                 </span>
+              )}
+            </div>
+            <div className="mt-1 flex items-center justify-between gap-4">
+              <span className="mono text-[11px] text-fg-mute">
+                {c.run?.metrics ? `${c.run.metrics.retained} of ${c.run.metrics.clean_count} retained · ${c.note}` : c.note}
+              </span>
+              {c.run && (
                 <span className="flex items-center gap-3">
-                  <SimBadge provenance={r.provenance} />
+                  <SimBadge provenance={c.run.provenance} />
                   <span className="label">vanish rate</span>
                 </span>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -290,11 +355,12 @@ export function DefenceText({ model }: { model: StoryModel }) {
   const tamper = ck?.tamper_detected === true;
   return (
     <div className="max-w-[31rem]">
-      <Kicker n="05">Defence</Kicker>
+      <Kicker n="05">How it works · Protect the input</Kicker>
       <h2 className="display mt-5 text-[clamp(2.1rem,4.1vw,3.6rem)]">Check the bytes before the model sees them.</h2>
       <p className="prose-smp mt-6 text-[17px]">
-        Every Copernicus product has a checksum in the catalogue. SMP compares it with the file that arrived. A product
-        altered on the way never reaches inference.
+        Every Copernicus product has a checksum in the catalogue. SMP compares it with the file that arrived, so a
+        product altered on the way never reaches inference. Below, the real product matches; a copy we altered on
+        purpose is caught.
       </p>
       {(sum || ck) && (
         <div className="panel-glass ticks mt-9 p-5">
@@ -313,7 +379,7 @@ export function DefenceText({ model }: { model: StoryModel }) {
             {ck && ck.tamper_detected != null && (
               <>
                 <dt className="beat-step text-fg-mute" style={step(0.5)}>
-                  Altered copy
+                  Copy with 4 bytes changed
                 </dt>
                 <dd className="beat-step text-lost" style={step(0.5)}>
                   {tamper ? "does not match the catalogue" : "was not caught"}
@@ -328,7 +394,7 @@ export function DefenceText({ model }: { model: StoryModel }) {
                 style={{ color: tamper ? "var(--color-lost)" : "var(--color-signal)" }}
               >
                 <span className="blink h-2 w-2" style={{ background: "currentColor" }} />
-                {tamper ? "Tampering detected" : ck.verified ? "Checksum verified" : "Not verified"}
+                {tamper ? "Altered copy rejected" : ck.verified ? "Checksum verified" : "Not verified"}
               </p>
               <SimBadge provenance={scene?.provenance ?? model.report?.provenance} />
             </div>
@@ -343,23 +409,32 @@ export function DefenceText({ model }: { model: StoryModel }) {
 
 export function ReportText({ model }: { model: StoryModel }) {
   const report = model.report;
+  const limit = report?.operating_limits[0];
   return (
     <div className="max-w-[38rem]">
-      <Kicker n="06">The report</Kicker>
+      <Kicker n="06">How it works · Report</Kicker>
       <h2 className="display mt-5 text-[clamp(2.1rem,4.1vw,3.6rem)]">A grade for every test.</h2>
       <p className="prose-smp mt-6 max-w-[31rem] text-[17px]">
-        How the model held up, the strength at which detections start to drop, and what to harden first.
+        Every assessment ends in a report a buyer or an auditor can read alone: a grade per test, the limit up to which
+        the model can be trusted, before-and-after evidence and what to harden first. Retrain the model, and the same
+        report is run again.
       </p>
       {report ? (
         <>
           <GradeTiles scores={report.scores} className="mt-8" />
-          <div className="beat-step mt-6 flex flex-wrap items-center gap-x-4 gap-y-3" style={step(0.36)}>
+          {limit && (
+            <p className="beat-step mono mt-5 text-[12px] text-fg-soft" style={step(0.3)}>
+              <span className="label mr-3">Operating limit</span>
+              {testLabel(limit.test)}: safe up to {+limit.safe_up_to.toFixed(3)} {limit.unit}
+            </p>
+          )}
+          <div className="beat-step mt-5 flex flex-wrap items-center gap-x-4 gap-y-3" style={step(0.36)}>
             <span className="label">Mapped to</span>
             <FrameworkChips frameworks={report.frameworks} />
           </div>
           <div className="beat-step mt-8 flex flex-wrap items-center gap-4" style={step(0.42)}>
             <Link href="/report" className="btn pointer-events-auto">
-              Read the report <Arrow />
+              See the sample report <Arrow />
             </Link>
             <SimBadge provenance={report.provenance} />
           </div>
@@ -373,45 +448,35 @@ export function ReportText({ model }: { model: StoryModel }) {
 
 // ------------------------------------------------------------ h. closing
 
-const AUDIENCE = [
-  {
-    who: "Operators of maritime monitoring services",
-    why: "Know the limits of the detector your watch floor depends on.",
-  },
-  {
-    who: "Teams that build Earth-observation models",
-    why: "Test before release, and again after every retrain.",
-  },
-  {
-    who: "Buyers and auditors",
-    why: "Ask for evidence of robustness, not a statement of it.",
-  },
+const SCOPE = [
+  { k: "Today", v: "Vessel detectors on Sentinel-1 radar" },
+  { k: "Next", v: "Floods and oil spills, then Sentinel-2 optical" },
+  { k: "Goal", v: "Every AI task on every ESA mission" },
 ];
 
 export function ClosingText() {
   return (
     <div className="relative mx-auto w-full max-w-[1100px] text-center">
       <div className="pointer-events-none absolute -inset-x-24 -bottom-16 top-1/3 -z-10 bg-[radial-gradient(ellipse_at_center,rgb(5_7_10/.82)_0%,rgb(5_7_10/.55)_45%,transparent_72%)]" />
-      <p className="label">07 · Who it is for</p>
-      <ul className="mt-8 grid gap-px border border-line bg-line text-left md:grid-cols-3">
-        {AUDIENCE.map((a) => (
-          <li key={a.who} className="bg-ink-950/85 p-6 backdrop-blur-sm">
-            <p className="title text-lg">{a.who}</p>
-            <p className="mt-3 text-sm leading-relaxed text-fg-soft">{a.why}</p>
+      <p className="label">07 · Beyond the prototype</p>
+      <h2 className="display mx-auto mt-6 max-w-4xl text-[clamp(2.1rem,4.6vw,4rem)]">
+        One method for every model that reads <span className="text-signal">Europe&apos;s space data.</span>
+      </h2>
+      <p className="prose-smp mx-auto mt-6 max-w-2xl text-balance text-[17px]">
+        The model is measured against itself, so no labels are needed and the method carries over to any task and any
+        sensor. The prototype tests ship detectors. The product is built for all of it.
+      </p>
+      <ul className="mx-auto mt-10 grid max-w-3xl gap-px border border-line bg-line text-left sm:grid-cols-3">
+        {SCOPE.map((s) => (
+          <li key={s.k} className="bg-ink-950/85 p-5 backdrop-blur-sm">
+            <p className="label">{s.k}</p>
+            <p className="title mt-2 text-[17px]">{s.v}</p>
           </li>
         ))}
       </ul>
-      <h2 className="display mx-auto mt-14 max-w-3xl text-[clamp(2.1rem,4.6vw,4rem)]">
-        Find the blind spots <span className="text-signal">first.</span>
-      </h2>
-      <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-        <Link href="/dashboard" className="btn btn-primary pointer-events-auto">
-          Open the dashboard <Arrow />
-        </Link>
-        <Link href="/connect" className="btn pointer-events-auto">
-          Connect your model
-        </Link>
-      </div>
+      <a href="#product" className="btn pointer-events-auto mt-10">
+        What SMP is for <Arrow />
+      </a>
     </div>
   );
 }

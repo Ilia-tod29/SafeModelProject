@@ -119,7 +119,9 @@ def score_test(test: str, runs: list[c.Run]) -> Optional[TestResult]:
     res.vanish_rate = res.vanished / res.clean
     res.false_rate = res.new_false / res.clean
     res.grade = grading.grade_vanish(res.vanish_rate, res.false_rate)
-    res.strengths = [s for s in (run_strength_db(r) for r in runs) if s is not None]
+    # A chip with no clean detections has nothing to remove, so the attack leaves it unchanged
+    # (0 dB); its size would only distort the stated range.
+    res.strengths = [s for s in (run_strength_db(r) for r in runs if r.metrics.clean_count > 0) if s is not None]
 
     scenes = plural(len({r.chip_id for r in runs}), "image chip")
     numbers = (f"{res.vanished} of {res.clean} detections lost ({pct(res.vanish_rate)}) across {scenes}, "
@@ -309,55 +311,69 @@ def headline_sentence(run: c.Run, scene: Optional[c.Scene], basis: str, pooled: 
 
 # ---------- recommendations ----------
 
+# Who acts on a recommendation: key -> (label, one line on what that party does). Dict order is the
+# order of the groups in the report.
+AUDIENCES: dict[str, tuple[str, str]] = {
+    "operator": ("Model operator", "Runs the model in service: input checks, operating limits, procedures."),
+    "developer": ("Model developer", "Trains and releases the model."),
+    "assessor": ("Assessment team", "Gaps in this assessment, to close before relying on its figures."),
+}
+
+
 def recommendations(results: dict[str, TestResult], checksum: ChecksumResult,
-                    limits: list[dict[str, Any]], n_chips: int, n_clean: int) -> list[str]:
-    recs: list[str] = []
+                    limits: list[dict[str, Any]], n_chips: int, n_clean: int) -> list[dict[str, str]]:
+    """Recommendations in priority order, each {"audience": key of AUDIENCES, "text": ...}."""
+    recs: list[dict[str, str]] = []
+
+    def add(audience: str, text: str) -> None:
+        recs.append({"audience": audience, "text": text})
+
     bad = ("C", "D", "E")
     if checksum.grade in ("A", "B"):
         text = "Verify every product's checksum against the Copernicus catalogue before inference and reject mismatches"
         text += ("; the check passed here and an altered copy was rejected." if checksum.tamper_detected
                  else "; the check passed here, and a tamper test (an altered copy must be rejected) should be added to the evidence.")
-        recs.append(text + " A checksum only catches changes made after the product was published, "
-                           "not changes made before it reached the catalogue.")
+        add("operator", text + " A checksum only catches changes made after the product was published, "
+                               "not changes made before it reached the catalogue.")
     elif checksum.grade == "E":
-        recs.append("Stop and investigate: a product did not match its catalogue checksum (or an altered copy was "
-                    "accepted). Re-download from the Copernicus Data Space and do not use results from that product.")
+        add("operator", "Stop and investigate: a product did not match its catalogue checksum (or an altered copy was "
+                        "accepted). Re-download from the Copernicus Data Space and do not use results from that product.")
     else:
-        recs.append("Add checksum verification against the Copernicus catalogue before inference; it was not "
-                    "exercised in this assessment.")
+        add("operator", "Add checksum verification against the Copernicus catalogue before inference; it was not "
+                        "exercised in this assessment.")
 
     tr, wb = results.get("transfer"), results.get("white_box")
     if tr and tr.grade in bad:
-        recs.append(f"Harden the detector against transferable perturbations: retrain with examples crafted on the "
-                    f"surrogate model, then repeat this assessment. A reasonable target is fewer than "
-                    f"{pct(grading.SAFE_VANISH_RATE)} of detections lost at the strength tested here "
-                    f"({_strength_phrase(tr.strengths) or 'see operating limits'}).")
-        recs.append("Until the model is hardened, screen inputs before inference (for example a statistical check "
-                    "of the image against the expected speckle distribution) and flag scenes that fail it.")
+        add("developer", f"Harden the detector against transferable perturbations: retrain with examples crafted on the "
+                         f"surrogate model, then repeat this assessment. A reasonable target is fewer than "
+                         f"{pct(grading.SAFE_VANISH_RATE)} of detections lost at the strength tested here "
+                         f"({_strength_phrase(tr.strengths) or 'see operating limits'}).")
+        add("operator", "Until the model is hardened, screen inputs before inference (for example a statistical check "
+                        "of the image against the expected speckle distribution) and flag scenes that fail it.")
     elif tr and tr.grade:
-        recs.append("The realistic scenario does not call for hardening now. Repeat the transfer test after every "
-                    "model update and when a surrogate closer to the target becomes available, since a better "
-                    "surrogate can transfer better.")
+        add("assessor", "The realistic scenario does not call for hardening now. Repeat the transfer test after every "
+                        "model update and when a surrogate closer to the target becomes available, since a better "
+                        "surrogate can transfer better.")
     else:
-        recs.append("Run the transfer test (perturbation crafted on a surrogate model and written back in the "
-                    "product format); without it the realistic risk is not known.")
+        add("assessor", "Run the transfer test (perturbation crafted on a surrogate model and written back in the "
+                        "product format); without it the realistic risk is not known.")
     if wb and wb.grade in bad and not (tr and tr.grade in bad):
-        recs.append("The white-box result shows what an attacker with the weights could do. The weights are "
-                    "published, so this cannot be ruled out; keep the white-box figure as the worst case in risk "
-                    "decisions and re-test after retraining.")
+        add("operator", "The white-box result shows what an attacker with the weights could do. The weights are "
+                        "published, so this cannot be ruled out; keep the white-box figure as the worst case in risk "
+                        "decisions and re-test after retraining.")
     stress_bad = [results[t] for t in ("speckle", "other_date") if t in results and results[t].grade in bad]
     if stress_bad:
         names = " and ".join(r.label.lower() for r in stress_bad)
-        recs.append(f"Natural variation alone changed the output ({names}). Record image quality with each "
-                    f"detection run and do not read every missed vessel as tampering.")
+        add("operator", f"Natural variation alone changed the output ({names}). Record image quality with each "
+                        f"detection run and do not read every missed vessel as tampering.")
     for lim in limits:
         if lim["test"] == "speckle" and lim["safe_up_to"] > 0:
-            recs.append(f"Keep operational use within the measured speckle limit ({fmt_num(lim['safe_up_to'])} "
-                        f"{lim['unit']}); beyond it {pct(grading.SAFE_VANISH_RATE)} or more of detections were lost.")
-    recs.append("Future work: cross-check detections against an independent source (AIS tracks or an optical "
-                "Sentinel-2 pass), so that a vessel removed from one sensor's output is still noticed.")
-    recs.append(f"Widen the sample before relying on these figures: this assessment covers {plural(n_chips, 'image chip')} "
-                f"and {plural(n_clean, 'clean detection')}.")
+            add("operator", f"Keep operational use within the measured speckle limit ({fmt_num(lim['safe_up_to'])} "
+                            f"{lim['unit']}); beyond it {pct(grading.SAFE_VANISH_RATE)} or more of detections were lost.")
+    add("operator", "Future work: cross-check detections against an independent source (AIS tracks or an optical "
+                    "Sentinel-2 pass), so that a vessel removed from one sensor's output is still noticed.")
+    add("assessor", f"Widen the sample before relying on these figures: this assessment covers {plural(n_chips, 'image chip')} "
+                    f"and {plural(n_clean, 'clean detection')}.")
     return recs
 
 

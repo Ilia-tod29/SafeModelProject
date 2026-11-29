@@ -73,6 +73,7 @@ h1, h2, h3 { margin: 0; font-weight: 700; }
 .cols { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16pt; }
 .actions { margin: 4pt 0 0; padding: 0; list-style: none; counter-reset: a; }
 .actions li { counter-increment: a; position: relative; padding: 0 0 6pt 17pt; font-size: 8.8pt; line-height: 1.42; }
+.actions .who { margin-right: 4pt; font-size: 6.6pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .actions li::before { content: counter(a); position: absolute; left: 0; top: .5pt; font-weight: 800; color: var(--accent);
                       font-size: 9pt; }
 .readme { background: var(--wash); padding: 9pt 11pt; font-size: 8.3pt; line-height: 1.45; }
@@ -124,7 +125,10 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; padding-
 .fw { display: grid; grid-template-columns: 27mm 1fr; gap: 0 10pt; border-bottom: .5pt solid var(--rule); padding: 6pt 0;
       break-inside: avoid; }
 .fw b { font-size: 8.6pt; } .fw p { margin: 0; font-size: 8.5pt; }
-.recs { margin: 0; padding: 0; list-style: none; counter-reset: r; }
+.recgroups { counter-reset: r; }
+.recgroups h3 { margin-bottom: 1pt; }
+.recgroups .role { margin: 0 0 2pt; font-size: 8pt; }
+.recs { margin: 0; padding: 0; list-style: none; }
 .recs li { counter-increment: r; position: relative; padding: 6pt 0 6pt 22pt; border-bottom: .5pt solid var(--rule);
            font-size: 8.8pt; break-inside: avoid; }
 .recs li::before { content: counter(r, decimal-leading-zero); position: absolute; left: 0; top: 6pt; font-weight: 800;
@@ -212,7 +216,7 @@ pre .c { color: #8fa3c2; }
     <div>
       <div class="eyebrow">Priority actions</div>
       <ol class="actions">
-        {% for a in actions %}<li>{{ a }}</li>{% endfor %}
+        {% for a in actions %}<li><span class="who">{{ a.who }}</span>{{ a.text }}</li>{% endfor %}
       </ol>
       <p class="muted" style="font-size:7.8pt">Full recommendations with reasons: section 5.</p>
     </div>
@@ -348,9 +352,15 @@ pre .c { color: #8fa3c2; }
   {% endif %}
   <div class="cap">Limit of this defence: it detects changes made between the catalogue and the model. It says nothing about a product that was already altered when it was published.</div>
   <div class="sec" style="margin-top:16pt"><span class="num">05</span><h2>Recommendations</h2></div>
-  <ol class="recs">
-    {% for rec in r.recommendations %}<li>{{ rec }}</li>{% endfor %}
-  </ol>
+  <div class="recgroups">
+  {% for g in rec_groups %}
+    <h3>{{ g.label }}</h3>
+    <p class="role muted">{{ g.role }}</p>
+    <ol class="recs">
+      {% for text in g.entries %}<li>{{ text }}</li>{% endfor %}
+    </ol>
+  {% endfor %}
+  </div>
 
 </section>
 

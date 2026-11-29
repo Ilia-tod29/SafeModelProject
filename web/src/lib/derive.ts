@@ -11,21 +11,30 @@ export interface Fate {
 }
 
 /**
- * Fate of every clean detection. The pipeline lists retained and new detections in
- * `detections_after`; a clean detection with no retained partner has vanished. If the
- * pipeline also writes explicit `vanished` entries they are honoured.
+ * Fate of every clean detection. The pipeline writes it on each clean detection's `status`;
+ * that is honoured. Partners are found with the pipeline's own rule (`smp.common.match_detections`):
+ * clean detections in order, each takes the nearest unused retained detection within the match
+ * radius. Ids before and after the change are numbered independently, so they are never compared.
  */
 export function fates(run: Run): Fate[] {
-  const after = run.detections_after ?? [];
-  const byId = new Map(after.map((d) => [d.det_id, d]));
   const radius = run.metrics?.match_radius_px ?? 8;
-  const live = after.filter((d) => d.status !== "vanished" && d.status !== "new");
+  const live = (run.detections_after ?? []).filter((d) => d.status !== "vanished" && d.status !== "new");
+  const used = new Set<Detection>();
   return (run.detections_clean ?? []).map((det) => {
-    const same = byId.get(det.det_id);
-    if (same?.status === "vanished") return { det, status: "vanished" };
-    if (same && same.status !== "new") return { det, status: "retained", after: same };
-    const near = live.find((d) => Math.hypot(d.x - det.x, d.y - det.y) <= radius);
-    return near ? { det, status: "retained", after: near } : { det, status: "vanished" };
+    let best: Detection | undefined;
+    let bestD = radius;
+    if (det.status !== "vanished") {
+      for (const d of live) {
+        const dist = Math.hypot(d.x - det.x, d.y - det.y);
+        if (!used.has(d) && dist <= bestD) {
+          best = d;
+          bestD = dist;
+        }
+      }
+    }
+    if (det.status === "vanished" || (!best && det.status !== "retained")) return { det, status: "vanished" };
+    if (best) used.add(best);
+    return { det, status: "retained", after: best };
   });
 }
 
@@ -56,9 +65,14 @@ export function headlineRun(data: SmpData): Run | undefined {
   );
 }
 
-/** Natural-variation runs to show next to the headline run: same chip first. */
+/**
+ * Natural-variation runs to show next to the headline run: same chip first. Leaves out the
+ * headline run itself and "another date", whose vanish rate is not a model failure (vessels move).
+ */
 export function stressRunsFor(data: SmpData, run: Run | undefined): Run[] {
-  const stress = data.runs.filter((r) => r.kind === "stress");
+  const stress = data.runs.filter(
+    (r) => r.kind === "stress" && r.run_id !== run?.run_id && r.params.test !== "other-date",
+  );
   const same = run ? stress.filter((r) => r.chip_id === run.chip_id && r.model_id === run.model_id) : [];
   return (same.length ? same : stress).slice(0, 2);
 }

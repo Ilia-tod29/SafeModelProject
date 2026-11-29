@@ -101,8 +101,14 @@
     }
   },
   "recommendations": [
-    "Verify product checksums against the Copernicus catalogue before inference.",
-    "Retrain with perturbed examples and re-test."
+    {
+      "audience": "operator",
+      "text": "Verify product checksums against the Copernicus catalogue before inference."
+    },
+    {
+      "audience": "developer",
+      "text": "Retrain with perturbed examples and re-test."
+    }
   ],
   "attribution": "Contains modified Copernicus Sentinel data 2026"
 }

@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s · SMP",
   },
   description:
-    "SMP tests how robust Earth-observation AI is against crafted noise and natural variation, on Copernicus Sentinel-1 data, and reports what to harden.",
+    "Robustness assurance for Earth-observation AI. SMP stress-tests the models that read satellite imagery on free Copernicus data, against natural variation and crafted noise, and reports where they break, how far they can be trusted and what to harden.",
 };
 
 export const viewport: Viewport = {

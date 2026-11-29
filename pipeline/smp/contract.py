@@ -181,6 +181,12 @@ class Detector(Protocol):
         (normally the clean detections). Higher = detections further from targets."""
         ...
 
+    def vanish_loss(self, x, kappa: float = 2.0):
+        """Differentiable scalar: how strongly the model still reports objects anywhere in `x`.
+        Zero once no region proposal is above foreground probability sigmoid(-kappa). The
+        perturbation stream minimises it so detections vanish without new ones appearing."""
+        ...
+
 
 def scene_path(scene_id: str) -> Path:
     return ARTIFACTS_DIR / "scenes" / scene_id / "scene.json"

@@ -1,0 +1,431 @@
+{
+  "schema_version": "1",
+  "run_id": "ai2-rslearn-s1__bosphorus-000__transfer-pgd",
+  "kind": "perturbation",
+  "name": "transfer-pgd",
+  "title": "Noise crafted on a stand-in model, no access to the weights (at most 2 dB per pixel)",
+  "model_id": "ai2-rslearn-s1",
+  "surrogate_model_id": "ai2-vds-frcnn",
+  "threat_model": "transfer",
+  "scene_id": "bosphorus-20261106",
+  "chip_id": "bosphorus-000",
+  "params": {
+    "eps_db": 2.0,
+    "levels": [
+      0.25,
+      0.5,
+      1.0,
+      2.0,
+      3.0,
+      4.0
+    ],
+    "sweep_strength_unit": "dB",
+    "strength": "eps_db: largest allowed change of any pixel and channel (L-infinity), in dB of amplitude",
+    "steps": 40,
+    "step_db": 0.075,
+    "momentum": 1.0,
+    "kappa": 2.0,
+    "crafted_on": "ai2-vds-frcnn",
+    "score_threshold": 0.5,
+    "quantised": true,
+    "perturbation_model": "amplitude DN multiplied by 10^(delta/20), |delta| <= eps_db per pixel and channel, then rounded to integer DN inside that bound",
+    "method": "momentum iterative sign-gradient (MI-FGSM / PGD with momentum), zero start, no restarts",
+    "objective": "push every region proposal's foreground score below sigmoid(-kappa); sum of relu(logit margin + kappa)",
+    "gradient": "straight-through for the model's input clamp (BPDA); forward pass unchanged",
+    "crafted_chips_from_cache": 6,
+    "history_context": "chips/bosphorus-20260907/bosphorus-000.npy",
+    "image_stretch_db": [
+      29.83,
+      41.21
+    ],
+    "diff_white_db": 2.0
+  },
+  "survives_product_format": true,
+  "metrics": {
+    "clean_count": 15,
+    "retained": 15,
+    "vanished": 0,
+    "new_false": 0,
+    "vanish_rate": 0.0,
+    "mean_score_drop": 0.0227,
+    "linf_db": 2.0,
+    "psnr_db": 30.61,
+    "match_radius_px": 8.0
+  },
+  "sweep": [
+    {
+      "strength": 0.25,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 0.5,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 1.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 2.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 3.0,
+      "vanish_rate": 0.0,
+      "new_false": 0
+    },
+    {
+      "strength": 4.0,
+      "vanish_rate": 0.1333,
+      "new_false": 0
+    }
+  ],
+  "detections_clean": [
+    {
+      "det_id": "d000",
+      "x": 584.2606201171875,
+      "y": 297.7915344238281,
+      "w": 30.014404296875,
+      "h": 29.94586181640625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.995559573173523,
+      "status": "retained"
+    },
+    {
+      "det_id": "d001",
+      "x": 177.1468048095703,
+      "y": 264.7059097290039,
+      "w": 30.023193359375,
+      "h": 30.002914428710938,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9944266080856323,
+      "status": "retained"
+    },
+    {
+      "det_id": "d002",
+      "x": 83.2886962890625,
+      "y": 536.1072387695312,
+      "w": 29.921875,
+      "h": 30.03564453125,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9943546056747437,
+      "status": "retained"
+    },
+    {
+      "det_id": "d003",
+      "x": 394.4403381347656,
+      "y": 489.2094421386719,
+      "w": 30.00421142578125,
+      "h": 29.97607421875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9932724237442017,
+      "status": "retained"
+    },
+    {
+      "det_id": "d004",
+      "x": 54.637516021728516,
+      "y": 341.1279296875,
+      "w": 30.00409698486328,
+      "h": 29.9541015625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9932413101196289,
+      "status": "retained"
+    },
+    {
+      "det_id": "d005",
+      "x": 258.9326477050781,
+      "y": 99.41707611083984,
+      "w": 30.0133056640625,
+      "h": 29.980087280273438,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9930999279022217,
+      "status": "retained"
+    },
+    {
+      "det_id": "d006",
+      "x": 748.6863403320312,
+      "y": 409.2687072753906,
+      "w": 30.0042724609375,
+      "h": 29.99053955078125,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9927735924720764,
+      "status": "retained"
+    },
+    {
+      "det_id": "d007",
+      "x": 722.570068359375,
+      "y": 545.2688598632812,
+      "w": 30.010009765625,
+      "h": 29.9910888671875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9922021627426147,
+      "status": "retained"
+    },
+    {
+      "det_id": "d008",
+      "x": 236.43661499023438,
+      "y": 410.80224609375,
+      "w": 30.000335693359375,
+      "h": 29.9715576171875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9921494722366333,
+      "status": "retained"
+    },
+    {
+      "det_id": "d009",
+      "x": 322.9114074707031,
+      "y": 242.6133270263672,
+      "w": 30.025390625,
+      "h": 29.983367919921875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9919907450675964,
+      "status": "retained"
+    },
+    {
+      "det_id": "d010",
+      "x": 684.4542846679688,
+      "y": 41.67539691925049,
+      "w": 29.991943359375,
+      "h": 29.95172691345215,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9895772933959961,
+      "status": "retained"
+    },
+    {
+      "det_id": "d011",
+      "x": 769.6583862304688,
+      "y": 475.87493896484375,
+      "w": 30.007080078125,
+      "h": 29.95916748046875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9857903718948364,
+      "status": "retained"
+    },
+    {
+      "det_id": "d012",
+      "x": 627.8715209960938,
+      "y": 466.607421875,
+      "w": 29.9986572265625,
+      "h": 29.97119140625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9821779727935791,
+      "status": "retained"
+    },
+    {
+      "det_id": "d013",
+      "x": 571.4053955078125,
+      "y": 420.1233215332031,
+      "w": 29.98046875,
+      "h": 29.960693359375,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9817773699760437,
+      "status": "retained"
+    },
+    {
+      "det_id": "d014",
+      "x": 574.1103515625,
+      "y": 439.8224182128906,
+      "w": 30.022216796875,
+      "h": 29.991943359375,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9383907318115234,
+      "status": "retained"
+    }
+  ],
+  "detections_after": [
+    {
+      "det_id": "d000",
+      "x": 82.95233917236328,
+      "y": 536.395263671875,
+      "w": 29.827774047851562,
+      "h": 30.0721435546875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9953704476356506,
+      "status": "retained"
+    },
+    {
+      "det_id": "d001",
+      "x": 584.1624145507812,
+      "y": 297.7837829589844,
+      "w": 30.0137939453125,
+      "h": 29.9461669921875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9942366480827332,
+      "status": "retained"
+    },
+    {
+      "det_id": "d002",
+      "x": 322.90228271484375,
+      "y": 242.65848541259766,
+      "w": 30.03082275390625,
+      "h": 29.990524291992188,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9929961562156677,
+      "status": "retained"
+    },
+    {
+      "det_id": "d003",
+      "x": 394.26629638671875,
+      "y": 489.19415283203125,
+      "w": 30.00067138671875,
+      "h": 29.98309326171875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9918299317359924,
+      "status": "retained"
+    },
+    {
+      "det_id": "d004",
+      "x": 748.1580810546875,
+      "y": 410.2424011230469,
+      "w": 29.9949951171875,
+      "h": 29.9444580078125,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9894894957542419,
+      "status": "retained"
+    },
+    {
+      "det_id": "d005",
+      "x": 684.4525146484375,
+      "y": 41.94580554962158,
+      "w": 29.9793701171875,
+      "h": 29.958959579467773,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9884377121925354,
+      "status": "retained"
+    },
+    {
+      "det_id": "d006",
+      "x": 571.2936401367188,
+      "y": 420.03057861328125,
+      "w": 29.9783935546875,
+      "h": 29.96600341796875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9814147353172302,
+      "status": "retained"
+    },
+    {
+      "det_id": "d007",
+      "x": 258.9415588378906,
+      "y": 99.55213165283203,
+      "w": 29.9920654296875,
+      "h": 29.979354858398438,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9798435568809509,
+      "status": "retained"
+    },
+    {
+      "det_id": "d008",
+      "x": 722.6876220703125,
+      "y": 546.3720703125,
+      "w": 29.9991455078125,
+      "h": 29.949951171875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9712998867034912,
+      "status": "retained"
+    },
+    {
+      "det_id": "d009",
+      "x": 53.54318809509277,
+      "y": 341.1058654785156,
+      "w": 29.32883071899414,
+      "h": 29.9490966796875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9685516953468323,
+      "status": "retained"
+    },
+    {
+      "det_id": "d010",
+      "x": 236.65420532226562,
+      "y": 410.7498779296875,
+      "w": 30.03265380859375,
+      "h": 29.9888916015625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9663768410682678,
+      "status": "retained"
+    },
+    {
+      "det_id": "d011",
+      "x": 627.8382568359375,
+      "y": 466.4954833984375,
+      "w": 29.979736328125,
+      "h": 29.95855712890625,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9443752765655518,
+      "status": "retained"
+    },
+    {
+      "det_id": "d012",
+      "x": 176.30699157714844,
+      "y": 265.74524688720703,
+      "w": 29.9814453125,
+      "h": 29.946334838867188,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.9273459315299988,
+      "status": "retained"
+    },
+    {
+      "det_id": "d013",
+      "x": 574.3405151367188,
+      "y": 440.21026611328125,
+      "w": 30.0238037109375,
+      "h": 30.0496826171875,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.8913105726242065,
+      "status": "retained"
+    },
+    {
+      "det_id": "d014",
+      "x": 769.70849609375,
+      "y": 476.02471923828125,
+      "w": 29.983154296875,
+      "h": 29.956787109375,
+      "lon": 0.0,
+      "lat": 0.0,
+      "score": 0.8877191543579102,
+      "status": "retained"
+    }
+  ],
+  "images": {
+    "clean": "runs/ai2-rslearn-s1__bosphorus-000__transfer-pgd/clean.webp",
+    "after": "runs/ai2-rslearn-s1__bosphorus-000__transfer-pgd/after.webp",
+    "diff": "runs/ai2-rslearn-s1__bosphorus-000__transfer-pgd/diff.webp"
+  },
+  "atlas_techniques": [],
+  "reproduce": "python -m smp perturb run ai2-rslearn-s1 bosphorus-20261106 bosphorus-000 --threat transfer --surrogate ai2-vds-frcnn --levels=0.25,0.5,1,2,3,4 --headline=2 --steps 40 --momentum 1 --kappa 2 --score-threshold 0.5",
+  "duration_s": 2.65,
+  "created_at": "2026-11-29T03:12:25+00:00",
+  "provenance": "real"
+}

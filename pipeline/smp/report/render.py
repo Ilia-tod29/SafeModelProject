@@ -10,7 +10,8 @@ from markupsafe import Markup
 
 from smp import contract as c
 from smp.report import atlas, charts, frameworks, grading
-from smp.report.build import DISPLAY_ORDER, TEST_LABELS, TEST_ROLES, Report, classify, fmt_num, pct, sweep_unit
+from smp.report.build import (AUDIENCES, DISPLAY_ORDER, TEST_LABELS, TEST_ROLES, Report, classify, fmt_num, pct,
+                               sweep_unit)
 
 HERE = Path(__file__).parent
 STATUS = {"A": "good", "B": "good", "C": "warning", "D": "serious", "E": "critical"}
@@ -237,6 +238,13 @@ def _first_sentence(text: str) -> str:
     return text[:cut].rstrip(".") + "."
 
 
+def _rec_groups(recs: list[dict[str, str]]) -> list[dict[str, Any]]:
+    """Recommendations grouped by audience: groups in AUDIENCES order, priority order kept inside, empty groups dropped."""
+    groups = [{"label": label, "role": role, "entries": [r["text"] for r in recs if r["audience"] == key]}
+              for key, (label, role) in AUDIENCES.items()]
+    return [g for g in groups if g["entries"]]
+
+
 def _reproduce(ctx: dict[str, Any]) -> list[str]:
     seen: list[str] = []
     for run in ctx["runs"]:
@@ -263,7 +271,9 @@ def render_html(report: Report) -> str:
         "headline": ctx["headline"], "tiles": _tiles(ctx), "findings": _findings(ctx),
         "limits": [{**lim, "label": TEST_LABELS[lim["test"]], "value": _limit_value(ctx, lim)}
                    for lim in ctx["limits"]],
-        "actions": [_first_sentence(x) for x in data["recommendations"][:3]],
+        "actions": [{"who": AUDIENCES[x["audience"]][0], "text": _first_sentence(x["text"])}
+                    for x in data["recommendations"][:3]],
+        "rec_groups": _rec_groups(data["recommendations"]),
         "examples": _examples(ctx), "scene_table": _scene_table(ctx), "sweeps": _sweeps(ctx),
         "checksum": ctx["checksum"], "atlas_rows": _atlas_rows(data),
         "atlas_mitigations": [atlas.item(i) for i in atlas.RECOMMENDATION_MITIGATIONS],

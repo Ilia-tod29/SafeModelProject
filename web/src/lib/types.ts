@@ -169,6 +169,14 @@ export interface Framework {
   sentence?: string;
 }
 
+/** Who acts on a recommendation. */
+export type Audience = "operator" | "developer" | "assessor";
+
+export interface Recommendation {
+  audience: Audience;
+  text: string;
+}
+
 export interface Report {
   schema_version: string;
   generated_at: string;
@@ -180,7 +188,8 @@ export interface Report {
   defense?: {
     checksum?: { scene_id: string; verified: boolean | null; tamper_detected: boolean | null };
   };
-  recommendations: string[];
+  /** Plain strings come from reports built before recommendations named an audience. */
+  recommendations: (Recommendation | string)[];
   attribution?: string;
 }
 

@@ -9,8 +9,9 @@ from pathlib import Path
 import numpy as np
 
 from smp import common
-from smp.common import match_detections, psnr_db, quantise_dn, render_webp, to_db
-from smp.contract import Detection, Detector, Run, Scene, SweepPoint, write_model
+from smp.common import (match_detections, predict_chip, psnr_db, quantise_dn, render_diff_webp,
+                        render_webp, to_db)
+from smp.contract import Detector, Run, Scene, SweepPoint, write_model
 from smp.stress import transforms as T
 
 TESTS = ("speckle", "other-date", "gain", "resolution")
@@ -121,12 +122,6 @@ def load_pair(scene_id: str, chip_id: str, need_historical: bool = False
 
 # ---------- inference ----------
 
-def _predict(detector: Detector, chip: np.ndarray, score_threshold: float) -> list[Detection]:
-    import torch
-
-    return detector.predict(torch.from_numpy(np.ascontiguousarray(chip, dtype=np.float32))[None], score_threshold)[0]
-
-
 def _perturb(test: str, chip: np.ndarray, level: float, seed: int) -> np.ndarray:
     if test == "speckle":
         return T.add_speckle(chip, level, seed)
@@ -144,14 +139,6 @@ def _strength(test: str, level: float) -> float:
 
 def _finite(v: float) -> float | None:
     return float(v) if np.isfinite(v) else None
-
-
-def _diff_image(clean: np.ndarray, after: np.ndarray, path: Path) -> float:
-    """|change| of channel 0 in dB, black = none, white = the returned dB value."""
-    d = np.abs(to_db(after[0]) - to_db(clean[0]))
-    hi = max(float(np.percentile(d, 99.8)), 0.1)
-    render_webp((10.0 ** (d / 20.0))[None], path, 0, lo_db=0.0, hi_db=hi)
-    return round(hi, 2)
 
 
 def run_stress(detector: Detector, scene_id: str, chip_id: str, test: str, levels: list[float] | None = None,
@@ -185,7 +172,7 @@ def _run(detector, scene_id, chip_id, test, levels, headline, seed, repeats, sco
          write, use_history, chip, hist, info, synthetic, t0) -> Run:
     model_id = detector.card.model_id
     run_id = f"{model_id}__{chip_id}__{test}"
-    clean_dets = _predict(detector, chip, score_threshold)
+    clean_dets = predict_chip(detector, chip, score_threshold)
     params: dict = {"test": test, "score_threshold": score_threshold, "quantised": True}
     if use_history:
         params["history_context"] = info.get("historical_npy", "synthetic")
@@ -194,7 +181,7 @@ def _run(detector, scene_id, chip_id, test, levels, headline, seed, repeats, sco
 
     if test == "other-date":
         after = quantise_dn(hist)
-        after_dets = _predict(detector, after, score_threshold)
+        after_dets = predict_chip(detector, after, score_threshold)
         metrics, clean_out, after_out = match_detections(clean_dets, after_dets, match_radius_px,
                                                          psnr_db=_finite(psnr_db(chip, after)))
         n_c, n_h = len(clean_dets), len(after_dets)
@@ -227,7 +214,7 @@ def _run(detector, scene_id, chip_id, test, levels, headline, seed, repeats, sco
             for r in range(reps):
                 x = _perturb(test, chip, lvl, seed + r)
                 m, c_out, a_out = match_detections(
-                    clean_dets, _predict(detector, x, score_threshold), match_radius_px,
+                    clean_dets, predict_chip(detector, x, score_threshold), match_radius_px,
                     linf_db=round(float(np.abs(to_db(x) - to_db(chip)).max()), 2), psnr_db=_finite(psnr_db(chip, x)))
                 rates.append(m.vanish_rate)
                 news.append(m.new_false)
@@ -266,7 +253,7 @@ def _run(detector, scene_id, chip_id, test, levels, headline, seed, repeats, sco
         lo, hi = render_webp(chip, Path(images["clean"]))
         render_webp(after, Path(images["after"]), lo_db=lo, hi_db=hi)
         params["image_stretch_db"] = [round(lo, 2), round(hi, 2)]
-        params["diff_white_db"] = _diff_image(chip, after, Path(images["diff"]))
+        params["diff_white_db"] = render_diff_webp(chip, after, Path(images["diff"]))
     run = Run(run_id=run_id, kind="stress", name=test, title=title, model_id=model_id, scene_id=scene_id,
               chip_id=chip_id, params=params, metrics=metrics, sweep=sweep, detections_clean=clean_out,
               detections_after=after_out, images=images if write else {}, reproduce=cli,

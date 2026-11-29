@@ -8,7 +8,7 @@ import pytest
 from smp import contract as c
 from smp.manifest.build import build_manifest, pick_headline
 from smp.report import atlas, grading
-from smp.report.build import build_report, safe_strength
+from smp.report.build import AUDIENCES, build_report, safe_strength
 from smp.report.cli import write_report
 
 FIX = c.REPO_ROOT / "artifacts" / "_fixtures"
@@ -111,7 +111,9 @@ def test_report_json_matches_contract_shape(built):
     for f in d["frameworks"][1:]:
         assert set(f) == {"framework", "sentence"}
     assert set(d["defense"]["checksum"]) == {"scene_id", "verified", "tamper_detected"}
-    assert d["recommendations"] and all(isinstance(r, str) for r in d["recommendations"])
+    assert d["recommendations"]
+    for rec in d["recommendations"]:
+        assert set(rec) == {"audience", "text"} and rec["audience"] in AUDIENCES and rec["text"]
     assert json.loads((art / "manifest.json").read_text())["report"] == "report/report.json"
 
 
@@ -157,7 +159,25 @@ def test_transfer_that_holds_up_is_reported_as_a_pass(art):
     transfer = next(s for s in d["scores"] if s["test"] == "transfer")
     assert transfer["grade"] == "A" and transfer["summary"].startswith("Pass")
     assert "held up" in d["headline"]["sentence"]
-    assert any("does not call for hardening" in r for r in d["recommendations"])
+    assert _audience_of(d, "The realistic scenario does not call for hardening") == "assessor"
+    assert "developer" not in {r["audience"] for r in d["recommendations"]}
+
+
+def _audience_of(data, prefix):
+    return next(r["audience"] for r in data["recommendations"] if r["text"].startswith(prefix))
+
+
+def test_each_recommendation_names_who_acts_on_it(built):
+    _, w = built
+    d = w.report.data
+    # Fixtures: transfer D, so hardening is asked of the developer and input screening of the operator.
+    assert _audience_of(d, "Harden the detector") == "developer"
+    assert _audience_of(d, "Until the model is hardened, screen inputs") == "operator"
+    assert _audience_of(d, "Widen the sample") == "assessor"
+    # The PDF/HTML groups them under one heading per audience, in AUDIENCES order.
+    html = w.html_path.read_text()
+    positions = [html.index(f"<h3>{label}</h3>") for label, _ in AUDIENCES.values()]
+    assert positions == sorted(positions)
 
 
 # ---------- provenance ----------

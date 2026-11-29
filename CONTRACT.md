@@ -75,8 +75,13 @@ artifacts/
                     "url": "...", "evidence_run_ids": [...] } ] },
                   { "framework": "SPACE-SHIELD|EU AI Act|NIS2|EU Space Act", "sentence": "..." } ],
   "defense": { "checksum": { "scene_id": "...", "verified": true, "tamper_detected": true } },
-  "recommendations": [ "..." ], "attribution": "..." }
+  "recommendations": [ { "audience": "operator|developer|assessor", "text": "..." } ],
+  "attribution": "..." }
 ```
+
+`recommendations` are in priority order. `audience` names who acts on each one: `operator` runs the
+model in service (input checks, operating limits, procedures), `developer` trains and releases it,
+`assessor` closes gaps in this assessment before its figures are relied on.
 
 ATLAS ids must be checked against atlas.mitre.org before they are written. The other four
 frameworks get one sentence each and no article numbers; EU Space Act is marked as not final.
@@ -95,7 +100,7 @@ frameworks get one sentence each and no article numbers; EU Space Act is marked 
 python -m smp data search|fetch|chip|swaths      # A
 python -m smp defense checksum <scene_id>        # A
 python -m smp model predict <model_id> <chip_id> # B
-python -m smp perturb <model_id> <chip_id> ...   # C
+python -m smp perturb run|batch <model_id> ...  # C (--threat white_box|transfer)
 python -m smp stress <model_id> <chip_id> ...    # D
 python -m smp report build                       # E
 python -m smp manifest build                     # coordinator
