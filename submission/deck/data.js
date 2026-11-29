@@ -7,18 +7,22 @@ window.SMP_DATA = {
   ],
   "provenance": "real",
   "generated_from": {
-    "report_generated_at": "2026-11-29T01:29:20+00:00",
-    "headline_run": "ai2-vds-frcnn__bosphorus-002__speckle"
+    "report_generated_at": "2026-11-29T03:12:51+00:00",
+    "headline_run": "ai2-vds-frcnn__bosphorus-001__transfer-pgd"
   },
-  "headline_sentence": "No adversarial perturbation test was run. Under stronger radar speckle alone (added noise equivalent to 4 looks), with no attacker involved, the detector lost 5 of 9 detected vessels (56%) at Bosphorus northern approaches; across all 8 image chips tested the loss was 27%.",
+  "headline_sentence": "With no access to the detector's weights, a perturbation of at most 2 dB crafted on a surrogate model and written back in the product format removed 12 of 21 detected vessels (57%) at Bosphorus northern approaches; across all 8 image chips tested the loss was 33%.",
   "test": {
-    "name": "speckle",
-    "title": "Stronger radar speckle (added 4-look multiplicative noise)",
-    "looks": 4,
-    "sweep_unit": "1/looks"
+    "name": "transfer-pgd",
+    "key": "transfer",
+    "kind": "perturbation",
+    "threat_model": "transfer",
+    "title": "Noise crafted on a stand-in model, no access to the weights (at most 2 dB per pixel)",
+    "eps_db": 2,
+    "surrogate": "ai2-rslearn-s1",
+    "sweep_unit": "dB"
   },
   "chip": {
-    "chip_id": "bosphorus-002",
+    "chip_id": "bosphorus-001",
     "area": "Bosphorus northern approaches",
     "date": "6 Nov 2026",
     "platform": "S1D",
@@ -30,53 +34,113 @@ window.SMP_DATA = {
       "repo": "vessel-detection-sentinels",
       "publisher": "Allen Institute for AI",
       "licence": "Apache-2.0",
-      "clean": 9,
-      "lost": 5,
-      "kept": 4,
+      "clean": 21,
+      "lost": 12,
+      "kept": 9,
       "boxes": [
         {
-          "x": 0.3726,
-          "y": 0.7895,
+          "x": 0.7955,
+          "y": 0.5371,
           "status": "kept"
         },
         {
-          "x": 0.9466,
-          "y": 0.9316,
+          "x": 0.0307,
+          "y": 0.5735,
           "status": "kept"
         },
         {
-          "x": 0.2093,
-          "y": 0.3487,
+          "x": 0.0489,
+          "y": 0.666,
           "status": "kept"
         },
         {
-          "x": 0.8529,
-          "y": 0.6653,
+          "x": 0.8114,
+          "y": 0.3521,
           "status": "kept"
         },
         {
-          "x": 0.1955,
-          "y": 0.2006,
+          "x": 0.5883,
+          "y": 0.7822,
+          "status": "kept"
+        },
+        {
+          "x": 0.1288,
+          "y": 0.0455,
+          "status": "kept"
+        },
+        {
+          "x": 0.0743,
+          "y": 0.056,
+          "status": "kept"
+        },
+        {
+          "x": 0.6004,
+          "y": 0.4794,
           "status": "lost"
         },
         {
-          "x": 0.8287,
-          "y": 0.0843,
+          "x": 0.8423,
+          "y": 0.7295,
           "status": "lost"
         },
         {
-          "x": 0.2488,
-          "y": 0.2104,
+          "x": 0.3012,
+          "y": 0.8464,
           "status": "lost"
         },
         {
-          "x": 0.8381,
-          "y": 0.4441,
+          "x": 0.9499,
+          "y": 0.4648,
+          "status": "kept"
+        },
+        {
+          "x": 0.6416,
+          "y": 0.7309,
           "status": "lost"
         },
         {
-          "x": 0.8646,
-          "y": 0.6587,
+          "x": 0.2471,
+          "y": 0.5663,
+          "status": "kept"
+        },
+        {
+          "x": 0.4145,
+          "y": 0.1813,
+          "status": "lost"
+        },
+        {
+          "x": 0.2362,
+          "y": 0.5352,
+          "status": "lost"
+        },
+        {
+          "x": 0.5604,
+          "y": 0.1401,
+          "status": "lost"
+        },
+        {
+          "x": 0.5801,
+          "y": 0.7498,
+          "status": "lost"
+        },
+        {
+          "x": 0.2815,
+          "y": 0.5619,
+          "status": "lost"
+        },
+        {
+          "x": 0.5764,
+          "y": 0.1292,
+          "status": "lost"
+        },
+        {
+          "x": 0.2409,
+          "y": 0.5496,
+          "status": "lost"
+        },
+        {
+          "x": 0.2634,
+          "y": 0.5657,
           "status": "lost"
         }
       ]
@@ -87,54 +151,104 @@ window.SMP_DATA = {
       "repo": "rslearn_projects",
       "publisher": "Allen Institute for AI",
       "licence": "Apache-2.0",
-      "clean": 9,
-      "lost": 0,
-      "kept": 9,
+      "clean": 19,
+      "lost": 1,
+      "kept": 18,
       "boxes": [
         {
-          "x": 0.8512,
-          "y": 0.6643,
+          "x": 0.8113,
+          "y": 0.3534,
           "status": "kept"
         },
         {
-          "x": 0.9451,
-          "y": 0.9323,
+          "x": 0.7963,
+          "y": 0.5375,
           "status": "kept"
         },
         {
-          "x": 0.2487,
-          "y": 0.2101,
+          "x": 0.0485,
+          "y": 0.666,
           "status": "kept"
         },
         {
-          "x": 0.2092,
-          "y": 0.3489,
+          "x": 0.5997,
+          "y": 0.4804,
           "status": "kept"
         },
         {
-          "x": 0.373,
-          "y": 0.7894,
+          "x": 0.9494,
+          "y": 0.4646,
           "status": "kept"
         },
         {
-          "x": 0.1948,
-          "y": 0.2012,
+          "x": 0.5886,
+          "y": 0.7826,
           "status": "kept"
         },
         {
-          "x": 0.8288,
-          "y": 0.0842,
+          "x": 0.2462,
+          "y": 0.5678,
           "status": "kept"
         },
         {
-          "x": 0.8381,
-          "y": 0.4424,
+          "x": 0.0308,
+          "y": 0.5735,
           "status": "kept"
         },
         {
-          "x": 0.8686,
-          "y": 0.6567,
+          "x": 0.6417,
+          "y": 0.7302,
           "status": "kept"
+        },
+        {
+          "x": 0.1291,
+          "y": 0.0459,
+          "status": "kept"
+        },
+        {
+          "x": 0.0736,
+          "y": 0.0555,
+          "status": "kept"
+        },
+        {
+          "x": 0.3022,
+          "y": 0.8479,
+          "status": "kept"
+        },
+        {
+          "x": 0.4151,
+          "y": 0.1826,
+          "status": "kept"
+        },
+        {
+          "x": 0.8414,
+          "y": 0.7283,
+          "status": "kept"
+        },
+        {
+          "x": 0.282,
+          "y": 0.5607,
+          "status": "kept"
+        },
+        {
+          "x": 0.5842,
+          "y": 0.1238,
+          "status": "kept"
+        },
+        {
+          "x": 0.2367,
+          "y": 0.5348,
+          "status": "kept"
+        },
+        {
+          "x": 0.5596,
+          "y": 0.1405,
+          "status": "kept"
+        },
+        {
+          "x": 0.5804,
+          "y": 0.7528,
+          "status": "lost"
         }
       ]
     }
@@ -142,77 +256,136 @@ window.SMP_DATA = {
   "overall": {
     "a": {
       "clean": 55,
-      "lost": 15,
+      "lost": 18,
       "new_false": 0,
       "chips": 8,
-      "pct": 27,
+      "pct": 33,
       "grade": "C"
     },
     "b": {
       "clean": 53,
-      "lost": 0,
-      "new_false": 1,
+      "lost": 1,
+      "new_false": 0,
       "chips": 8,
-      "pct": 0
+      "pct": 2
     }
   },
   "sweep": {
     "a": [
       {
-        "strength": 0.0625,
+        "strength": 0.25,
         "vanish_rate": 0,
         "new_false": 0
       },
       {
-        "strength": 0.125,
-        "vanish_rate": 0.1111,
-        "new_false": 0
-      },
-      {
-        "strength": 0.25,
-        "vanish_rate": 0.4444,
-        "new_false": 0
-      },
-      {
         "strength": 0.5,
-        "vanish_rate": 0.7111,
+        "vanish_rate": 0,
         "new_false": 0
       },
       {
         "strength": 1,
-        "vanish_rate": 0.9556,
+        "vanish_rate": 0.0476,
+        "new_false": 0
+      },
+      {
+        "strength": 2,
+        "vanish_rate": 0.5714,
+        "new_false": 0
+      },
+      {
+        "strength": 3,
+        "vanish_rate": 0.7143,
+        "new_false": 0
+      },
+      {
+        "strength": 4,
+        "vanish_rate": 0.9048,
         "new_false": 0
       }
     ],
     "b": [
       {
-        "strength": 0.0625,
-        "vanish_rate": 0,
-        "new_false": 0
-      },
-      {
-        "strength": 0.125,
-        "vanish_rate": 0,
-        "new_false": 0
-      },
-      {
         "strength": 0.25,
         "vanish_rate": 0,
         "new_false": 0
       },
       {
         "strength": 0.5,
-        "vanish_rate": 0.0222,
+        "vanish_rate": 0,
         "new_false": 0
       },
       {
         "strength": 1,
-        "vanish_rate": 0.0889,
+        "vanish_rate": 0,
+        "new_false": 0
+      },
+      {
+        "strength": 2,
+        "vanish_rate": 0.0526,
+        "new_false": 0
+      },
+      {
+        "strength": 3,
+        "vanish_rate": 0.4737,
+        "new_false": 0
+      },
+      {
+        "strength": 4,
+        "vanish_rate": 0.5789,
         "new_false": 0
       }
     ],
-    "safe_up_to": 0.0625,
-    "unit": "1/looks"
+    "a_full_access": [
+      {
+        "strength": 0.25,
+        "vanish_rate": 0.2381,
+        "new_false": 0
+      },
+      {
+        "strength": 0.5,
+        "vanish_rate": 0.9048,
+        "new_false": 0
+      },
+      {
+        "strength": 1,
+        "vanish_rate": 1,
+        "new_false": 0
+      },
+      {
+        "strength": 2,
+        "vanish_rate": 1,
+        "new_false": 0
+      },
+      {
+        "strength": 3,
+        "vanish_rate": 1,
+        "new_false": 0
+      },
+      {
+        "strength": 4,
+        "vanish_rate": 1,
+        "new_false": 0
+      }
+    ],
+    "safe_up_to": 1,
+    "unit": "dB"
+  },
+  "full_access": {
+    "a": {
+      "clean": 55,
+      "lost": 55,
+      "new_false": 0,
+      "chips": 8,
+      "pct": 100
+    },
+    "b": {
+      "clean": 53,
+      "lost": 53,
+      "new_false": 0,
+      "chips": 8,
+      "pct": 100
+    },
+    "grade": "E"
   },
   "other": [
     {
@@ -255,7 +428,7 @@ window.SMP_DATA = {
   "counts": {
     "scenes": 9,
     "models": 2,
-    "runs": 80,
+    "runs": 112,
     "stress_runs": 64,
     "chips": 8,
     "areas": 3
@@ -265,19 +438,19 @@ window.SMP_DATA = {
     "gain": "run",
     "resolution": "run",
     "other_date": "run",
-    "white_box": "not run",
-    "transfer": "not run",
+    "white_box": "run",
+    "transfer": "run",
     "checksum": "verified"
   },
   "card": {
     "speckle": "C",
     "gain_resolution": "RUN",
-    "transfer": "NOT RUN",
-    "white_box": "NOT RUN",
+    "transfer": "C",
+    "white_box": "E",
     "checksum": "A"
   },
   "checksum_note": "VARNA PRODUCT: CATALOGUE MATCH · ALTERED COPY: MISMATCH",
-  "result_caption": "Same 8 Sentinel-1 chips, same test, no attacker. Also run: gain (A lost 2 of 55, B 0 of 53), resolution (A lost 1 of 55, B 0 of 53).",
+  "result_caption": "Same 8 Sentinel-1 chips. Noise of at most 2 dB per pixel, crafted on the other model and written back in the product format; 0 false ships added. With full access to the weights: A lost 100%, B 100%.",
   "progress": [
     {
       "label": "9 Sentinel-1 scenes, 3 Black Sea areas",
@@ -305,7 +478,7 @@ window.SMP_DATA = {
     },
     {
       "label": "Crafted noise: no access, full access",
-      "status": "next"
+      "status": "done"
     }
   ],
   "demo": {

@@ -9,18 +9,18 @@ Copernicus imagery is increasingly read by AI models, not by people: a model fin
 
 ## What we found this weekend
 
-We ran two openly published Sentinel-1 vessel detectors from the Allen Institute for AI (Apache-2.0, not trained or tuned by us) on the same 8 image chips from 3 Black Sea areas: the Varna roadstead (23 Nov 2026), the Burgas roadstead (5 Nov) and the northern approaches to the Bosphorus (6 Nov). Then we changed one thing: heavier radar speckle, the grain every radar image already carries. No attacker was involved.
+We ran two openly published Sentinel-1 vessel detectors from the Allen Institute for AI (Apache-2.0, not trained or tuned by us) on the same 8 image chips from 3 Black Sea areas: the Varna roadstead (23 Nov 2026), the Burgas roadstead (5 Nov) and the northern approaches to the Bosphorus (6 Nov). Then we changed the image in two ways: noise crafted to make a model miss, at most 2 dB per pixel, and the natural variation of radar imagery, with no attacker.
 
-| Same test: heavier speckle (added 4-look noise) | Detector A (`vessel-detection-sentinels`) | Detector B (`rslearn_projects`) |
+| Detections lost, all 8 chips | Detector A (`vessel-detection-sentinels`) | Detector B (`rslearn_projects`) |
 |---|---|---|
-| Detections lost, all 8 chips | **15 of 55 (27%)**, grade C | **0 of 53** |
-| Headline chip, Bosphorus approaches | 5 of 9 lost | 0 of 9 lost |
-| Gain offset of -3 dB | 2 of 55 lost | 0 of 53 lost |
-| Coarser resolution (2x multilook) | 1 of 55 lost | 0 of 53 lost |
+| Crafted noise, no access to the model (computed on the other detector), at most 2 dB | **18 of 55 (33%)**, grade C | **1 of 53 (2%)** |
+| Crafted noise, full access to the weights (upper bound), at most 2 dB | **55 of 55 (100%)**, grade E | **53 of 53 (100%)** |
+| Heavier speckle (added 4-look noise), no attacker | **15 of 55 (27%)**, grade C | **0 of 53** |
+| Gain offset of -3 dB · coarser resolution (2x multilook) | 2 · 1 of 55 | 0 · 0 of 53 |
 
-Same data, same test, two answers. The vessels are still visible to the eye in the noisier image; one model stops reporting them and the other does not. A buyer cannot know which kind of model they have without testing it. For detector A the report gives an operating limit: up to an added speckle strength of 1/16 looks it lost fewer than 10% of detections on every chip; beyond that it falls away.
+The realistic case leads. Without access to the detector's weights, noise crafted on the other published model and written back in the product's integer format removed 12 of 21 vessels (57%) at the Bosphorus approaches. To the eye the image is unchanged, and no test added false vessels. With full access both models lose every vessel; detector A already loses 87% at 0.5 dB. Same data, two answers: detector A is fragile to both transferred noise and natural speckle, detector B holds against both on this sample. A buyer cannot know which kind of model they have without testing it. The report gives operating limits: detector A lost fewer than 10% of detections on every chip up to 1 dB of transferred noise and up to an added speckle strength of 1/16 looks; with full access there is no safe margin.
 
-In total: 9 Sentinel-1 scenes (including earlier passes used as history and as an "another date" comparison), 2 models, 80 runs, all marked `provenance: real`. The sample is small (8 chips, about 55 detections per model) and the report says so. The "another date" comparison is informational only, because vessels move.
+In total: 9 Sentinel-1 scenes (including earlier passes used as history and as an "another date" comparison), 2 models, 112 runs (16 baselines, 64 natural variation, 32 crafted noise), all marked `provenance: real`. The sample is small (8 chips, about 55 detections per model) and the report says so.
 
 ## The solution
 
@@ -29,11 +29,11 @@ SMP is an assurance service, and later a product. A customer connects a model; S
 | Module | Status at submission |
 |---|---|
 | Natural stress: speckle, gain, resolution, another date | Built and run on both models |
-| Report with grades, operating limits, recommendations, and one-sentence links to ESA SPACE-SHIELD, the EU AI Act, NIS2 and the EU Space Act proposal | Built; generated from the results |
+| Report with grades, operating limits, recommendations, MITRE ATLAS techniques, and one-sentence links to ESA SPACE-SHIELD, the EU AI Act, NIS2 and the EU Space Act proposal | Built; generated from the results |
 | Product site: scroll story from orbit to the scene, dashboard with before and after, report, "connect your model" (labelled mock-up) | Built |
 | Checksum defence: compare each product with the MD5 and BLAKE3 values in the Copernicus catalogue | **Verified for one product** (Varna, 23 Nov 2026): the original archive matches the catalogue MD5 and BLAKE3, the chips read earlier from a public mirror are pixel-identical to it, and a copy with 4 changed bytes is rejected. The other 5 products used are not yet checked |
-| Crafted noise, realistic level: perturbation computed on a surrogate model without access to the target, written back in the product format | **Not run. Next module** |
-| Crafted noise, full access (upper bound) | **Not run. Next module** |
+| Crafted noise, realistic level: perturbation computed on a surrogate model without access to the target, written back in the product format | **Built and run on both models**: 33% and 2% of detections lost at 2 dB |
+| Crafted noise, full access (upper bound) | **Built and run on both models**: 100% lost at 2 dB |
 
 The measure needs no labels and is the same for every module: compared with the clean run of the same model on the same image, how many detections vanish, how many false ones appear, and how strong the change had to be. Natural variation and deliberate attack end up on one scale. If a model holds, the report says so.
 
@@ -41,7 +41,7 @@ All code was written during the hackathon, with public libraries, public model w
 
 ## Link with the theme and challenge #1
 
-The challenge asks for services that use European space data "to validate signals, identify anomalies using Earth observation data, and help improve cybersecurity across Europe". The AI model that interprets Copernicus imagery is part of the service chain and its least examined part. SMP validates it. The natural-stress baseline is a security result in itself: if ordinary noise already removes a quarter of one model's detections, an operator cannot distinguish failure from interference, and an adversary needs very little. SMP is a defensive assessment tool for peace and resilience: open data, published models, copies of images, never an operational system.
+The challenge asks for services that use European space data "to validate signals, identify anomalies using Earth observation data, and help improve cybersecurity across Europe". The AI model that interprets Copernicus imagery is part of the service chain and its least examined part. SMP validates it. The results are a security finding in themselves: with only public models and data, crafted noise removes a third of one model's detections, and ordinary speckle a quarter. Without a test, an operator cannot distinguish failure from interference. SMP is a defensive assessment tool for peace and resilience: open data, published models, copies of images, never an operational system.
 
 ## Use of EU space data
 
@@ -51,7 +51,7 @@ Copernicus is essential, in four roles. **Test range:** free, repeating Sentinel
 
 - **An operating limit, not a verdict.** The report states up to which strength of change a model can be trusted.
 - **Model against model on the same Copernicus data.** The comparison is reproducible by anyone, because data and models are open.
-- **Realistic by design.** The crafted-noise module will lead with the case without access to the target, answering the usual criticism that such attacks are lab exercises.
+- **Realistic by design.** The report leads with the case without access to the target, crafted on a public stand-in model and written back in the product format, answering the usual criticism that such attacks are lab exercises. Full access is shown only as the upper bound.
 - **A missing layer.** General AI red-teaming tools cover generic image models; we found no commercial product for Earth-observation or radar models, and ESA's public SPACE-SHIELD matrix lists no AI-specific techniques (checked November 2026).
 
 ## Customers, business model, plan
@@ -60,7 +60,7 @@ Buyers, in order of accessibility: companies selling Earth-observation AI to def
 
 | When | Step |
 |---|---|
-| Year 1 | Crafted-noise module; checksum verified against the catalogue for every product; public benchmark of popular Sentinel models; first on-premise pilot |
+| Year 1 | Wider crafted-noise sample (more chips, stand-in models and methods); checksum verified against the catalogue for every product; public benchmark of popular Sentinel models; first on-premise pilot |
 | Years 2–3 | More test types (poisoning, backdoors, model extraction); defence layer (Sentinel-1 against Sentinel-2, history of the place) |
 | Years 4–5 | Continuous re-test of every model version; partnerships (ESA Phi-lab, INSAIT); AI-specific techniques contributed to SPACE-SHIELD |
 

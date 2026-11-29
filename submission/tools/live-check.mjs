@@ -20,8 +20,10 @@ const c0 = await text("hk-a-n"); await page.waitForTimeout(3600);
 const c1 = await text("hk-a-n"); await page.waitForTimeout(5200);
 const c2 = await text("hk-a-n"); const b2 = await text("hk-b-n");
 ok("slide 1 detector A counter runs up by itself", Number(c1) > Number(c0), `${c0} -> ${c1}`);
-ok("slide 1 detector A counter drops as speckle rises", Number(c2) < Number(c1), `${c1} -> ${c2}`);
-ok("slide 1 detector B counter holds", b2 === c1, `${c1} -> ${b2}`);
+ok("slide 1 detector A counter drops as the noise rises", Number(c2) < Number(c1), `${c1} -> ${c2}`);
+// detector B ends at its own clean count minus what it lost (data.json chip.b), whatever the story
+const bEnd = await page.evaluate(() => { const b = (window.SMP_DATA || {}).chip?.b; return b ? String(b.clean - b.lost) : null; });
+ok("slide 1 detector B counter ends at its measured value", bEnd !== null && b2 === bEnd, `${b2} (expected ${bEnd})`);
 for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowRight");
 ok("ArrowRight x5 reaches slide 6", (await active()) === "s-fit", await active());
 const s0 = await text("fi-state"); await page.waitForTimeout(7600);

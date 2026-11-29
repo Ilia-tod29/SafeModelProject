@@ -30,9 +30,9 @@ await clip("1-landing", async (p) => {
   await wait(p, 2000);
 });
 await clip("2-dashboard", async (p) => {
-  await p.goto(`${base}/dashboard?run=ai2-vds-frcnn__bosphorus-002__speckle`, { waitUntil: "networkidle" });
+  await p.goto(`${base}/dashboard?run=ai2-vds-frcnn__bosphorus-001__transfer-pgd`, { waitUntil: "networkidle" });
   await wait(p, 5000);
-  await p.goto(`${base}/dashboard?run=ai2-rslearn-s1__bosphorus-002__speckle`, { waitUntil: "networkidle" });
+  await p.goto(`${base}/dashboard?run=ai2-rslearn-s1__bosphorus-001__transfer-pgd`, { waitUntil: "networkidle" });
   await wait(p, 5000);
 });
 await clip("3-report", async (p) => {

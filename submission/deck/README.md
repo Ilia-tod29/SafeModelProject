@@ -32,10 +32,11 @@ Everything that changes lives in **`data.json`**. A value that is still a placeh
    | `sweep` | `sweep` of the two headline-chip runs; `safe_up_to` from `report.operating_limits` |
    | `other[]` | the same sums for the `gain` and `resolution` tests |
    | `counts` | `manifest.json` scenes, models, runs; distinct `chip_id`; distinct scene `aoi` |
-   | `tests.*`, `card.*` | `run` when runs of that kind exist, otherwise `not run` (shown on slide 3 as "NOT RUN", never as a placeholder); checksum from `defense/checksum.json` (`verified` true → VERIFIED, otherwise NOT VERIFIED) |
+   | `tests.*`, `card.*` | `run` when runs of that kind exist, otherwise `not run` (shown on slide 3 as "NOT RUN", never as a placeholder). `card.*` shows the grade from `report.scores` where the report gives one. Checksum from `defense/checksum.json` (`verified` true → VERIFIED, otherwise NOT VERIFIED) |
+   | `test`, `full_access`, `sweep.a_full_access` | the headline test (for crafted noise: threat model, `eps_db`, stand-in model); the full-access sums per model and the full-access curve of detector A on the headline chip, drawn dashed on slide 7 |
    | `progress[]` | derived from the above; "Product site" is `done` when `web/src/app/dashboard/page.tsx` exists |
 
-   The slide text and the speaker notes (in `index.html`) and `../pitch-script.md` quote some of these numbers in words (nine, five, 27 percent, fifteen of fifty-five, eighty). If the numbers change, change the words too. If crafted-noise runs appear, the script prints a note: slides 3, 7 and 9 describe them as the next step.
+   The slide text and the speaker notes (in `index.html`) and `../pitch-script.md` quote some of these numbers in words (twenty-one, twelve, one, eighteen of fifty-five, thirty-three percent, a hundred and twelve; slide 7 says "B holds up to 2 dB"). If the numbers change, change the words too. Slides 1, 4 and 7 are written for a crafted-noise headline (the report's headline run); the script warns if the headline is natural stress instead.
 
 2. **Team.** In `data.json` → `team`: change `name`, `role`, `line`. Put the photos at `assets/team/member-1.jpg`, `member-2.jpg`, `member-3.jpg` (portrait, about 4:5; they are shown in greyscale). Other file names work if you change `photo`.
 

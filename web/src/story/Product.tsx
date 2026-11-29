@@ -125,7 +125,13 @@ function Uses() {
 
 // ------------------------------------------------------------ how an assessment works
 
-const crafted = (model: StoryModel): boolean => model.data.runs.some((r) => r.kind === "perturbation");
+/** Status of the crafted-noise step: built once both threat models have runs, in progress with one. */
+function craftedStatus(model: StoryModel): { s: Status; label: string } {
+  const has = (threat: ThreatModel) => model.data.runs.some((r) => r.kind === "perturbation" && r.threat_model === threat);
+  const n = Number(has("transfer")) + Number(has("white_box"));
+  if (n === 2) return { s: "built", label: "Crafted: built" };
+  return n ? { s: "partial", label: "Crafted: in progress" } : { s: "next", label: "Crafted: next" };
+}
 
 const steps = (model: StoryModel): { n: string; title: string; body: string; status: { s: Status; label?: string }[] }[] => [
   {
@@ -146,7 +152,7 @@ const steps = (model: StoryModel): { n: string; title: string; body: string; sta
     body: "The natural variation of the sensor first. Then noise crafted to make the model miss: without access to it, and with full access as the upper bound.",
     status: [
       { s: "built", label: "Natural: built" },
-      crafted(model) ? { s: "partial", label: "Crafted: in progress" } : { s: "next", label: "Crafted: next" },
+      craftedStatus(model),
     ],
   },
   {
@@ -229,7 +235,7 @@ function HowItWorks({ model }: { model: StoryModel }) {
 // ------------------------------------------------------------ test catalogue
 
 function Catalogue({ model }: { model: StoryModel }) {
-  const runs = model.data.runs.length;
+  const stressRuns = model.data.runs.filter((r) => r.kind === "stress").length;
   const models = model.data.manifest.models.length;
   // crafted-noise rows follow the data: built once runs of that threat model exist
   const craftedRow = (threat: ThreatModel): { status: Status; note?: string } => {
@@ -243,7 +249,7 @@ function Catalogue({ model }: { model: StoryModel }) {
       test: "Natural stress: speckle, calibration gain, coarser resolution",
       asks: "Does the model hold as image quality varies from pass to pass?",
       status: "built",
-      note: `${models} published models, ${runs} runs on real Sentinel-1 data`,
+      note: `${models} published models, ${stressRuns} runs on real Sentinel-1 data`,
     },
     {
       test: "Another date",
@@ -379,7 +385,7 @@ const ROADMAP = [
   {
     when: "Year 1",
     items: [
-      "Crafted-noise tests: stand-in model first, full access second",
+      "Crafted-noise tests on a wider sample: more chips, sites and stand-in models",
       "Checksum verified against the catalogue for every product",
       "Second task on Sentinel-1: floods and oil spills",
       "Sentinel-2 and a public robustness benchmark of popular models",

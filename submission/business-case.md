@@ -14,13 +14,13 @@
 
 ## What they buy
 
-1. **The report**: an assessment of one model. Scores per test type, operating limits, before and after evidence, links to the EU frameworks (and to MITRE ATLAS once crafted-noise tests are included), hardening recommendations.
+1. **The report**: an assessment of one model. Scores per test type, operating limits, before and after evidence, MITRE ATLAS techniques and links to the EU frameworks, hardening recommendations.
 2. **The re-test**: the same assessment repeated for each retrained version, with a comparison between versions.
 3. **On-premise**: the tests run at the customer's site, without internet, for models that cannot leave the building.
 
 ## Evidence from the prototype
 
-Two published Sentinel-1 vessel detectors, the same 8 Black Sea image chips, the same test (heavier radar speckle, no attacker): one lost 15 of 55 detections (27%), the other 0 of 53. A buyer cannot see that difference without a test, and it is the reason to re-test each new version. Crafted-noise tests were not run for the submission; they are the first item of year 1. Source: `artifacts/report/report.json` and the run files, 28 Nov 2026.
+Two published Sentinel-1 vessel detectors, the same 8 Black Sea image chips. Noise of at most 2 dB per pixel, crafted on the other public model without access to the one under test: one lost 18 of 55 detections (33%), the other 1 of 53. With full access to the weights both lost every detection. Heavier radar speckle alone, with no attacker: 15 of 55 (27%) against 0 of 53. A buyer cannot see that difference without a test, and it is the reason to re-test each new version. Source: `artifacts/report/report.json` and the run files, 29 Nov 2026.
 
 ## Pricing: hypotheses only
 
@@ -48,7 +48,7 @@ Each step starts only when its condition is met (from `FUTURE.md`). The years ar
 
 | Year | Step | Starts when |
 |---|---|---|
-| 1 | Finish the MVP: crafted-noise tests (no access, then full access); checksum verified against the catalogue for every product (today: the Varna product only) | Now |
+| 1 | Finish the MVP: checksum verified against the catalogue for every product (today: the Varna product only); a wider crafted-noise sample (more chips, stand-in models and methods; both levels already run on 8 chips and 2 models) | Now |
 | 1 | Public benchmark: how robust are popular Sentinel models. Second task: classification on EuroSAT / BigEarthNet v2 | The MVP gives repeatable numbers on at least 3 scenes |
 | 1 | Pilot with an EO company, on their premises, without internet | The benchmark and a report a third party can read alone exist |
 | 2 | More tests: data poisoning, backdoors, physical patterns at 10 m, model extraction by queries | The pilot confirms which threats the customer cares about |
@@ -74,7 +74,7 @@ Checked against primary sources on 28 November 2026:
 | SPACE-SHIELD lists no AI/ML-specific techniques | Verified for the current public matrix data (168 techniques). **Not verified: any "2024 paper"**; do not cite one | spaceshield.esa.int |
 | ESA Phi-lab robustness goal | Verified, quotes above | philab.esa.int (AI4EO focus page; foundation model initiatives page) |
 | CSET scepticism | Verified, quotes above. The same report also expects attacks to become more frequent | Musser et al., "Adversarial Machine Learning and Cybersecurity", CSET, April 2023 |
-| MITRE ATLAS ids AML.T0043 Craft Adversarial Data (.000 White-Box Optimization, .002 Black-Box Transfer), AML.T0015 Evade AI Model | Verified in the official ATLAS data file, version 2026.11 | github.com/mitre-atlas/atlas-data |
+| MITRE ATLAS ids AML.T0002.001 Acquire Public AI Artifacts: Models, AML.T0043 Craft Adversarial Data (.000 White-Box Optimization, .002 Black-Box Transfer), AML.T0044 Full AI Model Access, AML.T0015 Evade AI Model, AML.M0014 Verify AI Artifacts | Verified in the official ATLAS data file, version 2026.11; listed in the generated report | github.com/mitre-atlas/atlas-data |
 | Allen AI repositories are Apache-2.0 | Verified. `vessel-detection-sentinels` was archived on 2 Nov 2026 (read-only). **Not verified: that Skylight uses the `rslearn_projects` Sentinel-1 model**; do not claim it | github.com/allenai |
 | Copernicus catalogue exposes MD5 and BLAKE3 checksums per product | Verified by a live catalogue query. The documentation only lists the attribute; users have reported occasional missing or mismatching checksums (not checked by us) | catalogue.dataspace.copernicus.eu |
 | Sentinel-1 IW GRDH: 10 m pixel spacing; free, full and open; attribution wording | Verified. Say "10 m pixel spacing", not "10 m resolution" (the resolution is about 20 × 22 m) | sentiwiki.copernicus.eu; Sentinel Data Legal Notice |

@@ -30,6 +30,9 @@ const manifest = tryRead("manifest.json") || die("No manifest.json in " + art + 
 const runs = (manifest.runs || []).map((id) => tryRead("runs/" + id + "/run.json")).filter(Boolean);
 const H = runs.find((r) => r.run_id === (report.headline && report.headline.run_id)) || die("Headline run not found.");
 const T = H.name;
+// the test's key in report.json: the threat model for crafted noise ("transfer", "white_box"), the run name otherwise
+const TK = H.kind === "perturbation" ? H.threat_model : T.replace(/-/g, "_");
+const crafted_run = H.kind === "perturbation";
 const card = (id) => (manifest.models || []).find((m) => m.model_id === id) || {};
 const B = runs.find((r) => r.name === T && r.chip_id === H.chip_id && r.model_id !== H.model_id) || null;
 const scene = tryRead("scenes/" + H.scene_id + "/scene.json") || {};
@@ -53,8 +56,20 @@ const side = (r, letter) => r && {
 };
 
 const prev = JSON.parse(readFileSync(join(deck, "data.json"), "utf8"));
-const score = (report.scores || []).find((s) => s.test === T);
-const limit = (report.operating_limits || []).find((l) => l.test === T);
+const score = (report.scores || []).find((s) => s.test === TK);
+const limit = (report.operating_limits || []).find((l) => l.test === TK);
+const gradeOf = (test) => ((report.scores || []).find((s) => s.test === test) || {}).grade;
+// the full-access run of the headline model on the headline chip: the upper bound drawn next to a transfer curve
+const WB = crafted_run && H.threat_model === "transfer"
+  ? runs.find((r) => r.kind === "perturbation" && r.threat_model === "white_box" && r.chip_id === H.chip_id && r.model_id === H.model_id) || null
+  : null;
+const wbSum = (modelId) => {
+  const rs = runs.filter((r) => r.model_id === modelId && r.kind === "perturbation" && r.threat_model === "white_box" && r.metrics);
+  const s = { clean: 0, lost: 0, new_false: 0, chips: rs.length };
+  rs.forEach((r) => { s.clean += r.metrics.clean_count; s.lost += r.metrics.vanished; s.new_false += r.metrics.new_false; });
+  s.pct = pct(s.lost, s.clean);
+  return s;
+};
 const has = (pred) => runs.some(pred);
 const cks = tryRead("defense/checksum.json") || {};
 // checksum.json covers one scene: name its place so no slide reads as if every product was checked
@@ -72,14 +87,22 @@ const data = {
   provenance: report.provenance,
   generated_from: { report_generated_at: report.generated_at, headline_run: H.run_id },
   headline_sentence: report.headline.sentence,
-  test: { name: T, title: H.title, looks: H.params && H.params.looks, sweep_unit: (H.params && H.params.sweep_strength_unit) || "" },
+  test: {
+    name: T, key: TK, kind: H.kind, threat_model: H.threat_model || null, title: H.title,
+    looks: H.params && H.params.looks, eps_db: (H.params && H.params.eps_db) ?? null,
+    surrogate: H.surrogate_model_id || null, sweep_unit: (H.params && H.params.sweep_strength_unit) || "",
+  },
   chip: {
     chip_id: H.chip_id, area: scene.aoi_label || scene.aoi || "", date, platform: scene.platform || "",
     image_clean: "assets/chip-clean.webp", image_after: "assets/chip-after.webp",
     a: side(H, "A"), b: side(B, "B"),
   },
   overall: { a: { ...sumOf(H.model_id, T), grade: score && score.run_ids.includes(H.run_id) ? score.grade : null }, b: B ? sumOf(B.model_id, T) : null },
-  sweep: { a: H.sweep || [], b: (B && B.sweep) || [], safe_up_to: limit ? limit.safe_up_to : null, unit: limit ? limit.unit : "" },
+  sweep: {
+    a: H.sweep || [], b: (B && B.sweep) || [], a_full_access: (WB && WB.sweep) || [],
+    safe_up_to: limit ? limit.safe_up_to : null, unit: limit ? limit.unit : (H.params && H.params.sweep_strength_unit) || "",
+  },
+  full_access: WB ? { a: wbSum(H.model_id), b: B ? wbSum(B.model_id) : null, grade: gradeOf("white_box") || null } : null,
   other: ["gain", "resolution"].filter((t) => has((r) => r.name === t)).map((t) => ({
     test: t, title: (runs.find((r) => r.name === t) || {}).title || t, a: sumOf(H.model_id, t), b: B ? sumOf(B.model_id, t) : null,
   })),
@@ -103,9 +126,9 @@ const data = {
 // labels shown in the report card on slide 3: a grade where the report gives one, otherwise the status
 const st = (k) => (data.tests[k] === "run" ? "RUN" : data.tests[k] === "not run" ? "NOT RUN" : data.tests[k].toUpperCase());
 data.card = {
-  speckle: data.overall.a.grade || st("speckle"),
+  speckle: gradeOf("speckle") || st("speckle"),
   gain_resolution: data.tests.gain === "run" && data.tests.resolution === "run" ? "RUN" : "NOT RUN",
-  transfer: st("transfer"), white_box: st("white_box"),
+  transfer: gradeOf("transfer") || st("transfer"), white_box: gradeOf("white_box") || st("white_box"),
   checksum: data.tests.checksum === "verified" ? ckGrade || "VERIFIED" : data.tests.checksum === "built" ? "NOT VERIFIED" : "NOT RUN",
 };
 data.checksum_note = data.tests.checksum === "verified"
@@ -114,7 +137,12 @@ data.checksum_note = data.tests.checksum === "verified"
 
 // one-line caption for the result slide, composed from the sums above
 const o = data.other.map((x) => `${x.test} (A lost ${x.a.lost} of ${x.a.clean}` + (x.b ? `, B ${x.b.lost} of ${x.b.clean})` : ")")).join(", ");
-data.result_caption = `Same ${data.counts.chips} Sentinel-1 chips, same test, no attacker.` + (o ? ` Also run: ${o}.` : "");
+const fa = data.full_access;
+data.result_caption = crafted_run
+  ? `Same ${data.counts.chips} Sentinel-1 chips. Noise of at most ${data.test.eps_db} dB per pixel, crafted on the other model ` +
+    `and written back in the product format; ${data.overall.a.new_false + (data.overall.b ? data.overall.b.new_false : 0)} false ships added.` +
+    (fa ? ` With full access to the weights: A lost ${fa.a.pct}%` + (fa.b ? `, B ${fa.b.pct}%.` : ".") : "")
+  : `Same ${data.counts.chips} Sentinel-1 chips, same test, no attacker.` + (o ? ` Also run: ${o}.` : "");
 
 const crafted = data.tests.white_box === "run" && data.tests.transfer === "run";
 data.progress = [
@@ -139,5 +167,6 @@ console.log(`  ${T} on ${H.chip_id}: A ${data.chip.a.lost}/${data.chip.a.clean} 
   ` | overall A ${data.overall.a.lost}/${data.overall.a.clean} (${data.overall.a.pct}%)` + (B ? `, B ${data.overall.b.lost}/${data.overall.b.clean} (${data.overall.b.pct}%)` : ""));
 if (!B) console.warn("WARNING: no second model ran the headline test on the headline chip. Slides 1, 4 and 7 compare two detectors.");
 if (data.provenance !== "real") console.warn("WARNING: provenance is not 'real'. Do not submit a deck built from this.");
-if (crafted) console.warn("NOTE: crafted-perturbation runs now exist. The deck text presents them as the next step: update slides 3, 7, 9 and the script.");
+if (!crafted_run && crafted) console.warn("NOTE: crafted-noise runs exist but the headline is natural stress. The deck text (slides 1, 4, 7) is written for a crafted-noise headline.");
+if (crafted_run && !WB) console.warn("WARNING: no full-access run on the headline chip; slide 7 draws no upper-bound line.");
 await import("./sync-data.mjs");

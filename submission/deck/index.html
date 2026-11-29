@@ -29,14 +29,14 @@
   <div class="col" style="left:1290px;top:196px;width:534px">
     <p class="line sm" id="hk-l1">One radar image.</p>
     <p class="line sm" id="hk-l2">Two published AI<br>ship detectors.</p>
-    <p class="line sm" id="hk-l3">Heavier radar noise.<br>No attacker.</p>
-    <div class="meter" id="hk-meter"><div class="label">RADAR SPECKLE</div><div class="meter-bar"><i id="hk-meter-fill"></i></div></div>
-    <p class="line sm" id="hk-l4">A <span class="lost">loses <span data-bind="chip.a.lost"></span> of <span data-bind="chip.a.clean"></span>.</span><br>B <em>holds.</em></p>
+    <p class="line sm" id="hk-l3">Noise crafted on<br>another public model.</p>
+    <div class="meter" id="hk-meter"><div class="label">CRAFTED NOISE · UP TO <span data-bind="test.eps_db"></span> <span class="unit">dB</span></div><div class="meter-bar"><i id="hk-meter-fill"></i></div></div>
+    <p class="line sm" id="hk-l4">A <span class="lost">loses <span data-bind="chip.a.lost"></span> of <span data-bind="chip.a.clean"></span>.</span><br>B <em>loses <span data-bind="chip.b.lost"></span> of <span data-bind="chip.b.clean"></span>.</em></p>
   </div>
   <div class="col" style="left:96px;top:1000px;width:1728px">
     <p class="label" id="hk-cap"><span data-bind="chip.area"></span> · <span data-bind="chip.date"></span> · Contains modified Copernicus Sentinel data 2026</p>
   </div>
-  <aside class="notes">This is one radar image of the Black Sea from Sentinel-1, and two published AI models that find ships in it. Both see nine. Now the radar noise gets a little heavier. No attacker, nothing else changes; the ships are still there. One model loses five of the nine. The other holds.</aside>
+  <aside class="notes">One radar image of the Black Sea from Sentinel-1, and two published AI models that find ships in it. Now we add noise of at most two decibels per pixel, computed on another public model, never on the one under test. To the eye nothing changes. Detector A loses twelve of its twenty-one ships. Detector B loses one.</aside>
 </section>
 
 <!-- ============================================================ 02 PROBLEM -->
@@ -79,16 +79,18 @@
     <p class="line" id="so-l0"><em>SMP</em> tests the model before you depend on it.</p>
   </div>
   <div class="probe" id="so-r1" style="top:330px"><span class="sub">Natural stress</span><span class="label hot">BUILT · SPECKLE, GAIN, RESOLUTION</span></div>
-  <div class="probe" id="so-r2" style="top:480px"><span class="sub">Crafted noise, no access</span><span class="label">REALISTIC LEVEL · NEXT</span></div>
-  <div class="probe" id="so-r3" style="top:630px"><span class="sub">Crafted noise, full access</span><span class="label">UPPER BOUND · NEXT</span></div>
+  <div class="probe" id="so-r2" style="top:480px"><span class="sub">Crafted noise, no access</span><span class="label hot">BUILT · REALISTIC LEVEL</span></div>
+  <div class="probe" id="so-r3" style="top:630px"><span class="sub">Crafted noise, full access</span><span class="label hot">BUILT · UPPER BOUND</span></div>
   <svg class="art" viewBox="0 0 1920 1080">
     <path id="so-b1" class="beam" d="M680 378 H900"/>
-    <path id="so-b2" class="beam next" d="M680 528 H900"/>
-    <path id="so-b3" class="beam next" d="M680 678 H900"/>
+    <path id="so-b2" class="beam" d="M680 528 H900"/>
+    <path id="so-b3" class="beam" d="M680 678 H900"/>
     <g id="so-model" class="model">
       <rect x="900" y="320" width="250" height="420"/>
       <text x="1025" y="520">YOUR</text><text x="1025" y="556">MODEL</text>
       <rect id="so-hit1" class="hit" x="900" y="348" width="250" height="60"/>
+      <rect id="so-hit2" class="hit" x="900" y="498" width="250" height="60"/>
+      <rect id="so-hit3" class="hit" x="900" y="648" width="250" height="60"/>
     </g>
     <path id="so-out" class="wire" d="M1150 530 H1290"/>
   </svg>
@@ -99,19 +101,19 @@
     <div class="report-row" id="so-g3"><span>Crafted, no access</span><b data-bind="card.transfer"></b></div>
     <div class="report-row" id="so-g4"><span>Crafted, full access</span><b data-bind="card.white_box"></b></div>
     <div class="report-row" id="so-g5"><span>Checksum defence</span><b data-bind="card.checksum"></b></div>
-    <div class="report-foot" id="so-foot">SPACE-SHIELD · EU AI ACT<br>NIS2 · EU SPACE ACT (PROPOSAL)</div>
+    <div class="report-foot" id="so-foot">MITRE ATLAS · SPACE-SHIELD<br>EU AI ACT · NIS2<br>EU SPACE ACT (PROPOSAL)</div>
   </div>
   <div class="col" style="left:96px;top:940px;width:1728px">
     <p class="line" id="so-l4">Out: where it breaks, the safe limit, how to harden it.</p>
   </div>
-  <aside class="notes">SMP is an assurance service. You give us the model; we test it before you depend on it. Built this weekend: natural stress, meaning heavier speckle, a gain offset, coarser resolution. Next, on the same scale: crafted noise, first without access to the model, then with full access as an upper bound. Out comes a report: where the model breaks, the limit within which it is safe, and how to harden it.</aside>
+  <aside class="notes">SMP is an assurance service. You give us the model; we test it before you depend on it. Built this weekend, on one scale: natural stress, like heavier speckle; crafted noise without access to the model; and full access as the upper bound. Out comes a report: where the model breaks, the limit within which it is safe, and how to harden it.</aside>
 </section>
 
 <!-- ============================================================ 04 PROTOTYPE -->
 <section class="slide" id="s-demo" data-title="Prototype and result">
   <div class="kicker"><b>04</b> Prototype</div>
   <div class="col" style="left:96px;top:140px;width:1728px">
-    <p class="sub" id="de-l1">Real Sentinel-1. Two published detectors. The same test.</p>
+    <p class="sub" id="de-l1">Real Sentinel-1. Two published detectors. No access to their weights.</p>
   </div>
   <div class="video" id="de-frame" style="left:96px;top:240px;width:1100px;height:619px">
     <video id="demo-video" muted playsinline preload="auto"></video>
@@ -136,7 +138,7 @@
   <div class="col" style="left:96px;top:900px;width:1728px">
     <p class="caption" id="de-head" data-bind="result_caption"></p>
   </div>
-  <aside class="notes">This is the prototype, on real Sentinel-1 scenes of Varna, Burgas and the Bosphorus approaches, with two detectors published by the Allen Institute for AI. Across the same eight image chips, heavier speckle alone cost detector A fifteen of fifty-five ships: twenty-seven percent. Detector B lost none. Same data, same test. You cannot tell which one you have without testing.</aside>
+  <aside class="notes">This is the prototype: real Sentinel-1 scenes of Varna, Burgas and the Bosphorus, two detectors published by the Allen Institute for AI. Across eight image chips, noise crafted on the other model cost detector A eighteen of fifty-five ships: thirty-three percent. Detector B lost one. With full access to the weights, both lose every ship. You cannot tell which one you have without testing.</aside>
 </section>
 
 <!-- ============================================================ 05 CUSTOMER VALUE -->
@@ -213,16 +215,16 @@
   <div class="col" style="left:96px;top:150px;width:1728px">
     <p class="line" id="no-l0">Not pass or fail. <em>An operating limit.</em></p>
   </div>
-  <svg class="art chart" viewBox="0 0 1920 1080" id="no-chart" role="img" aria-label="Share of ships lost as added speckle grows, detector A and detector B"></svg>
+  <svg class="art chart" viewBox="0 0 1920 1080" id="no-chart" role="img" aria-label="Share of ships lost as the crafted noise grows: detector A and detector B without access to the weights, detector A with full access"></svg>
   <div class="col" style="left:1290px;top:330px;width:534px">
     <p class="sub" id="no-l1"><b class="tag">A</b> is safe only up to here.</p>
-    <p class="sub" id="no-l2" style="margin-top:36px"><b class="tag">B</b> stays flat.</p>
-    <p class="sub" id="no-l3" style="margin-top:36px">Next on the same axis:<br><em>crafted noise.</em></p>
+    <p class="sub" id="no-l2" style="margin-top:36px"><b class="tag">B</b> holds up to 2 dB.</p>
+    <p class="sub" id="no-l3" style="margin-top:36px">With full access:<br><em>no safe limit.</em></p>
   </div>
   <div class="col" style="left:96px;top:960px;width:1728px">
     <p class="caption" id="no-l4">ESA's public SPACE-SHIELD matrix lists no AI-specific techniques (checked Nov 2026). This is the missing layer.</p>
   </div>
-  <aside class="notes">What is new? The answer is not pass or fail; it is an operating limit. As speckle grows, detector A is safe only up to this line, then it falls away. Detector B stays flat. Natural variation and deliberate attack are measured on one scale: crafted noise is the next module on this same axis. And today ESA's SPACE-SHIELD matrix has no AI-specific techniques at all.</aside>
+  <aside class="notes">What is new? Not pass or fail: an operating limit. As the crafted noise grows, detector A is safe only up to one decibel, then it falls away. B holds up to two. With full access, the dashed line, there is no safe limit at all. Natural speckle sits on the same scale. And ESA's SPACE-SHIELD matrix has no AI-specific techniques at all.</aside>
 </section>
 
 <!-- ============================================================ 08 BUSINESS -->
@@ -239,14 +241,14 @@
   <svg class="art" viewBox="0 0 1920 1080">
     <path id="bi-road" class="road" d="M230 930 C 560 925, 900 880, 1180 780 S 1560 640, 1690 600"/>
     <g class="miles">
-      <g id="bi-m1"><circle cx="150" cy="930" r="11"/><text class="yr" x="150" y="985">YEAR 1</text><text class="what" x="150" y="860">Public benchmark</text><text class="more" x="150" y="895">crafted-noise tests · first pilot</text></g>
+      <g id="bi-m1"><circle cx="150" cy="930" r="11"/><text class="yr" x="150" y="985">YEAR 1</text><text class="what" x="150" y="860">Public benchmark</text><text class="more" x="150" y="895">wider attack sample · first pilot</text></g>
       <g id="bi-m2"><circle cx="560" cy="921" r="11"/><text class="yr" x="560" y="976">YEAR 2</text><text class="what" x="560" y="825">More test types</text><text class="more" x="560" y="860">poisoning · backdoors</text></g>
       <g id="bi-m3"><circle cx="965" cy="860" r="11"/><text class="yr" x="965" y="915">YEAR 3</text><text class="what" x="965" y="765">Defence layer</text><text class="more" x="965" y="800">Sentinel-1 × Sentinel-2</text></g>
       <g id="bi-m4"><circle cx="1370" cy="727" r="11"/><text class="yr" x="1370" y="782">YEAR 4</text><text class="what" x="1370" y="632">Continuous re-test</text><text class="more" x="1370" y="667">every model version</text></g>
       <g id="bi-m5"><circle cx="1780" cy="600" r="11"/><text class="yr" x="1780" y="655" text-anchor="end">YEAR 5</text><text class="what" x="1790" y="505" text-anchor="end">Partnerships</text><text class="more" x="1790" y="540" text-anchor="end">ESA Phi-lab · INSAIT</text></g>
     </g>
   </svg>
-  <aside class="notes">The business model: a paid assessment per model, then a re-test subscription, then an on-premise licence for customers who cannot share their models. Year one: the crafted-noise module, a public benchmark and a first pilot. Then more test types, a defence layer, and continuous re-testing.</aside>
+  <aside class="notes">The business model: a paid assessment per model, then a re-test subscription, then an on-premise licence for customers who cannot share their models. Year one: a public benchmark, a wider attack sample and a first pilot. Then more test types, a defence layer, and continuous re-testing.</aside>
 </section>
 
 <!-- ============================================================ 09 PROGRESS -->
@@ -273,7 +275,7 @@
   <div class="col" style="left:96px;top:930px;width:1728px">
     <p class="sub" id="pg-l9">All code written this weekend. Open data. Open models.</p>
   </div>
-  <aside class="notes">On Friday this was an idea. Today: nine real scenes, two published detectors, eighty test runs, a generated report and a product site. The checksum matches the catalogue for the Varna product, and crafted noise is next. All code was written this weekend, on open data and open models.</aside>
+  <aside class="notes">On Friday this was an idea. Today: nine real scenes, two published detectors, a hundred and twelve test runs, natural and crafted, a generated report and a product site. The checksum matches the catalogue for the Varna product. All code was written this weekend, on open data and open models.</aside>
 </section>
 
 <!-- ============================================================ 10 TEAM -->
@@ -284,7 +286,7 @@
     <p class="line big" id="te-l9">Which model do you have? <em>Test it.</em></p>
     <p class="label" id="te-brand" style="margin-top:22px">SMP · SAFEMODELPROJECT · 12TH CASSINI HACKATHON · CHALLENGE #1</p>
   </div>
-  <aside class="notes">We are [name], technical lead; [name], business lead; and [name], Earth-observation lead. We intend to take this forward: crafted-noise tests, a public benchmark, then a pilot. Two models, one test, two answers. Which one do you have? Test it. Thank you.</aside>
+  <aside class="notes">We are [name], technical lead; [name], business lead; and [name], Earth-observation lead. We intend to take this forward: a wider attack sample, a public benchmark, then a pilot. Two models, the same attack, two answers. Which one do you have? Test it. Thank you.</aside>
 </section>
 
 </div>

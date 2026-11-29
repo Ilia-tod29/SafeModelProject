@@ -268,7 +268,9 @@ function RunView({ data, run, scene }: { data: SmpData; run: Run; scene: Scene }
   const chip = chipOf(data, run);
   const group = GROUPS.find((g) => g.id === groupOf(run));
   const m = run.metrics;
-  const limit = data.report?.operating_limits.find((l) => l.test === testOf(run));
+  // The report grades one model, so its operating limits belong to that model's runs only.
+  const graded = data.report?.scores.some((s) => s.run_ids.includes(run.run_id)) ?? false;
+  const limit = graded ? data.report?.operating_limits.find((l) => l.test === testOf(run)) : undefined;
   const paramEntries = Object.entries(run.params ?? {});
   const current = typeof run.params?.eps_db === "number" ? (run.params.eps_db as number) : undefined;
   const isTest = run.kind !== "clean";

@@ -1,6 +1,6 @@
 # Taikai project page: text ready to paste
 
-Only the parts in [brackets] still need you: team, links. Every number was read from `artifacts/` on 28 Nov 2026; if the pipeline is re-run, `node submission/tools/fill-data.mjs` prints the current values.
+Only the parts in [brackets] still need you: team, links. Every number was read from `artifacts/` on 29 Nov 2026; if the pipeline is re-run, `node submission/tools/fill-data.mjs` prints the current values.
 
 ## Project name
 
@@ -34,13 +34,13 @@ Challenge #1 asks for products and services that use European space data "to val
 
 Copernicus imagery is increasingly interpreted by AI models. The model that turns a Sentinel-1 image into "vessels detected" is part of the service chain, and it is the part that is least tested. If it stops reporting vessels, the service fails even though the satellite, the link and the data were never touched.
 
-This weekend we measured that on real data. Two published Sentinel-1 vessel detectors were given the same 8 image chips of the Black Sea and the same test: heavier radar speckle, with no attacker involved. One lost 15 of 55 detections (27%); the other lost 0 of 53. From the outside the two models look the same. An operator who cannot tell a fragile model from a robust one also cannot tell a natural failure from an attack, and an adversary facing the fragile one needs very little.
+This weekend we measured that on real data. Two published Sentinel-1 vessel detectors were given the same 8 image chips of the Black Sea. Noise of at most 2 dB per pixel, crafted on the other public model without access to the one under test and written back in the product format, removed 18 of 55 detections (33%) from one and 1 of 53 from the other. With full access to the weights, both lost every detection. Heavier radar speckle alone, with no attacker, removed 15 of 55 from the first model and none from the second. From the outside the two models look the same. An operator who cannot tell a fragile model from a robust one also cannot tell a natural failure from an attack.
 
 SMP strengthens the cyber-resilience of that chain in three ways:
 
-1. It validates the AI model: it measures how detections change under natural variation (speckle, gain, resolution, another date; built and run) and under crafted noise without and with access to the model (the next module; not run for this submission).
+1. It validates the AI model: it measures how detections change under natural variation (speckle, gain, resolution, another date) and under crafted noise without and with access to the model. All of these were built and run on both models.
 2. It validates the input: a check of each Sentinel product against the checksum published in the Copernicus catalogue. For the Varna product the original archive matches the catalogue checksums, the chips are pixel-identical to it, and a changed copy is rejected; the other five products used are not yet checked.
-3. It gives the operator evidence, an operating limit and hardening steps in a generated report, with links to ESA SPACE-SHIELD, the EU AI Act, NIS2 and the EU Space Act proposal.
+3. It gives the operator evidence, an operating limit and hardening steps in a generated report, mapped to MITRE ATLAS techniques and linked to ESA SPACE-SHIELD, the EU AI Act, NIS2 and the EU Space Act proposal.
 
 SMP is a defensive assessment tool for peace and resilience: it works on open data and openly published models, on copies of images, and never against an operational system.
 
@@ -49,7 +49,7 @@ SMP is a defensive assessment tool for peace and resilience: it works on open da
 Copernicus is essential to SMP in four roles:
 
 - Test range: Sentinel-1 IW GRD radar imagery (10 m pixel spacing) of three Black Sea areas: the Varna roadstead (23 Nov 2026), the Burgas roadstead (5 Nov 2026) and the northern approaches to the Bosphorus (6 Nov 2026). 9 scenes in total, including earlier passes of the same areas. Free and open data make every test reproducible.
-- Raw material: the test changes are applied to the product's digital numbers and written back as integers in the product format.
+- Raw material: the test changes, natural and crafted, are applied to the product's digital numbers and written back as integers in the product format.
 - Stress test: Sentinel-1 revisit provides the same location on another date.
 - Defence: the Copernicus Data Space Ecosystem catalogue (OData API) provides product search, acquisition footprints (400 recent footprints are drawn on the site's globe) and per-product MD5 and BLAKE3 checksums.
 
@@ -71,7 +71,7 @@ Pipeline (Python)
 - PyTorch, torchvision
 - rasterio, pyproj, shapely, NumPy, SciPy, Pillow
 - pydantic, typer, Jinja2, requests, blake3, matplotlib
-- Adversarial Robustness Toolbox (ART): installed for the crafted-noise module, not used in the submitted results
+- Crafted noise: our own momentum PGD (MI-FGSM) on PyTorch autograd. Adversarial Robustness Toolbox (ART) is installed but not used in the submitted results
 
 Web
 - Next.js, React, three.js with React Three Fiber, GSAP, Lenis, Tailwind CSS
@@ -80,7 +80,8 @@ Pitch deck
 - GSAP; Archivo and JetBrains Mono fonts (SIL OFL); Playwright, ffmpeg and python-pptx for the export
 
 Frameworks referenced in the report
-- ESA SPACE-SHIELD; EU AI Act; NIS2; EU Space Act (proposal). MITRE ATLAS mapping comes with the crafted-noise module: the current report lists no ATLAS technique, because no adversarial test was run.
+- MITRE ATLAS (official data file, version 2026.11): AML.T0002.001, AML.T0043 (.000 White-Box Optimization, .002 Black-Box Transfer), AML.T0044, AML.T0015, mitigation AML.M0014
+- ESA SPACE-SHIELD; EU AI Act; NIS2; EU Space Act (proposal)
 
 All code was written during the hackathon. Only public libraries, publicly released model weights and open data were used.
 

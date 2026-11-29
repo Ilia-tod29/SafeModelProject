@@ -29,7 +29,7 @@
   const pad = (tl, total) => { if (tl.duration() < total) tl.to({}, { duration: total - tl.duration() }, tl.duration()); };
   const svg = (parent, tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; parent.appendChild(e); return e; };
 
-  // ---- 01 WHY: one real chip, two detectors; speckle rises, A's boxes blink out, B's hold ----
+  // ---- 01 WHY: one real chip, two detectors; the crafted noise rises, A's boxes blink out, B's mostly hold ----
   S["s-hook"] = (tl, ctx) => {
     const chip = ctx.data.chip || {};
     const st = { img: 0, shown: 0, level: 0 };
@@ -38,7 +38,7 @@
       const cv = $("#radar-" + k), side = chip[k] || { boxes: [], clean: 0 };
       const boxes = side.boxes.slice();
       const lostIdx = boxes.map((b, i) => (b.status === "lost" ? i : -1)).filter((i) => i >= 0);
-      // each lost box goes at its own speckle level, spread over the rise
+      // each lost box goes at its own noise level, spread over the rise
       const at = {}; lostIdx.forEach((i, j) => (at[i] = 0.25 + (0.65 * (j + 1)) / (lostIdx.length + 0.5)));
       return { g: cv.getContext("2d"), W: cv.width, boxes, at, out: $("#hk-" + k + "-n") };
     });
@@ -104,7 +104,7 @@
     pad(tl, 8.8);
   };
 
-  // ---- 03 SOLUTION: the built probe fires and fills the report; the two next probes are drawn as planned ----
+  // ---- 03 SOLUTION: each probe fires into the model in turn and fills its rows of the report ----
   S["s-solution"] = (tl) => {
     wipe(tl, "#so-l0", 0.2);
     fade(tl, "#so-model", 0.7); fade(tl, "#so-report", 1.0);
@@ -116,8 +116,9 @@
     [2, 3].forEach((k) => {
       const t = 3.6 + (k - 2) * 1.1;
       fade(tl, "#so-r" + k, t, 0.4, { x: -24, y: 0 });
-      tl.fromTo("#so-b" + k, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, t + 0.3);
-      tl.to("#so-g" + (k + 1), { autoAlpha: 1, duration: 0.3 }, t + 0.6);
+      draw(tl, "#so-b" + k, t + 0.3, 0.4, "power2.in");
+      tl.fromTo("#so-hit" + k, { opacity: 0 }, { opacity: 0.95, duration: 0.12, repeat: 3, yoyo: true }, t + 0.68);
+      tl.to("#so-g" + (k + 1), { autoAlpha: 1, duration: 0.3 }, t + 0.8);
     });
     draw(tl, "#so-out", 6.0, 0.5);
     tl.to("#so-g5", { autoAlpha: 1, duration: 0.3 }, 6.1);
@@ -188,23 +189,26 @@
     pad(tl, 9.4);
   };
 
-  // ---- 07 NOVELTY: the measured curve draws itself. A climbs past its safe limit, B stays flat, the crafted zone is next ----
+  // ---- 07 NOVELTY: the measured curves draw themselves. A climbs past its safe limit, B holds longer, full access has no limit ----
   S["s-novel"] = (tl, ctx) => {
     const d = ctx.data, sw = d.sweep || { a: [], b: [] }, root = $("#no-chart");
     const X0 = 216, X1 = 900, Y0 = 820, Y1 = 380;            // plot box
     const lv = sw.a.map((q) => q.strength);
     const lx = (s) => { const a = Math.log2(lv[0]), b = Math.log2(lv[lv.length - 1]); return X0 + 60 + ((Math.log2(s) - a) / (b - a || 1)) * (X1 - X0 - 120); };
     const ly = (r) => Y0 - r * (Y0 - Y1);
-    const frac = (s) => (s >= 1 ? "1" : "1/" + Math.round(1 / s));
+    // strength labels: dB for crafted noise, 1/looks for speckle
+    const dB = /db/i.test(sw.unit || "") || (d.test && d.test.kind === "perturbation");
+    const frac = (s) => (dB ? String(+s.toFixed(2)) : s >= 1 ? "1" : "1/" + Math.round(1 / s));
 
     const grid = svg(root, "g", { id: "no-grid", class: "grid" });
     [0, 0.5, 1].forEach((r) => { svg(grid, "path", { d: `M${X0} ${ly(r)} H${X1}` }); svg(grid, "text", { x: X0 - 18, y: ly(r) + 8, "text-anchor": "end" }, r * 100 + "%"); });
     lv.forEach((s) => svg(grid, "text", { x: lx(s), y: Y0 + 44, "text-anchor": "middle" }, frac(s)));
     svg(grid, "text", { x: X0, y: Y1 - 40, class: "axis-title" }, "SHIPS LOST");
-    svg(grid, "text", { x: (X0 + X1) / 2, y: Y0 + 92, "text-anchor": "middle", class: "axis-title" }, "ADDED SPECKLE (1 / LOOKS) →");
+    svg(grid, "text", { x: (X0 + X1) / 2, y: Y0 + 92, "text-anchor": "middle", class: "axis-title" },
+      dB ? "CRAFTED NOISE, MAX dB PER PIXEL →" : "ADDED SPECKLE (1 / LOOKS) →");
     svg(grid, "text", { x: X1, y: Y1 - 40, "text-anchor": "end", class: "axis-title" }, String((d.chip && d.chip.chip_id) || "").toUpperCase() + " · REAL RUNS");
 
-    const series = (key, cls, hollow) => {
+    const series = (key, cls, hollow, name) => {
       const pts = (sw[key] || []).map((q) => [lx(q.strength), ly(q.vanish_rate)]);
       const g = svg(root, "g", { class: "series " + cls });
       const path = svg(g, "path", { d: "M" + pts.map((q) => q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" L") });
@@ -212,21 +216,25 @@
       const last = pts[pts.length - 1] || [X1, Y0], end = (sw[key] || [])[pts.length - 1] || { vanish_rate: 0 };
       const lab = svg(g, "g", { class: "endlabel" });
       svg(lab, "rect", { x: last[0] + 22, y: last[1] - 13, width: 22, height: 6, class: "swatch" });
-      svg(lab, "text", { x: last[0] + 54, y: last[1] + 2 }, key.toUpperCase() + "  " + Math.round(end.vanish_rate * 100) + "%");
+      svg(lab, "text", { x: last[0] + 54, y: last[1] + 2 }, (name || key.toUpperCase()) + "  " + Math.round(end.vanish_rate * 100) + "%");
       return { path, dots, lab };
     };
     const A = series("a", "sa", false), Bs = series("b", "sb", true);
+    const W = (sw.a_full_access || []).length ? series("a_full_access", "sw", true, "A · FULL ACCESS") : null;
+    // the end labels of A and A-with-full-access sit close together: keep them apart
+    if (W) {
+      W.lab.setAttribute("transform", "translate(0 -18)");
+      A.lab.setAttribute("transform", "translate(0 18)");
+    }
 
     let lim = null;
     if (sw.safe_up_to != null) {
       lim = svg(root, "g", { id: "no-limit", class: "limit" });
       svg(lim, "path", { d: `M${lx(sw.safe_up_to)} ${Y0} V${Y1 - 6}` });
-      svg(lim, "text", { x: lx(sw.safe_up_to) + 14, y: ly(0.78) }, "A · SAFE UP TO " + frac(sw.safe_up_to));
+      // two short lines, high up: clear of the curves that rise to the right of the limit
+      svg(lim, "text", { x: lx(sw.safe_up_to) + 14, y: ly(0.86) }, "A · SAFE");
+      svg(lim, "text", { x: lx(sw.safe_up_to) + 14, y: ly(0.86) + 30 }, "UP TO " + frac(sw.safe_up_to) + (dB ? " dB" : ""));
     }
-    const next = svg(root, "g", { id: "no-next", class: "nextzone" });
-    svg(next, "rect", { x: X1 + 170, y: Y1, width: 160, height: Y0 - Y1 });
-    svg(next, "text", { x: X1 + 250, y: (Y0 + Y1) / 2 - 12, "text-anchor": "middle" }, "CRAFTED");
-    svg(next, "text", { x: X1 + 250, y: (Y0 + Y1) / 2 + 22, "text-anchor": "middle" }, "NEXT");
 
     const line = (s, at, dur) => {
       draw(tl, s.path, at, dur, "none");
@@ -239,7 +247,8 @@
     if (lim) { fade(tl, lim, 3.9, 0.4, { y: 0 }); }
     fade(tl, "#no-l1", 4.0);
     line(Bs, 5.0, 1.4); fade(tl, "#no-l2", 5.2);
-    fade(tl, next, 7.0, 0.5, { y: 0 }); fade(tl, "#no-l3", 7.1);
+    if (W) line(W, 6.6, 1.0);
+    fade(tl, "#no-l3", 7.1);
     fade(tl, "#no-l4", 8.0);
     pad(tl, 9.6);
   };

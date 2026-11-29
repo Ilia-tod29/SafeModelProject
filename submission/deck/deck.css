@@ -206,5 +206,7 @@ body.capture { cursor: none; }
 .chart .endlabel text { fill: var(--text); font-size: 26px; letter-spacing: .04em; }
 .chart .limit path { stroke: var(--text); stroke-width: 2; stroke-dasharray: 8 8; fill: none; }
 .chart .limit text { fill: var(--text); font-size: 22px; }
+.chart .sw path { stroke: var(--lost); stroke-dasharray: 12 10; opacity: .75; } .chart .sw circle { fill: var(--bg); stroke: var(--lost); stroke-width: 3; opacity: .75; } .chart .sw .swatch { fill: var(--lost); opacity: .75; }
+.unit { text-transform: none; }
 .chart .nextzone rect { fill: none; stroke: var(--dim); stroke-width: 2; stroke-dasharray: 10 10; }
 .chart .nextzone text { fill: var(--dim); font-size: 22px; }
