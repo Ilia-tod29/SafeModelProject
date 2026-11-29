@@ -50,14 +50,14 @@
     {
       "algorithm": "MD5",
       "catalogue_value": "a27b41c4fa1cd18556608a92f32a9b4d",
-      "local_value": null,
-      "verified": null
+      "local_value": "a27b41c4fa1cd18556608a92f32a9b4d",
+      "verified": true
     },
     {
       "algorithm": "BLAKE3",
       "catalogue_value": "025855ee0ad6a2f328ebcfa7af7d0d57a03b7ab8e7cb55cb2b87dd5aa9096ae9",
-      "local_value": null,
-      "verified": null
+      "local_value": "025855ee0ad6a2f328ebcfa7af7d0d57a03b7ab8e7cb55cb2b87dd5aa9096ae9",
+      "verified": true
     }
   ],
   "quicklook": "scenes/varna-20261123/quicklook.webp",

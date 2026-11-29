@@ -36,11 +36,17 @@ function Console({ data }: { data: SmpData }) {
   const pathname = usePathname();
   const params = useSearchParams();
 
+  // Earlier passes of a place are inputs (model history, other-date base) with no runs of their own:
+  // list only the scenes the tests ran on, or every scene while there are no runs yet.
+  const scenes = useMemo(() => {
+    const tested = data.scenes.filter((s) => data.runs.some((r) => r.scene_id === s.scene_id));
+    return tested.length ? tested : data.scenes;
+  }, [data]);
+
   const lead = headlineRun(data);
   const wantedRun = data.runs.find((r) => r.run_id === params.get("run"));
-  const sceneId =
-    wantedRun?.scene_id ?? params.get("scene") ?? lead?.scene_id ?? data.scenes[0]?.scene_id ?? data.runs[0]?.scene_id;
-  const scene = data.scenes.find((s) => s.scene_id === sceneId) ?? data.scenes[0];
+  const sceneId = wantedRun?.scene_id ?? params.get("scene") ?? lead?.scene_id ?? scenes[0]?.scene_id;
+  const scene = scenes.find((s) => s.scene_id === sceneId) ?? scenes[0];
   const sceneRuns = useMemo(() => data.runs.filter((r) => r.scene_id === scene?.scene_id), [data, scene]);
   const run =
     (wantedRun && wantedRun.scene_id === scene?.scene_id ? wantedRun : undefined) ??
@@ -67,7 +73,7 @@ function Console({ data }: { data: SmpData }) {
         <dl className="mono flex flex-wrap gap-x-8 gap-y-2 text-[11px] text-fg-soft">
           <div>
             <dt className="label">Scenes</dt>
-            <dd className="mt-1 text-fg">{data.scenes.length}</dd>
+            <dd className="mt-1 text-fg">{scenes.length}</dd>
           </div>
           <div>
             <dt className="label">Models</dt>
@@ -96,7 +102,7 @@ function Console({ data }: { data: SmpData }) {
               Area of interest
             </h2>
             <ul className="mt-3 grid gap-2 sm:grid-cols-3 xl:grid-cols-1">
-              {data.scenes.map((s) => (
+              {scenes.map((s) => (
                 <li key={s.scene_id}>
                   <SceneButton scene={s} active={s.scene_id === scene?.scene_id} onClick={() => go({ scene: s.scene_id })} />
                 </li>
@@ -203,7 +209,7 @@ function RunButton({ run, active, headline, onClick }: { run: Run; active: boole
       <span className="min-w-0">
         <span className="block text-[13px] leading-snug text-fg">{run.title}</span>
         <span className="mono mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-fg-mute">
-          {run.name}
+          {run.chip_id} · {run.model_id}
           {headline && <span className="border border-fg-mute px-1 py-px uppercase tracking-[0.1em] text-fg-soft">Headline</span>}
         </span>
       </span>

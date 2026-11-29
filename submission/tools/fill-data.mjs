@@ -57,6 +57,10 @@ const score = (report.scores || []).find((s) => s.test === T);
 const limit = (report.operating_limits || []).find((l) => l.test === T);
 const has = (pred) => runs.some(pred);
 const cks = tryRead("defense/checksum.json") || {};
+// checksum.json covers one scene: name its place so no slide reads as if every product was checked
+const ckScene = (cks.scene_id && tryRead("scenes/" + cks.scene_id + "/scene.json")) || {};
+const ckPlace = (ckScene.aoi_label || cks.scene_id || "").split(/[\s-]/)[0];
+const ckGrade = ((report.scores || []).find((s) => s.test === "checksum") || {}).grade;
 const date = scene.acquired_at ? new Date(scene.acquired_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
 
 const data = {
@@ -102,9 +106,10 @@ data.card = {
   speckle: data.overall.a.grade || st("speckle"),
   gain_resolution: data.tests.gain === "run" && data.tests.resolution === "run" ? "RUN" : "NOT RUN",
   transfer: st("transfer"), white_box: st("white_box"),
-  checksum: data.tests.checksum === "verified" ? "VERIFIED" : data.tests.checksum === "built" ? "NOT VERIFIED" : "NOT RUN",
+  checksum: data.tests.checksum === "verified" ? ckGrade || "VERIFIED" : data.tests.checksum === "built" ? "NOT VERIFIED" : "NOT RUN",
 };
-data.checksum_note = data.tests.checksum === "verified" ? "VERIFIED AGAINST THE CATALOGUE"
+data.checksum_note = data.tests.checksum === "verified"
+  ? `${ckPlace.toUpperCase()} PRODUCT: CATALOGUE MATCH` + (cks.tamper_detected === true ? " · ALTERED COPY: MISMATCH" : "")
   : data.tests.checksum === "built" ? "MECHANISM BUILT · CATALOGUE COMPARISON IS THE NEXT STEP" : "NOT RUN";
 
 // one-line caption for the result slide, composed from the sums above
@@ -118,7 +123,7 @@ data.progress = [
   { label: "Natural stress: speckle, gain, resolution, date", status: data.counts.stress_runs ? "done" : "next" },
   { label: "Generated report with operating limits", status: "done" },
   { label: "Product site: story, dashboard, report", status: existsSync(join(repo, "web", "src", "app", "dashboard", "page.tsx")) ? "done" : "next" },
-  { label: "Checksum defence", status: data.tests.checksum === "verified" ? "done" : data.tests.checksum === "built" ? "built, not yet verified" : "next" },
+  { label: data.tests.checksum === "verified" ? `Checksum verified: ${ckPlace} product` : "Checksum defence", status: data.tests.checksum === "verified" ? "done" : data.tests.checksum === "built" ? "built, not yet verified" : "next" },
   { label: "Crafted noise: no access, full access", status: crafted ? "done" : "next" },
 ];
 data.demo = prev.demo;

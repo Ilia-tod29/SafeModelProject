@@ -48,7 +48,7 @@ Each step starts only when its condition is met (from `FUTURE.md`). The years ar
 
 | Year | Step | Starts when |
 |---|---|---|
-| 1 | Finish the MVP: crafted-noise tests (no access, then full access); checksum verified against the catalogue | Now |
+| 1 | Finish the MVP: crafted-noise tests (no access, then full access); checksum verified against the catalogue for every product (today: the Varna product only) | Now |
 | 1 | Public benchmark: how robust are popular Sentinel models. Second task: classification on EuroSAT / BigEarthNet v2 | The MVP gives repeatable numbers on at least 3 scenes |
 | 1 | Pilot with an EO company, on their premises, without internet | The benchmark and a report a third party can read alone exist |
 | 2 | More tests: data poisoning, backdoors, physical patterns at 10 m, model extraction by queries | The pilot confirms which threats the customer cares about |

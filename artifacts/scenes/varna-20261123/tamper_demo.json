@@ -1,38 +1,38 @@
 {
-  "file": "varna-000.npy",
-  "size_bytes": 5120128,
+  "file": "S1C_IW_GRDH_1SDV_20261123T041309_20261123T041334_010459_014E74_5503_COG.zip",
+  "size_bytes": 1023419911,
   "bytes_flipped": 4,
-  "offset": 2560062,
+  "offset": 511709953,
   "original": [
     {
       "algorithm": "MD5",
-      "catalogue_value": "15eb0d58cc1f30b99c03a022442937e3",
-      "local_value": "15eb0d58cc1f30b99c03a022442937e3",
+      "catalogue_value": "a27b41c4fa1cd18556608a92f32a9b4d",
+      "local_value": "a27b41c4fa1cd18556608a92f32a9b4d",
       "verified": true
     },
     {
       "algorithm": "BLAKE3",
-      "catalogue_value": "360254962ce0ff520b3fcf5faa8e81b3850a053e214e909b3935ccfe4a7e676d",
-      "local_value": "360254962ce0ff520b3fcf5faa8e81b3850a053e214e909b3935ccfe4a7e676d",
+      "catalogue_value": "025855ee0ad6a2f328ebcfa7af7d0d57a03b7ab8e7cb55cb2b87dd5aa9096ae9",
+      "local_value": "025855ee0ad6a2f328ebcfa7af7d0d57a03b7ab8e7cb55cb2b87dd5aa9096ae9",
       "verified": true
     }
   ],
   "tampered": [
     {
       "algorithm": "MD5",
-      "catalogue_value": "15eb0d58cc1f30b99c03a022442937e3",
-      "local_value": "291e2afd33c00ac86202bae7746df5d8",
+      "catalogue_value": "a27b41c4fa1cd18556608a92f32a9b4d",
+      "local_value": "45b16a5491e60f8e225c8f6234f79f6d",
       "verified": false
     },
     {
       "algorithm": "BLAKE3",
-      "catalogue_value": "360254962ce0ff520b3fcf5faa8e81b3850a053e214e909b3935ccfe4a7e676d",
-      "local_value": "f6dabf3152ef7c6403dbeda17659af6f8456cdccb10083c85dfd0e922c2bf252",
+      "catalogue_value": "025855ee0ad6a2f328ebcfa7af7d0d57a03b7ab8e7cb55cb2b87dd5aa9096ae9",
+      "local_value": "858eb6853d51d41ea86d62f3fb5dde7c86d9ac9cc178e7d4aa64c2315726a0fa",
       "verified": false
     }
   ],
   "original_passes": true,
   "tamper_detected": true,
   "scene_id": "varna-20261123",
-  "reference": "digests computed locally from the untouched chip file (no product zip on disk: this exercises the detection mechanism, it is not a comparison with the catalogue)"
+  "reference": "CDSE catalogue digests of the product zip"
 }

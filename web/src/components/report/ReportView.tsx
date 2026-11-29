@@ -208,11 +208,13 @@ function Doc({ data, report }: { data: SmpData; report: Report }) {
           <div className="panel ticks p-6" style={{ ["--tick" as string]: ck.tamper_detected ? "var(--color-signal)" : undefined }}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="title text-lg">
-                {ck.tamper_detected
-                  ? "A modified product was caught before inference."
-                  : ck.verified
-                    ? "The product matches the catalogue checksum."
-                    : "The checksum was not verified for this scene."}
+                {ck.verified && ck.tamper_detected
+                  ? "The product matches the catalogue checksum. A deliberately altered copy was caught."
+                  : ck.tamper_detected
+                    ? "A modified product was caught before inference."
+                    : ck.verified
+                      ? "The product matches the catalogue checksum."
+                      : "The checksum was not verified for this scene."}
               </p>
               <SimBadge provenance={ckScene?.provenance ?? report.provenance} />
             </div>

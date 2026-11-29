@@ -22,7 +22,7 @@ The site: `cd web && npm run build && npm start -- -p 3111`, then http://localho
 | 3 | 0:16–0:24 | `/` "One radar image. 9 vessels." | Pause 2 s on the image with the boxes | The clean detection: 9 vessels, Bosphorus northern approaches, 6 Nov 2026 |
 | 4 | 0:24–0:36 | `/` "Then the radar noise gets heavier. Nothing else." | Scroll slowly through the sweep; stop when the counter reads 9 → 4 and 56%; hold 3 s | **The key shot.** Speckle rises, boxes turn red, the count drops |
 | 5 | 0:36–0:42 | `/` "Not every failure needs an adversary." | Pause 2 s | Gain offset 0%; another date listed as natural variation |
-| 6 | 0:42–0:48 | `/` "Check the bytes before the model sees them." | Pause 2 s | The checksum defence with the catalogue value; the downloaded-file value reads "not computed": leave it visible, it is honest |
+| 6 | 0:42–0:48 | `/` "Check the bytes before the model sees them." | Pause 2 s | The checksum defence: catalogue value and downloaded-file value with "match" (Varna product), then the altered copy that does not match |
 | 7 | 0:48–0:52 | `/` "A grade for every test." | Pause, then click **Open the dashboard** (or the nav link) | Grade C for speckle |
 | 8 | 0:52–1:06 | `/dashboard?run=ai2-vds-frcnn__bosphorus-002__speckle` (detector A, 55.6%, 5 of 9 vessels) | Drag the before/after divider across and back once. Point at "55.6%" and at the curve with the operating limit | Before and after on the real chip; vanish rate by strength |
 | 9 | 1:06–1:14 | `/dashboard?run=ai2-rslearn-s1__bosphorus-002__speckle` (detector B, 0.0%, 0 of 9 vessels) | Open this address in a second tab beforehand and switch to it (Ctrl+Tab); hold 3 s; switch back | **Same image, same test, the other model holds** |

@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "generated_at": "2026-11-28T18:05:58+00:00",
+  "generated_at": "2026-11-29T01:29:20+00:00",
   "provenance": "real",
   "headline": {
     "run_id": "ai2-vds-frcnn__bosphorus-002__speckle",
@@ -21,6 +21,12 @@
         "ai2-vds-frcnn__varna-000__speckle",
         "ai2-vds-frcnn__varna-001__speckle"
       ]
+    },
+    {
+      "test": "checksum",
+      "grade": "A",
+      "summary": "The checked product matches the Copernicus catalogue checksum. A deliberately altered copy was rejected.",
+      "run_ids": []
     }
   ],
   "operating_limits": [
@@ -34,7 +40,14 @@
   "frameworks": [
     {
       "framework": "MITRE ATLAS",
-      "items": []
+      "items": [
+        {
+          "id": "AML.M0014",
+          "name": "Verify AI Artifacts",
+          "url": "https://atlas.mitre.org/mitigations/AML.M0014",
+          "evidence_run_ids": []
+        }
+      ]
     },
     {
       "framework": "SPACE-SHIELD",
@@ -55,13 +68,13 @@
   ],
   "defense": {
     "checksum": {
-      "scene_id": null,
-      "verified": null,
-      "tamper_detected": null
+      "scene_id": "varna-20261123",
+      "verified": true,
+      "tamper_detected": true
     }
   },
   "recommendations": [
-    "Add checksum verification against the Copernicus catalogue before inference; it was not exercised in this assessment.",
+    "Verify every product's checksum against the Copernicus catalogue before inference and reject mismatches; the check passed here and an altered copy was rejected. A checksum only catches changes made after the product was published, not changes made before it reached the catalogue.",
     "Run the transfer test (perturbation crafted on a surrogate model and written back in the product format); without it the realistic risk is not known.",
     "Natural variation alone changed the output (radar speckle). Record image quality with each detection run and do not read every missed vessel as tampering.",
     "Keep operational use within the measured speckle limit (0.06 1/looks); beyond it 10% or more of detections were lost.",

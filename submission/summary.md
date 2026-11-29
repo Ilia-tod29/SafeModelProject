@@ -31,7 +31,7 @@ SMP is an assurance service, and later a product. A customer connects a model; S
 | Natural stress: speckle, gain, resolution, another date | Built and run on both models |
 | Report with grades, operating limits, recommendations, and one-sentence links to ESA SPACE-SHIELD, the EU AI Act, NIS2 and the EU Space Act proposal | Built; generated from the results |
 | Product site: scroll story from orbit to the scene, dashboard with before and after, report, "connect your model" (labelled mock-up) | Built |
-| Checksum defence: compare each product with the MD5 and BLAKE3 values in the Copernicus catalogue | Mechanism built; a 4-byte change in a local file is detected. **Not verified against the catalogue**: pixels came from a public mirror, and the original archive needs a Copernicus Data Space account |
+| Checksum defence: compare each product with the MD5 and BLAKE3 values in the Copernicus catalogue | **Verified for one product** (Varna, 23 Nov 2026): the original archive matches the catalogue MD5 and BLAKE3, the chips read earlier from a public mirror are pixel-identical to it, and a copy with 4 changed bytes is rejected. The other 5 products used are not yet checked |
 | Crafted noise, realistic level: perturbation computed on a surrogate model without access to the target, written back in the product format | **Not run. Next module** |
 | Crafted noise, full access (upper bound) | **Not run. Next module** |
 
@@ -45,7 +45,7 @@ The challenge asks for services that use European space data "to validate signal
 
 ## Use of EU space data
 
-Copernicus is essential, in four roles. **Test range:** free, repeating Sentinel-1 IW GRD imagery (10 m pixel spacing) makes every test reproducible by the customer. **Raw material:** the changes are applied to the product's own digital numbers and written back as integers. **Stress test:** the revisit gives the same place on another date. **Defence:** the Copernicus Data Space Ecosystem catalogue publishes checksums for each product. Scene search, footprints and checksums come from the Copernicus catalogue; for this prototype the pixels were read from a public mirror of the same Sentinel-1 products.
+Copernicus is essential, in four roles. **Test range:** free, repeating Sentinel-1 IW GRD imagery (10 m pixel spacing) makes every test reproducible by the customer. **Raw material:** the changes are applied to the product's own digital numbers and written back as integers. **Stress test:** the revisit gives the same place on another date. **Defence:** the Copernicus Data Space Ecosystem catalogue publishes checksums for each product. Scene search, footprints and checksums come from the Copernicus catalogue; for this prototype the pixels were read from a public mirror of the same Sentinel-1 products, and for the Varna product the mirror pixels were confirmed identical to the original archive from Copernicus Data Space.
 
 ## Innovation
 
@@ -60,7 +60,7 @@ Buyers, in order of accessibility: companies selling Earth-observation AI to def
 
 | When | Step |
 |---|---|
-| Year 1 | Crafted-noise module; checksum verified against the catalogue; public benchmark of popular Sentinel models; first on-premise pilot |
+| Year 1 | Crafted-noise module; checksum verified against the catalogue for every product; public benchmark of popular Sentinel models; first on-premise pilot |
 | Years 2–3 | More test types (poisoning, backdoors, model extraction); defence layer (Sentinel-1 against Sentinel-2, history of the place) |
 | Years 4–5 | Continuous re-test of every model version; partnerships (ESA Phi-lab, INSAIT); AI-specific techniques contributed to SPACE-SHIELD |
 

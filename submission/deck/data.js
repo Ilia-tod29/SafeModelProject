@@ -7,7 +7,7 @@ window.SMP_DATA = {
   ],
   "provenance": "real",
   "generated_from": {
-    "report_generated_at": "2026-11-28T18:05:58+00:00",
+    "report_generated_at": "2026-11-29T01:29:20+00:00",
     "headline_run": "ai2-vds-frcnn__bosphorus-002__speckle"
   },
   "headline_sentence": "No adversarial perturbation test was run. Under stronger radar speckle alone (added noise equivalent to 4 looks), with no attacker involved, the detector lost 5 of 9 detected vessels (56%) at Bosphorus northern approaches; across all 8 image chips tested the loss was 27%.",
@@ -267,16 +267,16 @@ window.SMP_DATA = {
     "other_date": "run",
     "white_box": "not run",
     "transfer": "not run",
-    "checksum": "built"
+    "checksum": "verified"
   },
   "card": {
     "speckle": "C",
     "gain_resolution": "RUN",
     "transfer": "NOT RUN",
     "white_box": "NOT RUN",
-    "checksum": "NOT VERIFIED"
+    "checksum": "A"
   },
-  "checksum_note": "MECHANISM BUILT · CATALOGUE COMPARISON IS THE NEXT STEP",
+  "checksum_note": "VARNA PRODUCT: CATALOGUE MATCH · ALTERED COPY: MISMATCH",
   "result_caption": "Same 8 Sentinel-1 chips, same test, no attacker. Also run: gain (A lost 2 of 55, B 0 of 53), resolution (A lost 1 of 55, B 0 of 53).",
   "progress": [
     {
@@ -300,8 +300,8 @@ window.SMP_DATA = {
       "status": "done"
     },
     {
-      "label": "Checksum defence",
-      "status": "built, not yet verified"
+      "label": "Checksum verified: Varna product",
+      "status": "done"
     },
     {
       "label": "Crafted noise: no access, full access",

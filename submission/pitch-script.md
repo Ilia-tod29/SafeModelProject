@@ -8,7 +8,7 @@ Every number below was read from `artifacts/` on 28 Nov 2026 (report, manifest a
 
 **The story in one line:** same image, same test, two published models. One loses a quarter of the ships to ordinary radar noise, the other holds. You cannot know which one you have without testing.
 
-**What we do not claim:** no crafted-noise (adversarial) test was run. It is the next module and is always called that. The checksum defence is built but was not verified against the Copernicus catalogue.
+**What we do not claim:** no crafted-noise (adversarial) test was run. It is the next module and is always called that. The checksum was verified against the Copernicus catalogue for one product (Varna), not yet for the other five.
 
 | # | Slide | Time | Cumulative |
 |---|---|---|---|
@@ -41,7 +41,7 @@ This is the prototype, on real Sentinel-1 scenes of Varna, Burgas and the Bospho
 Who buys this? First, companies that sell Earth-observation AI to defence and security. Then Frontex, EMSA and SatCen, ministries, insurers. They buy the report as evidence before deployment, and the re-test every time the model is retrained, because a new version can behave very differently.
 
 **6. Challenge #1 and Copernicus (22 s).**
-Challenge one asks us to strengthen the cyber-resilience of Copernicus services. The AI that reads the imagery is part of that service chain. We validate it using Copernicus itself: as test range, as raw material, as stress test, and as defence. The catalogue publishes a checksum for every product; our check flags a file that was changed. It works on a local file today; the comparison with the catalogue is the next step.
+Challenge one asks us to strengthen the cyber-resilience of Copernicus services. The AI that reads the imagery is part of that service chain. We validate it using Copernicus itself: as test range, as raw material, as stress test, and as defence. The catalogue publishes a checksum for every product; our check flags a file that was changed. For the Varna product it matches the catalogue, and a copy with four changed bytes is rejected.
 
 **7. What is new (22 s).**
 What is new? The answer is not pass or fail; it is an operating limit. As speckle grows, detector A is safe only up to this line, then it falls away. Detector B stays flat. Natural variation and deliberate attack are measured on one scale: crafted noise is the next module on this same axis. And today ESA's SPACE-SHIELD matrix has no AI-specific techniques at all.
@@ -50,7 +50,7 @@ What is new? The answer is not pass or fail; it is an operating limit. As speckl
 The business model: a paid assessment per model, then a re-test subscription, then an on-premise licence for customers who cannot share their models. Year one: the crafted-noise module, a public benchmark and a first pilot. Then more test types, a defence layer, and continuous re-testing.
 
 **9. Progress this weekend (12 s).**
-On Friday this was an idea. Today: nine real scenes, two published detectors, eighty test runs, a generated report and a product site. The checksum defence is built but not yet verified, and crafted noise is next. All code was written this weekend, on open data and open models.
+On Friday this was an idea. Today: nine real scenes, two published detectors, eighty test runs, a generated report and a product site. The checksum matches the catalogue for the Varna product, and crafted noise is next. All code was written this weekend, on open data and open models.
 
 **10. Team (12 s).**
 We are [name], technical lead; [name], business lead; and [name], Earth-observation lead. Two models, one test, two answers. Which one do you have? Test it. Thank you.
@@ -78,7 +78,7 @@ We measure; we do not yet explain. The two models have different architectures a
 No. It held under heavier speckle, a gain offset and coarser resolution on this sample. It has not been tested against crafted noise. That is exactly what the next module is for.
 
 **Did the checksum defence work?**
-The mechanism is built: a four-byte change in a local image file is detected. The comparison with the Copernicus catalogue was not completed, because the pixels came from a public mirror and the catalogue checksum describes the original product archive, which needs a Copernicus Data Space account to download. We recorded the catalogue values and marked the check as not verified.
+Yes, for the one product we checked. We downloaded the original archive of the Varna scene from Copernicus Data Space: its MD5 and BLAKE3 match the catalogue, and the chips we had read from a public mirror are pixel-identical to it. A copy with four changed bytes is rejected. The other five products we used are not yet checked, so we do not claim them.
 
 **Sentinel-1 is 10 metres per pixel. Is that enough?**
 For large vessels, yes: that is what these published detectors are built for. It is not enough for small objects. The 10 m pixel spacing is our open test range, not the limit of the method: for a defence customer the final tests run on their own imagery, on their premises.
@@ -99,7 +99,7 @@ It is a free, global, repeating test range, so every test is reproducible by the
 A paid assessment per model, then a re-test subscription, then an on-premise licence. Prices are hypotheses to test in the first pilot; they are in our business case and labelled as such.
 
 **What is real and what is mocked?**
-All 80 runs are real: real Sentinel-1 pixels, real published weights, results marked with provenance "real". Mocked and labelled: the "connect your model" screen and the automatic re-test. Not run: crafted noise. Not verified: the checksum against the catalogue.
+All 80 runs are real: real Sentinel-1 pixels, real published weights, results marked with provenance "real". Mocked and labelled: the "connect your model" screen and the automatic re-test. Not run: crafted noise. Checksum against the catalogue: verified for one of the six products used (Varna).
 
 **Why now?**
 The EU Space Act, proposed in June 2025 with cybersecurity requirements for space operators, is still in the legislative procedure. ESA's public SPACE-SHIELD matrix lists no AI-specific techniques. And ESA's Phi-lab names robustness against adversarial perturbations among its goals.

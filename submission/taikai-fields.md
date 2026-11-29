@@ -39,7 +39,7 @@ This weekend we measured that on real data. Two published Sentinel-1 vessel dete
 SMP strengthens the cyber-resilience of that chain in three ways:
 
 1. It validates the AI model: it measures how detections change under natural variation (speckle, gain, resolution, another date; built and run) and under crafted noise without and with access to the model (the next module; not run for this submission).
-2. It validates the input: a check of each Sentinel product against the checksum published in the Copernicus catalogue. The mechanism is built and detects a changed local file; the comparison with the catalogue itself is not yet verified.
+2. It validates the input: a check of each Sentinel product against the checksum published in the Copernicus catalogue. For the Varna product the original archive matches the catalogue checksums, the chips are pixel-identical to it, and a changed copy is rejected; the other five products used are not yet checked.
 3. It gives the operator evidence, an operating limit and hardening steps in a generated report, with links to ESA SPACE-SHIELD, the EU AI Act, NIS2 and the EU Space Act proposal.
 
 SMP is a defensive assessment tool for peace and resilience: it works on open data and openly published models, on copies of images, and never against an operational system.
@@ -53,7 +53,7 @@ Copernicus is essential to SMP in four roles:
 - Stress test: Sentinel-1 revisit provides the same location on another date.
 - Defence: the Copernicus Data Space Ecosystem catalogue (OData API) provides product search, acquisition footprints (400 recent footprints are drawn on the site's globe) and per-product MD5 and BLAKE3 checksums.
 
-Data access, stated plainly: product search, footprints and checksums come from the Copernicus Data Space Ecosystem catalogue. For this prototype the pixels of the same Sentinel-1 GRD products were read from a public mirror (Microsoft Planetary Computer), because we did not yet have a Copernicus Data Space account for the full product download.
+Data access, stated plainly: product search, footprints and checksums come from the Copernicus Data Space Ecosystem catalogue. For this prototype the pixels of the same Sentinel-1 GRD products were read from a public mirror (Microsoft Planetary Computer), because we did not yet have a Copernicus Data Space account for the full product download. For the Varna product we then downloaded the original archive from Copernicus Data Space and confirmed that the mirror pixels are identical to it.
 
 Attribution: Contains modified Copernicus Sentinel data 2026.
 
