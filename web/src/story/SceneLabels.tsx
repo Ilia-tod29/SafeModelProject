@@ -13,6 +13,7 @@ import {
   downlink,
   downlinkPoints,
   markState,
+  siteDates,
   story,
   view,
   win,
@@ -74,15 +75,13 @@ export function SceneLabels({ model }: { model: StoryModel }) {
 
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      {model.pins.map((p, i) => (
-        <Pin key={p.scene.scene_id} at={p.at} alpha={() => win(story.t, 1.25 + i * 0.06, 1.42 + i * 0.06, 2.1, 2.26)}>
+      {model.sites.map((site, i) => (
+        <Pin key={site.aoi} at={site.at} alpha={() => win(story.t, 1.25 + i * 0.06, 1.42 + i * 0.06, 2.1, 2.26)}>
           <span className="absolute -left-[5px] -top-[5px] h-[10px] w-[10px] border border-signal bg-signal/30" />
           <span className="absolute -left-[13px] -top-[13px] h-[26px] w-[26px] animate-ping border border-signal/60 [animation-duration:2.4s]" />
           <div className="absolute left-5 top-[-9px] whitespace-nowrap border-l border-signal pl-2.5">
-            <p className={`text-[15px] font-semibold leading-tight text-fg [font-stretch:112%] ${SHADOW}`}>{p.scene.aoi_label}</p>
-            <p className={`mono mt-1 text-[10px] uppercase tracking-[0.1em] text-fg-soft ${SHADOW}`}>
-              {p.scene.platform} · {fmtDate(p.scene.acquired_at)}
-            </p>
+            <p className={`text-[15px] font-semibold leading-tight text-fg [font-stretch:112%] ${SHADOW}`}>{site.label}</p>
+            <p className={`mono mt-1 text-[10px] uppercase tracking-[0.1em] text-fg-soft ${SHADOW}`}>{siteDates(site)}</p>
           </div>
         </Pin>
       ))}

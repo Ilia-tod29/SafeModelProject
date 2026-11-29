@@ -1,5 +1,17 @@
 import type { Chip, Detection, LonLat, Report, Run, Scene, SmpData } from "@/lib/types";
-import { centroid, chipOf, fates, headlineRun, newDetections, rings, sceneOf, scenePin, stressRunsFor } from "@/lib/derive";
+import {
+  centroid,
+  chipOf,
+  fates,
+  fmtDate,
+  fmtDateSpan,
+  headlineRun,
+  newDetections,
+  rings,
+  sceneOf,
+  scenePin,
+  stressRunsFor,
+} from "@/lib/derive";
 import { DEG, remap, smoothstep } from "./geo";
 
 /** Beats of the landing story, in scroll order. Heights are in viewport heights. */
@@ -40,6 +52,23 @@ export interface StoryMark {
   order: number;
 }
 
+/** An area of interest and every Sentinel-1 scene taken over it. */
+export interface Site {
+  aoi: string;
+  label: string;
+  at: LonLat;
+  scenes: Scene[];
+}
+
+/** One label per place: "S1C · 3 dates · 06 Sept – 05 Nov 2026". */
+export function siteDates(site: Site): string {
+  const first = site.scenes[0];
+  const last = site.scenes[site.scenes.length - 1];
+  const platforms = [...new Set(site.scenes.map((s) => s.platform))].join("/");
+  if (site.scenes.length === 1) return `${platforms} · ${fmtDate(first.acquired_at)}`;
+  return `${platforms} · ${site.scenes.length} dates · ${fmtDateSpan(first.acquired_at, last.acquired_at)}`;
+}
+
 export interface StoryModel {
   data: SmpData;
   report: Report | null;
@@ -53,6 +82,8 @@ export interface StoryModel {
   vanishCount: number;
   stress: Run[];
   pins: { scene: Scene; at: LonLat }[];
+  /** the same pins grouped by area of interest, one per place, scenes oldest first */
+  sites: Site[];
   /** centre of all pins, and how far apart they are (degrees) */
   region: { at: LonLat; span: number };
   checksumScene: Scene | undefined;
@@ -98,6 +129,13 @@ export function buildStory(data: SmpData): StoryModel {
   ];
 
   const pins = data.scenes.map((s) => ({ scene: s, at: scenePin(s) }));
+  const sites: Site[] = [];
+  for (const p of pins) {
+    const site = sites.find((x) => x.aoi === p.scene.aoi);
+    if (site) site.scenes.push(p.scene);
+    else sites.push({ aoi: p.scene.aoi, label: p.scene.aoi_label, at: p.at, scenes: [p.scene] });
+  }
+  for (const site of sites) site.scenes.sort((a, b) => a.acquired_at.localeCompare(b.acquired_at));
   const all = pins.map((p) => p.at);
   const at = all.length ? centroid(all) : ([29, 43] as LonLat);
   const span = Math.max(
@@ -119,6 +157,7 @@ export function buildStory(data: SmpData): StoryModel {
     vanishCount: fs.filter((f) => f.status === "vanished").length,
     stress,
     pins,
+    sites,
     region: { at, span },
     checksumScene: (ck && sceneOf(data, ck.scene_id)) || scene,
     anyMock:

@@ -139,7 +139,15 @@ export function fmtDate(iso: string | undefined, withTime = false): string {
   return `${date} · ${time} UTC`;
 }
 
-export const fmtLonLat = (lon: number, lat: number) =>
+/** "06 Sept – 05 Nov 2026": the year is written once when both dates share it. */
+export function fmtDateSpan(from: string, to: string): string {
+  if (from.slice(0, 10) === to.slice(0, 10)) return fmtDate(from);
+  const d = new Date(from);
+  if (Number.isNaN(d.getTime()) || from.slice(0, 4) !== to.slice(0, 4)) return `${fmtDate(from)} – ${fmtDate(to)}`;
+  return `${d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", timeZone: "UTC" })} – ${fmtDate(to)}`;
+}
+
+export const fmtLonLat =(lon: number, lat: number) =>
   `${Math.abs(lat).toFixed(3)}°${lat >= 0 ? "N" : "S"} ${Math.abs(lon).toFixed(3)}°${lon >= 0 ? "E" : "W"}`;
 
 export function fmtParam(v: unknown): string {

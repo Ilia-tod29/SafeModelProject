@@ -4,10 +4,10 @@ import gsap from "gsap";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { fmtDate, pct, testLabel } from "@/lib/derive";
-import { FrameworkChips, GradeTiles } from "@/components/report/Grades";
-import { SimBadge } from "@/components/ui";
-import type { ThreatModel } from "@/lib/types";
-import { type StoryModel, beatIndex, lostAt, story, sweepAt } from "./model";
+import { FrameworkChips } from "@/components/report/Grades";
+import { SimBadge, gradeColor } from "@/components/ui";
+import type { ReportScore, ThreatModel } from "@/lib/types";
+import { type StoryModel, beatIndex, lostAt, siteDates, story, sweepAt } from "./model";
 
 const step = (at: number) => ({ ["--at" as string]: at }) as React.CSSProperties;
 
@@ -86,19 +86,17 @@ export function ExposureText({ model }: { model: StoryModel }) {
         when it quietly stops seeing.
       </p>
       <p className="label beat-step mt-7" style={step(0.3)}>
-        Where the prototype ran · {model.pins.length} Sentinel-1 scenes
+        Where the prototype ran · {model.pins.length} Sentinel-1 scenes over {model.sites.length} sites
       </p>
       <ul className="beat-step mt-3 border-t border-line" style={step(0.3)}>
-        {model.pins.map((p) => (
-          <li key={p.scene.scene_id} className="flex items-baseline justify-between gap-4 border-b border-line py-2.5">
-            <span className="flex items-baseline gap-3">
-              <span className="h-2 w-2 translate-y-[-1px] border border-signal bg-signal/30" />
-              <span className="title text-[15px]">{p.scene.aoi_label}</span>
+        {model.sites.map((site) => (
+          <li key={site.aoi} className="flex items-baseline gap-3 border-b border-line py-2.5">
+            <span className="h-2 w-2 shrink-0 translate-y-[-1px] border border-signal bg-signal/30" />
+            <span className="min-w-0 flex-1">
+              <span className="title block text-[15px]">{site.label}</span>
+              <span className="mono mt-0.5 block text-[11px] text-fg-mute">{siteDates(site)}</span>
             </span>
-            <span className="mono flex items-center gap-3 text-[11px] text-fg-mute">
-              {p.scene.platform} · {fmtDate(p.scene.acquired_at)}
-              <SimBadge provenance={p.scene.provenance} />
-            </span>
+            <SimBadge provenance={site.scenes.some((sc) => sc.provenance === "mock") ? "mock" : site.scenes[0].provenance} />
           </li>
         ))}
       </ul>
@@ -407,35 +405,77 @@ export function DefenceText({ model }: { model: StoryModel }) {
 
 // ------------------------------------------------------------ g. report
 
+/** Most report rows the beat shows; the rest are in the full report. */
+const MAX_GRADES = 5;
+
+/** One line under a grade: what the runs behind it measured, or the report's first sentence. */
+function gradeGist(model: StoryModel, score: ReportScore): { line: string; lost?: number } {
+  const runs = model.data.runs.filter((r) => score.run_ids.includes(r.run_id) && r.metrics);
+  const clean = runs.reduce((n, r) => n + (r.metrics?.clean_count ?? 0), 0);
+  if (clean) {
+    const gone = runs.reduce((n, r) => n + (r.metrics?.vanished ?? 0), 0);
+    const chips = runs.length === 1 ? "1 image chip" : `${runs.length} image chips`;
+    return { line: `${gone} of ${clean} detections lost · ${chips}`, lost: gone / clean };
+  }
+  return { line: score.summary.split(/(?<=\.)\s/)[0] };
+}
+
 export function ReportText({ model }: { model: StoryModel }) {
   const report = model.report;
-  const limit = report?.operating_limits[0];
+  const limit = report?.operating_limits.find((l) => l.safe_up_to > 0) ?? report?.operating_limits[0];
+  const shown = report?.scores.slice(0, MAX_GRADES) ?? [];
+  const more = (report?.scores.length ?? 0) - shown.length;
   return (
     <div className="max-w-[38rem]">
       <Kicker n="06">How it works · Report</Kicker>
-      <h2 className="display mt-5 text-[clamp(2.1rem,4.1vw,3.6rem)]">A grade for every test.</h2>
-      <p className="prose-smp mt-6 max-w-[31rem] text-[17px]">
-        Every assessment ends in a report a buyer or an auditor can read alone: a grade per test, the limit up to which
-        the model can be trusted, before-and-after evidence and what to harden first. Retrain the model, and the same
-        report is run again.
+      <h2 className="display mt-5 text-[clamp(2.1rem,4.1vw,3.6rem)]">A grade per test.</h2>
+      <p className="prose-smp mt-5 text-[17px]">
+        Every assessment ends in a report a buyer or an auditor can read alone: a grade per test, how far the model can
+        be trusted and what to harden first. Retrain the model, and the same report runs again.
       </p>
       {report ? (
         <>
-          <GradeTiles scores={report.scores} className="mt-8" />
-          {limit && (
-            <p className="beat-step mono mt-5 text-[12px] text-fg-soft" style={step(0.3)}>
-              <span className="label mr-3">Operating limit</span>
-              {testLabel(limit.test)}: safe up to {+limit.safe_up_to.toFixed(3)} {limit.unit}
+          <ul className="mt-6 border-t border-line">
+            {shown.map((s, i) => {
+              const gist = gradeGist(model, s);
+              return (
+                <li key={s.test} className="beat-step flex items-center gap-4 border-b border-line py-2" style={step(0.16 + i * 0.04)}>
+                  <span className="display w-9 shrink-0 text-[2rem] leading-none" style={{ color: gradeColor(s.grade) }}>
+                    {s.grade}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="title block text-[15px] leading-snug">{testLabel(s.test)}</span>
+                    <span className="mono block text-[11px] text-fg-mute">{gist.line}</span>
+                  </span>
+                  {gist.lost != null && (
+                    <span className="mono shrink-0 text-right text-[11px] uppercase tracking-[0.1em] text-fg-mute">
+                      <span className="display block text-xl normal-case tracking-normal text-fg">{pct(gist.lost)}</span>
+                      lost
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {(limit || more > 0) && (
+            <p className="beat-step mono mt-4 text-[12px] text-fg-soft" style={step(0.34)}>
+              {limit && (
+                <>
+                  <span className="label mr-3">Operating limit</span>
+                  {testLabel(limit.test)}: safe up to {+limit.safe_up_to.toFixed(3)} {limit.unit}
+                </>
+              )}
+              {more > 0 && <span className="ml-3 text-fg-mute">+{more} more in the report</span>}
             </p>
           )}
-          <div className="beat-step mt-5 flex flex-wrap items-center gap-x-4 gap-y-3" style={step(0.36)}>
-            <span className="label">Mapped to</span>
-            <FrameworkChips frameworks={report.frameworks} />
-          </div>
-          <div className="beat-step mt-8 flex flex-wrap items-center gap-4" style={step(0.42)}>
+          <div className="beat-step mt-6 flex flex-wrap items-center gap-x-5 gap-y-3" style={step(0.4)}>
             <Link href="/report" className="btn pointer-events-auto">
               See the sample report <Arrow />
             </Link>
+            <span className="flex flex-wrap items-center gap-3">
+              <span className="label">Mapped to</span>
+              <FrameworkChips frameworks={report.frameworks} />
+            </span>
             <SimBadge provenance={report.provenance} />
           </div>
         </>

@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { fmtDate, rings } from "@/lib/derive";
+import { rings } from "@/lib/derive";
 import type { LonLat } from "@/lib/types";
 import { DEG, type GeoFile, cleanRing, loadGeo } from "./geo";
-import type { StoryModel } from "./model";
+import { type StoryModel, siteDates } from "./model";
 
 function useGeoFile(name: "world" | "region") {
   const [geo, setGeo] = useState<GeoFile | null>(null);
@@ -154,14 +154,14 @@ export function RegionStill({ model, className = "" }: { model: StoryModel; clas
           />
         )),
       )}
-      {model.pins.map((p) => (
-        <g key={p.scene.scene_id} transform={`translate(${X(p.at[0])} ${Y(p.at[1])})`}>
+      {model.sites.map((site) => (
+        <g key={site.aoi} transform={`translate(${X(site.at[0])} ${Y(site.at[1])})`}>
           <rect x={-u * 0.7} y={-u * 0.7} width={u * 1.4} height={u * 1.4} fill="rgb(200 245 66 / .3)" stroke="#c8f542" strokeWidth={u * 0.16} />
           <text x={u * 1.8} y={u * 0.2} fontSize={u * 2.5} fill="#e9eeeb" className="title" style={{ paintOrder: "stroke", stroke: "#05070a", strokeWidth: u * 0.7 }}>
-            {p.scene.aoi_label}
+            {site.label}
           </text>
           <text x={u * 1.8} y={u * 2.6} fontSize={u * 1.55} fill="#b4beb9" className="mono" style={{ paintOrder: "stroke", stroke: "#05070a", strokeWidth: u * 0.6 }}>
-            {p.scene.platform} · {fmtDate(p.scene.acquired_at)}
+            {siteDates(site)}
           </text>
         </g>
       ))}
